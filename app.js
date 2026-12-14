@@ -47,20 +47,8 @@
     </svg>
   `;
 
-  // 載入與保存本地狀態
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          checkedItems: parsed.checkedItems || {},
-          openedCards: parsed.openedCards || {},
-          stampedDays: parsed.stampedDays || {},
-          selectedDay: parsed.selectedDay || null
-        };
-      }
-    } catch (_) {}
+  // 載入與保存本地狀態（正式模式與 Preview Mode 完全隔離，預覽蓋章絕不污染正式進度！）
+  function emptyPersisted() {
     return {
       checkedItems: {},
       openedCards: {},
@@ -69,9 +57,51 @@
     };
   }
 
-  function saveState() {
+  function sanitizeRealState(data) {
+    const cleaned = {
+      checkedItems: { ...(data.checkedItems || {}) },
+      openedCards: { ...(data.openedCards || {}) },
+      stampedDays: { ...(data.stampedDays || {}) },
+      selectedDay: data.selectedDay || null
+    };
+    let mutated = false;
+    // 自動清除過去曾在預覽模式誤存入的「尚未解鎖日」郵戳與開卡紀錄
+    for (const d of window.DAYS_DATA) {
+      const actuallyUnlocked = Date.now() >= new Date(d.unlockAt).getTime();
+      if (!actuallyUnlocked) {
+        if (cleaned.stampedDays[`day${d.day}`]) {
+          delete cleaned.stampedDays[`day${d.day}`];
+          mutated = true;
+        }
+        for (const c of d.cards) {
+          if (cleaned.openedCards[c.id]) {
+            delete cleaned.openedCards[c.id];
+            mutated = true;
+          }
+        }
+      }
+    }
+    if (mutated) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+      } catch (_) {}
+    }
+    return cleaned;
+  }
+
+  function loadRealState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.persisted));
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return sanitizeRealState(JSON.parse(raw));
+    } catch (_) {}
+    return emptyPersisted();
+  }
+
+  function saveState() {
+    // Preview Mode 下絕不寫入正式 localStorage，只在記憶體沙盒中運作
+    if (state.previewMode) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.realPersisted));
     } catch (_) {}
   }
 
@@ -96,21 +126,37 @@
     return latestUnlocked;
   }
 
-  const persisted = loadState();
+  function pickRandomBanter(excludeIndex) {
+    const list = window.COUNTDOWN_BANTER || [];
+    if (list.length <= 1) return 0;
+    let idx = Math.floor(Math.random() * list.length);
+    if (idx === excludeIndex) idx = (idx + 1) % list.length;
+    return idx;
+  }
+
+  const realPersisted = loadRealState();
+  const initialPreview = isPreviewFromUrl();
   const tripStarted = Date.now() >= new Date("2026-12-22T00:00:00+09:00").getTime();
 
   const state = {
-    persisted,
+    realPersisted,
+    previewPersisted: emptyPersisted(),
+    get persisted() {
+      return this.previewMode ? this.previewPersisted : this.realPersisted;
+    },
     activeTab: "base",
-    baseView: tripStarted || isPreviewFromUrl() ? "overview" : "day0",
-    selectedDay: getInitialDay(persisted.selectedDay),
+    baseView: tripStarted || initialPreview ? "overview" : "day0",
+    selectedDay: getInitialDay(realPersisted.selectedDay),
     pendingConfirmCardId: null,
     justUnlockedCardId: null,
     justCheckedId: null,
     compulsoryJustCompleted: false,
-    previewMode: isPreviewFromUrl(),
+    previewMode: initialPreview,
     titleTapCount: 0,
     titleTapTimer: null,
+    // Countdown banter & ticker state
+    banterIndex: pickRandomBanter(-1),
+    countdownInterval: null,
     // Food Oracle state
     oracleDeck: window.FOOD_ORACLE_CARDS.map((c) => c.id),
     oracleDrawnId: null,
@@ -396,26 +442,76 @@
           .join("")
       : `<span class="weather-chip is-locked">🔒 當日天氣預報將於 ${escapeHtml(dayObj.lockedHint)} 後顯示地區</span>`;
 
-    // 拍立得實景照片卡（鎖定時顯示水彩神秘雲霧圖，絕不劇透目的地！）
-    const polaroidImg = dayUnlocked ? dayObj.photo : "./assets/day-locked-mystery.jpg";
-    const polaroidCaption = dayUnlocked ? dayObj.photoCaption : `待解鎖的冬日風景 · ${dayObj.lockedHint}`;
-    const polaroidTag = dayUnlocked ? dayObj.areaTag : "神秘章節";
+    // 計算距離解鎖剩餘時間（JST）
+    function getCountdownParts(isoStr) {
+      const diff = Math.max(0, new Date(isoStr).getTime() - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      return { diff, days, hours, mins, secs };
+    }
+
+    // 拍立得實景照片卡（鎖定時顯示等待出發的橘貓行李箱倒數插畫，絕不劇透目的地！）
+    const polaroidImg = dayUnlocked ? dayObj.photo : "./assets/countdown-wait.jpg";
+    const polaroidCaption = dayUnlocked
+      ? dayObj.photoCaption
+      : `行李箱準備中 · ${dayObj.lockedHint}`;
+    const polaroidTag = dayUnlocked ? dayObj.areaTag : "倒數等待中";
 
     // 該日卡片流
     let cardsHtml = "";
     if (!dayUnlocked) {
+      const cd = getCountdownParts(dayObj.unlockAt);
+      const banterList = window.COUNTDOWN_BANTER || ["喂唔好咁心急住啦，番多幾日工先啦！💼😂"];
+      const banterLine = banterList[state.banterIndex % banterList.length];
+      const dayHeadline = cd.days > 0 ? `還有 ${cd.days} 天` : "不到 24 小時！";
+
       cardsHtml = `
-        <article class="paper-card paper-card-warm" style="text-align:center;padding:28px 20px;">
-          <div class="locked-day-icon" id="locked-day-icon" style="font-size:32px;margin-bottom:8px;">🔒</div>
-          <h3 class="section-heading" style="justify-content:center;">${escapeHtml(dayObj.lockedTitle)}</h3>
-          <p class="body-copy" style="color:var(--ink-soft);">
-            這一頁的旅程將於 <strong>${escapeHtml(dayObj.lockedHint)}</strong> 自動解鎖。<br />
-            先把今天好好享受完，明天的風景留給明天再拆封吧！
-          </p>
-          <button type="button" class="btn-secondary" data-wobble-day-lock="1">輕輕敲一下門鎖</button>
+        <article class="paper-card paper-card-warm countdown-card" data-countdown-target="${escapeHtml(dayObj.unlockAt)}">
+          <div class="countdown-plane-track" aria-hidden="true">
+            <span class="countdown-cloud countdown-cloud-1">☁️</span>
+            <span class="countdown-plane" id="countdown-plane">✈️</span>
+            <span class="countdown-cloud countdown-cloud-2">☁️</span>
+          </div>
+
+          <span class="section-kicker">Countdown to Day ${dayObj.day}</span>
+          <h3 class="countdown-big-days" id="cd-big-days">${escapeHtml(dayHeadline)}</h3>
+          <p class="countdown-unlock-meta">將於 ${escapeHtml(dayObj.lockedHint)} 自動拆封</p>
+
+          <div class="countdown-grid" aria-label="倒數計時">
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-days">${String(cd.days).padStart(2, "0")}</span>
+              <span class="cd-lbl">DAYS 天</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-hours">${String(cd.hours).padStart(2, "0")}</span>
+              <span class="cd-lbl">HRS 時</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num" id="cd-mins">${String(cd.mins).padStart(2, "0")}</span>
+              <span class="cd-lbl">MIN 分</span>
+            </div>
+            <div class="cd-unit">
+              <span class="cd-num cd-sec-tick" id="cd-secs">${String(cd.secs).padStart(2, "0")}</span>
+              <span class="cd-lbl">SEC 秒</span>
+            </div>
+          </div>
+
+          <div class="banter-bubble" id="banter-bubble" role="status">
+            <span class="banter-speaker">🍊 策劃人偷偷傳話：</span>
+            <p class="banter-text" id="banter-text">${escapeHtml(banterLine)}</p>
+          </div>
+
+          <div class="countdown-actions">
+            <button type="button" class="btn-primary" data-next-banter="1">再催一次看看會講乜 🍊</button>
+            <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
+          </div>
         </article>
       `;
+      startCountdownTicker(dayObj.unlockAt);
     } else {
+      stopCountdownTicker();
       cardsHtml = dayObj.cards
         .map((card, idx) => {
           const cardTimeOk = isTimeUnlocked(card.unlockAt);
@@ -1081,6 +1177,8 @@
   // =========================================================================
   function switchTab(tabName) {
     state.activeTab = tabName;
+    if (tabName !== "quests") stopCountdownTicker();
+    else state.banterIndex = pickRandomBanter(state.banterIndex);
     document.querySelectorAll(".tab-panel").forEach((panel) => {
       const match = panel.dataset.tab === tabName;
       panel.hidden = !match;
@@ -1128,7 +1226,7 @@
       return;
     }
 
-    // 秘密 Preview Mode（連點主標題 5 次）
+    // 秘密 Preview Mode（連點主標題 5 次；預覽進度獨立於沙盒，不影響正式進度）
     if (target.id === "secret-preview-trigger") {
       state.titleTapCount += 1;
       clearTimeout(state.titleTapTimer);
@@ -1138,7 +1236,13 @@
       if (state.titleTapCount >= 5) {
         state.titleTapCount = 0;
         state.previewMode = !state.previewMode;
-        showToast(state.previewMode ? "✦ 已開啟 Preview Mode（全部關卡與天氣已解鎖）" : "已關閉 Preview Mode");
+        if (state.previewMode) {
+          state.previewPersisted = emptyPersisted();
+          showToast("✦ 已開啟 Preview Mode（測試進度不影響正式紀錄）");
+        } else {
+          state.previewPersisted = emptyPersisted();
+          showToast("已關閉 Preview Mode，回到正式紀錄");
+        }
         renderActiveTab();
       }
       return;
@@ -1146,10 +1250,11 @@
 
     if (target.id === "exit-preview-btn") {
       state.previewMode = false;
+      state.previewPersisted = emptyPersisted();
       const url = new URL(window.location.href);
       url.searchParams.delete("preview");
       window.history.replaceState({}, "", url.toString());
-      showToast("已回到正式旅程時間鎖模式");
+      showToast("已回到正式旅程時間鎖模式（預覽測試紀錄不保留）");
       renderActiveTab();
       return;
     }
@@ -1226,22 +1331,34 @@
         state.persisted.selectedDay = nextDay;
         state.pendingConfirmCardId = null;
         state.justUnlockedCardId = null;
+        state.banterIndex = pickRandomBanter(state.banterIndex);
         saveState();
         renderQuestsTab();
       }
       return;
     }
 
-    // 輕敲鎖定日鎖頭晃動
-    if (target.dataset.wobbleDayLock) {
-      const icon = document.getElementById("locked-day-icon");
-      if (icon) {
-        icon.classList.remove("lock-wobble");
-        void icon.offsetWidth;
-        icon.classList.add("lock-wobble");
+    // 倒數卡：換一句隨機搞笑對話
+    if (target.dataset.nextBanter) {
+      state.banterIndex = pickRandomBanter(state.banterIndex);
+      const list = window.COUNTDOWN_BANTER || [];
+      const textEl = document.getElementById("banter-text");
+      const bubbleEl = document.getElementById("banter-bubble");
+      if (textEl && list.length) {
+        textEl.textContent = list[state.banterIndex];
       }
-      const d = window.DAYS_DATA.find((x) => x.day === state.selectedDay);
-      showToast(`還沒到時間喔 · 將於 ${d ? d.lockedHint : "指定日期"} 解鎖`);
+      if (bubbleEl) {
+        bubbleEl.classList.remove("is-popping");
+        void bubbleEl.offsetWidth;
+        bubbleEl.classList.add("is-popping");
+      }
+      return;
+    }
+
+    // 倒數卡：先跳去 Day 0 出發準備清單
+    if (target.dataset.jumpDay0) {
+      state.baseView = "day0";
+      switchTab("base");
       return;
     }
 
@@ -1500,6 +1617,42 @@
   document.getElementById("stamp-overlay").addEventListener("click", (e) => {
     if (e.target.id === "stamp-overlay") e.currentTarget.hidden = true;
   });
+
+  // 鎖定日即時倒數計時器（每秒更新，歸零即自動解鎖）
+  function startCountdownTicker(targetIso) {
+    stopCountdownTicker();
+    const targetMs = new Date(targetIso).getTime();
+    state.countdownInterval = setInterval(() => {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        stopCountdownTicker();
+        if (state.activeTab === "quests") renderQuestsTab();
+        return;
+      }
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+
+      const dEl = document.getElementById("cd-days");
+      const hEl = document.getElementById("cd-hours");
+      const mEl = document.getElementById("cd-mins");
+      const sEl = document.getElementById("cd-secs");
+      const bigEl = document.getElementById("cd-big-days");
+      if (dEl) dEl.textContent = String(days).padStart(2, "0");
+      if (hEl) hEl.textContent = String(hours).padStart(2, "0");
+      if (mEl) mEl.textContent = String(mins).padStart(2, "0");
+      if (sEl) sEl.textContent = String(secs).padStart(2, "0");
+      if (bigEl) bigEl.textContent = days > 0 ? `還有 ${days} 天` : "不到 24 小時！";
+    }, 1000);
+  }
+
+  function stopCountdownTicker() {
+    if (state.countdownInterval) {
+      clearInterval(state.countdownInterval);
+      state.countdownInterval = null;
+    }
+  }
 
   // 20 分鐘散步計時器
   function startTimer() {

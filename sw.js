@@ -1,6 +1,6 @@
 // 《橘光關西・九日漫遊日誌》Service Worker（Cache-First 機上完全離線方案）
 // ⚠️ 每次修改任何程式碼、資料檔或圖片資產時，務必將下方 CACHE_VERSION 加 1！
-const CACHE_VERSION = "kansai-v2";
+const CACHE_VERSION = "kansai-v4";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -14,6 +14,7 @@ const PRECACHE_ASSETS = [
   "./assets/wood-cardbox.jpg",
   "./assets/travel-kit-banner.jpg",
   "./assets/day-locked-mystery.jpg",
+  "./assets/countdown-wait.jpg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/apple-touch-icon.png",
@@ -54,21 +55,39 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // 同源靜態檔案採 Cache-First（確保飛航模式重新整理依然秒開）
   if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request, { ignoreSearch: true }).then((cached) => {
-        if (cached) return cached;
-        return fetch(request)
-          .then((response) => {
+    const isAssetImage = /\.(png|jpe?g|webp|svg|gif|ico)$/i.test(url.pathname);
+    // 圖片採 Cache-First（秒開省流量）；HTML/CSS/JS 採 Network-First＋斷網秒退回快取（線上即時拿最新版，飛航模式 100% 離線可用）
+    if (isAssetImage) {
+      event.respondWith(
+        caches.match(request, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((response) => {
             if (response && response.status === 200) {
               const clone = response.clone();
               caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
             }
             return response;
-          })
-          .catch(() => caches.match("./index.html"));
-      })
+          });
+        })
+      );
+      return;
+    }
+
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches
+            .match(request, { ignoreSearch: true })
+            .then((cached) => cached || caches.match("./index.html"))
+        )
     );
     return;
   }
