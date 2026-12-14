@@ -270,18 +270,18 @@
           <h2 class="section-heading">九日行程總覽</h2>
           <p class="body-copy">每日關卡會依日本時間自動解鎖；尚未到達的日子會先保留一點神秘感，讓驚喜留到當天才拆封。</p>
           <div class="overview-day-list">
-            ${window.DAYS_DATA.map((d) => {
+            ${window.DAYS_DATA.map((d, idx) => {
               const unlocked = isTimeUnlocked(d.unlockAt);
               const stamped = !!state.persisted.stampedDays[`day${d.day}`];
-              const rowClass = ["overview-day-row"];
+              const rowClass = ["overview-day-row", "stagger-item"];
               if (!unlocked) rowClass.push("is-locked");
               if (stamped) rowClass.push("is-stamped");
               return `
-                <button type="button" class="${rowClass.join(" ")}" data-jump-day="${d.day}">
+                <button type="button" class="${rowClass.join(" ")}" style="--stagger-i:${idx};" data-jump-day="${d.day}">
                   <span class="overview-day-pill">D${d.day}</span>
                   <span class="overview-day-info">
                     <span class="overview-day-date">${escapeHtml(d.date)}${unlocked ? ` · ${escapeHtml(d.areaTag)}` : ""}</span>
-                    <span class="overview-day-title">${escapeHtml(unlocked ? d.title : d.lockedTitle)}</span>
+                    <span class="overview-day-title">${escapeHtml(unlocked ? d.title : "尚未拆封 · 待當日解鎖")}</span>
                   </span>
                   <span class="overview-day-status">${stamped ? "已蓋章 🍊" : unlocked ? "前往 →" : "🔒"}</span>
                 </button>
@@ -512,19 +512,20 @@
       startCountdownTicker(dayObj.unlockAt);
     } else {
       stopCountdownTicker();
+      let openedCount = 0;
       cardsHtml = dayObj.cards
         .map((card, idx) => {
           const cardTimeOk = isTimeUnlocked(card.unlockAt);
-          // Card 01 無情境確認時直接視為已開啟，或依 openedCards 判斷
+          const storedOpen = state.persisted.openedCards[card.id];
+          const defaultFirstOpen = idx === 0 && !card.confirmPrompt;
           const isOpened =
             cardTimeOk &&
-            (state.persisted.openedCards[card.id] ||
-              (idx === 0 && !card.confirmPrompt) ||
-              (state.previewMode && state.persisted.openedCards[card.id] !== false && idx === 0));
+            (storedOpen === true || (storedOpen === undefined && defaultFirstOpen));
+          if (isOpened) openedCount += 1;
           const isPendingConfirm = state.pendingConfirmCardId === card.id;
           const isJustUnlocked = state.justUnlockedCardId === card.id;
 
-          const cardClasses = ["quest-card"];
+          const cardClasses = ["quest-card", "stagger-item"];
           if (!cardTimeOk) cardClasses.push("is-locked");
           if (card.isLetter) cardClasses.push("is-letter");
           if (isJustUnlocked) cardClasses.push("just-unlocked");
@@ -533,7 +534,7 @@
             ? `<span class="lock-icon-target" data-lock-target="${card.id}">🔒</span>`
             : isOpened
             ? `<span style="color:var(--orange);font-size:13px;font-weight:700;">已展開 ▾</span>`
-            : `<span style="color:var(--orange-deep);font-size:13px;font-weight:700;">拆開卡片 ▸</span>`;
+            : `<span style="color:var(--orange-deep);font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>拆開卡片 ▸</span>`;
 
           let drawerHtml = "";
           if (isPendingConfirm && cardTimeOk && !isOpened) {
@@ -639,7 +640,7 @@
           }
 
           return `
-            <article class="${cardClasses.join(" ")}" data-card-article="${card.id}">
+            <article class="${cardClasses.join(" ")}" style="--stagger-i:${idx};" data-card-article="${card.id}">
               <div class="quest-card-tape" aria-hidden="true"></div>
               <button type="button" class="quest-card-header" data-toggle-card="${card.id}" data-day-num="${dayObj.day}">
                 <span class="quest-card-num">${escapeHtml(card.num)}</span>
@@ -658,6 +659,7 @@
           `;
         })
         .join("");
+      var dayProgressPill = `<span class="reading-progress-pill">📖 已展開 ${openedCount} / ${dayObj.cards.length} 張卡</span>`;
     }
 
     container.innerHTML = `
@@ -667,6 +669,7 @@
         <div>
           <h1 class="day-hand-title">Day ${dayObj.day}</h1>
           <p class="day-date-label">${escapeHtml(dayObj.date)}${dayStamped ? " · 郵戳已點亮 🍊" : ""}</p>
+          ${dayUnlocked && typeof dayProgressPill !== "undefined" ? dayProgressPill : ""}
         </div>
         <div class="day-nav-arrows">
           <button type="button" class="day-arrow-btn" data-select-day="${dayObj.day - 1}" ${dayObj.day <= 1 ? "disabled" : ""} aria-label="前一天">‹</button>
@@ -679,13 +682,23 @@
       <div class="polaroid-wrap">
         <div class="washi-tape washi-tape-top-left" aria-hidden="true"></div>
         <div class="washi-tape washi-tape-top-right" aria-hidden="true"></div>
-        <figure class="polaroid-frame" style="margin:0;">
-          <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
-          <figcaption class="polaroid-caption-bar">
-            <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
-            <span class="polaroid-tag">${escapeHtml(polaroidTag)}</span>
-          </figcaption>
-        </figure>
+        ${
+          dayUnlocked
+            ? `<figure class="polaroid-frame" style="margin:0;">
+                <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
+                <figcaption class="polaroid-caption-bar">
+                  <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
+                  <span class="polaroid-tag">${escapeHtml(polaroidTag)}</span>
+                </figcaption>
+              </figure>`
+            : `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-next-banter="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
+                <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
+                <span class="polaroid-caption-bar">
+                  <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
+                  <span class="polaroid-tag">${escapeHtml(polaroidTag)}</span>
+                </span>
+              </button>`
+        }
       </div>
 
       ${
@@ -941,6 +954,15 @@
             <button type="button" class="filter-chip ${state.restBudgetSort === "desc" ? "is-active" : ""}" data-rest-sort="desc">
               預算由高至低 ↓
             </button>
+            ${
+              state.restCity !== "全部" ||
+              state.restDistrict !== "全部" ||
+              state.restCuisine !== "全部" ||
+              state.restWalkInOnly ||
+              state.restBudgetSort !== "default"
+                ? `<button type="button" class="filter-chip" data-rest-reset="1" style="border-style:dashed;color:var(--orange-deep);">✕ 重設篩選</button>`
+                : ""
+            }
           </div>
         </div>
       </article>
@@ -995,21 +1017,28 @@
   function renderKitTab() {
     const container = document.getElementById("panel-kit");
     const kit = window.TRAVEL_KIT_DATA;
+    const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
+
+    // Day 1 解鎖前完全隱藏日文隨身卡（避免劇透）
+    if (state.kitSection === "jp" && !day1Unlocked) {
+      state.kitSection = null;
+    }
 
     let bodyHtml = "";
     if (!state.kitSection) {
+      let itemIdx = 0;
       bodyHtml = `
         <div class="kit-menu-list">
-          <button type="button" class="kit-menu-card" data-kit-section="dining">
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="dining">
             <span class="kit-icon-pill kit-icon-dining" aria-hidden="true">🍜</span>
             <span class="kit-menu-text">
               <span class="kit-menu-title">獨遊餐廳清單（60 間）</span>
-              <span class="kit-menu-desc">大阪 31 間＋京都 29 間・零炸物／零甜品精選・一鍵導航</span>
+              <span class="kit-menu-desc">大阪 31 間＋京都 29 間・清爽鹹食精選・一鍵導航</span>
             </span>
             <span style="color:var(--ink-muted);">›</span>
           </button>
 
-          <button type="button" class="kit-menu-card" data-kit-section="rail">
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="rail">
             <span class="kit-icon-pill kit-icon-rail" aria-hidden="true">🚇</span>
             <span class="kit-menu-text">
               <span class="kit-menu-title">鐵路圖</span>
@@ -1018,25 +1047,29 @@
             <span style="color:var(--ink-muted);">›</span>
           </button>
 
-          <button type="button" class="kit-menu-card" data-kit-section="jp">
-            <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">🗣️</span>
-            <span class="kit-menu-text">
-              <span class="kit-menu-title">日文隨身卡</span>
-              <span class="kit-menu-desc">無糖可樂・走沙律醬・問路與任務大字卡</span>
-            </span>
-            <span style="color:var(--ink-muted);">›</span>
-          </button>
+          ${
+            day1Unlocked
+              ? `<button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="jp">
+                  <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">🗣️</span>
+                  <span class="kit-menu-text">
+                    <span class="kit-menu-title">日文隨身卡</span>
+                    <span class="kit-menu-desc">無糖可樂・走沙律醬・點餐與問路大字卡</span>
+                  </span>
+                  <span style="color:var(--ink-muted);">›</span>
+                </button>`
+              : ""
+          }
 
-          <button type="button" class="kit-menu-card" data-kit-section="weather">
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="weather">
             <span class="kit-icon-pill kit-icon-weather" aria-hidden="true">☀️</span>
             <span class="kit-menu-text">
               <span class="kit-menu-title">天氣預報（tenki.jp）</span>
-              <span class="kit-menu-desc">同步每日時間鎖・防劇透直連日本氣象協會</span>
+              <span class="kit-menu-desc">日本氣象協會 tenki.jp 區町村預報</span>
             </span>
             <span style="color:var(--ink-muted);">›</span>
           </button>
 
-          <button type="button" class="kit-menu-card" data-kit-section="info">
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="info">
             <span class="kit-icon-pill kit-icon-info" aria-hidden="true">📍</span>
             <span class="kit-menu-text">
               <span class="kit-menu-title">重要資訊</span>
@@ -1060,8 +1093,8 @@
         </article>
         ${kit.railwayMaps
           .map(
-            (m) => `
-          <article class="paper-card">
+            (m, idx) => `
+          <article class="paper-card stagger-item" style="--stagger-i:${idx};">
             <span class="rest-tag rest-tag-district" style="margin-bottom:6px;display:inline-block;">${escapeHtml(m.tag)}</span>
             <h3 class="section-heading" style="font-size:15.5px;">${escapeHtml(m.title)}</h3>
             <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">${escapeHtml(m.desc)}</p>
@@ -1072,6 +1105,13 @@
           .join("")}
       `;
     } else if (state.kitSection === "jp") {
+      const visibleCategories = kit.phraseCategories
+        .map((cat) => ({
+          category: cat.category,
+          cards: cat.cards.filter((jc) => isTimeUnlocked(jc.unlockAt))
+        }))
+        .filter((cat) => cat.cards.length > 0);
+
       bodyHtml = `
         <div class="kit-back-row">
           <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
@@ -1081,15 +1121,15 @@
           <h2 class="section-heading">🗣️ 日文隨身大字卡</h2>
           <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">點選任何一張即可放大全畫面日文，直接轉給店員、司機或新朋友看。</p>
         </article>
-        ${kit.phraseCategories
+        ${visibleCategories
           .map(
-            (cat, cIdx) => `
+            (cat) => `
           <article class="paper-card">
             <h3 class="section-heading" style="font-size:15px;">${escapeHtml(cat.category)}</h3>
             ${cat.cards
               .map(
-                (jc, jIdx) => `
-              <button type="button" class="jp-card-item" data-open-kit-jp="${cIdx}:${jIdx}">
+                (jc) => `
+              <button type="button" class="jp-card-item" data-open-kit-jp-id="${escapeHtml(jc.id)}">
                 <div>
                   <div class="jp-card-item-label">${escapeHtml(jc.label)}</div>
                   <div class="jp-card-item-preview">${escapeHtml(jc.jp.split("\n")[0])}</div>
@@ -1112,13 +1152,13 @@
         <article class="paper-card paper-card-warm">
           <span class="section-kicker">tenki.jp Forecast</span>
           <h2 class="section-heading">☀️ 每日天氣預報入口</h2>
-          <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">為保護驚喜行程，每一天的天氣區域皆與該日 Card 01 的日本時間解鎖同步；解鎖後可直接點開日本氣象協會 tenki.jp 查看精準區町村預報。</p>
+          <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">出發後點擊即可開啟日本氣象協會 tenki.jp 查看當日區町村天氣預報。</p>
         </article>
         <div class="checklist-stack">
-          ${window.DAYS_DATA.map((d) => {
+          ${window.DAYS_DATA.map((d, idx) => {
             const unlocked = isTimeUnlocked(d.unlockAt);
             return `
-              <article class="paper-card" style="margin-bottom:0;padding:14px 16px;">
+              <article class="paper-card stagger-item" style="margin-bottom:0;padding:14px 16px;--stagger-i:${idx};">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
                   <strong>Day ${d.day} · ${escapeHtml(d.date)}</strong>
                   <span style="font-size:12px;color:var(--ink-muted);">${unlocked ? "已解鎖" : `🔒 ${escapeHtml(d.lockedHint)}`}</span>
@@ -1147,8 +1187,8 @@
         </div>
         ${kit.importantInfo
           .map(
-            (block) => `
-          <article class="paper-card">
+            (block, idx) => `
+          <article class="paper-card stagger-item" style="--stagger-i:${idx};">
             <h3 class="section-heading" style="font-size:15.5px;">${escapeHtml(block.title)}</h3>
             <ul class="card-bullets">
               ${block.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
@@ -1236,11 +1276,14 @@
       if (state.titleTapCount >= 5) {
         state.titleTapCount = 0;
         state.previewMode = !state.previewMode;
+        state.previewPersisted = emptyPersisted();
         if (state.previewMode) {
-          state.previewPersisted = emptyPersisted();
           showToast("✦ 已開啟 Preview Mode（測試進度不影響正式紀錄）");
         } else {
-          state.previewPersisted = emptyPersisted();
+          state.selectedDay = getInitialDay(state.realPersisted.selectedDay);
+          if (state.kitSection === "jp" && !isTimeUnlocked(window.DAYS_DATA[0].unlockAt)) {
+            state.kitSection = null;
+          }
           showToast("已關閉 Preview Mode，回到正式紀錄");
         }
         renderActiveTab();
@@ -1251,6 +1294,10 @@
     if (target.id === "exit-preview-btn") {
       state.previewMode = false;
       state.previewPersisted = emptyPersisted();
+      state.selectedDay = getInitialDay(state.realPersisted.selectedDay);
+      if (state.kitSection === "jp" && !isTimeUnlocked(window.DAYS_DATA[0].unlockAt)) {
+        state.kitSection = null;
+      }
       const url = new URL(window.location.href);
       url.searchParams.delete("preview");
       window.history.replaceState({}, "", url.toString());
@@ -1338,12 +1385,13 @@
       return;
     }
 
-    // 倒數卡：換一句隨機搞笑對話
+    // 倒數卡：換一句隨機搞笑對話（並輕彈對話泡泡與橘貓插畫）
     if (target.dataset.nextBanter) {
       state.banterIndex = pickRandomBanter(state.banterIndex);
       const list = window.COUNTDOWN_BANTER || [];
       const textEl = document.getElementById("banter-text");
       const bubbleEl = document.getElementById("banter-bubble");
+      const polaroidEl = document.getElementById("countdown-polaroid");
       if (textEl && list.length) {
         textEl.textContent = list[state.banterIndex];
       }
@@ -1351,6 +1399,11 @@
         bubbleEl.classList.remove("is-popping");
         void bubbleEl.offsetWidth;
         bubbleEl.classList.add("is-popping");
+      }
+      if (polaroidEl) {
+        polaroidEl.classList.remove("is-bouncing");
+        void polaroidEl.offsetWidth;
+        polaroidEl.classList.add("is-bouncing");
       }
       return;
     }
@@ -1367,7 +1420,8 @@
       const cardId = target.dataset.toggleCard;
       const dayNum = Number(target.dataset.dayNum);
       const dayObj = window.DAYS_DATA.find((d) => d.day === dayNum);
-      const card = dayObj && dayObj.cards.find((c) => c.id === cardId);
+      const cardIdx = dayObj ? dayObj.cards.findIndex((c) => c.id === cardId) : -1;
+      const card = cardIdx >= 0 ? dayObj.cards[cardIdx] : null;
       if (!card) return;
 
       if (!isTimeUnlocked(card.unlockAt)) {
@@ -1382,9 +1436,13 @@
         return;
       }
 
-      if (state.persisted.openedCards[cardId]) {
-        // 已開啟的卡片允許收合或保持檢視
-        delete state.persisted.openedCards[cardId];
+      const storedOpen = state.persisted.openedCards[cardId];
+      const defaultFirstOpen = cardIdx === 0 && !card.confirmPrompt;
+      const currentlyOpen = storedOpen === true || (storedOpen === undefined && defaultFirstOpen);
+
+      if (currentlyOpen) {
+        // 已開啟的卡片允許平滑收合（包含預設開啟的 Day 1 Card 01）
+        state.persisted.openedCards[cardId] = false;
         state.justUnlockedCardId = null;
         saveState();
         renderQuestsTab();
@@ -1561,10 +1619,15 @@
       return;
     }
 
-    if (target.dataset.openKitJp) {
-      const [cIdx, jIdx] = target.dataset.openKitJp.split(":").map(Number);
-      const card = window.TRAVEL_KIT_DATA.phraseCategories[cIdx]?.cards[jIdx];
-      if (card) openJpModal(card);
+    if (target.dataset.openKitJpId) {
+      const targetId = target.dataset.openKitJpId;
+      for (const cat of window.TRAVEL_KIT_DATA.phraseCategories) {
+        const found = cat.cards.find((c) => c.id === targetId);
+        if (found) {
+          openJpModal(found);
+          return;
+        }
+      }
       return;
     }
 

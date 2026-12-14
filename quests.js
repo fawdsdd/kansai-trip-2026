@@ -128,7 +128,7 @@ window.DAY0_DATA = {
             { id: "d0-o-tissue", label: "紙巾、濕紙巾、酒精搓手液", icon: "sparkle" },
             { id: "d0-o-flight", label: "眼罩、耳塞、頸枕（按需要）", icon: "moon" },
             { id: "d0-o-zip", label: "密實袋／洗衣袋／污衣袋、防水袋（Waterproof Bag）", icon: "bag" },
-            { id: "d0-o-kobo", label: "Kobo 電子書閱讀器（宇治慢讀好夥伴）", icon: "book" },
+            { id: "d0-o-kobo", label: "Kobo 電子書閱讀器（搭車或旅途慢讀好夥伴）", icon: "book" },
             { id: "d0-o-snack", label: "無糖零食或喉糖、膠布及常用非處方藥物（止痛／腸胃）", icon: "meds" }
           ]
         }
@@ -1503,27 +1503,15 @@ window.TRAVEL_KIT_DATA = {
       cards: [
         {
           id: "jp-d1-local",
+          unlockAt: "2026-12-22T00:00:00+09:00",
           label: "Day 1｜請當地人推薦今天一個去處",
           jp: "すみません！今、大阪を旅行しています。\n今日ひとつだけおすすめするなら、どこが一番おすすめですか？",
           romaji: "Sumimasen! Ima, Ōsaka o ryokō shite imasu. Kyō hitotsu dake osusume suru nara, doko ga ichiban osusume desu ka?",
           zh: "不好意思！我正在大阪旅行，如果今天只推薦一個地方，你會推薦哪裡？"
         },
         {
-          id: "jp-d5-invite",
-          label: "Day 5｜邀請友善岩友共進晚餐",
-          jp: "すみません、香港から旅行で来ています！\nもしよかったら、このあと一緒に晩ごはんを食べませんか？",
-          romaji: "Sumimasen, Honkon kara ryokō de kite imasu! Moshi yokattara, kono ato issho ni bangohan o tabemasen ka?",
-          zh: "不好意思，我從香港來旅行！如果方便的話，等一下要不要一起吃晚餐？"
-        },
-        {
-          id: "jp-d5-planb",
-          label: "Day 5 Plan B｜請推薦附近晚餐",
-          jp: "この近くに、おすすめの晩ごはんのお店はありますか？",
-          romaji: "Kono chikaku ni, osusume no bangohan no omise wa arimasu ka?",
-          zh: "請問這附近有沒有你推薦的晚餐餐廳？"
-        },
-        {
           id: "jp-oracle-local",
+          unlockAt: "2026-12-22T00:00:00+09:00",
           label: "美食卡 04｜今晚一人外食推薦",
           jp: "すみません！もし今夜ひとりで外食するなら、\nこの近くで一番おすすめのお店はどこですか？",
           romaji: "Sumimasen! Moshi konya hitori de gaishoku suru nara, kono chikaku de ichiban osusume no omise wa doko desu ka?",
@@ -1531,22 +1519,27 @@ window.TRAVEL_KIT_DATA = {
         },
         {
           id: "jp-photo-help",
+          unlockAt: "2026-12-25T00:00:00+09:00",
           label: "Day 4｜請友善路人幫忙拍紀念照",
           jp: "すみません、写真を1枚撮っていただけますか？",
           romaji: "Sumimasen, shashin o ichimai totte itadakemasu ka?",
           zh: "不好意思，可以麻煩幫我拍一張照片嗎？"
-        }
-      ]
-    },
-    {
-      category: "藥妝店護踝用品（需要時出示）",
-      cards: [
+        },
         {
-          id: "jp-ankle",
-          label: "護踝／彈性繃帶／冰敷貼",
-          jp: "足首サポーター（護踝）\n弾性包帯（彈性繃帶）\n冷却シート（冰敷舒緩貼）\nはどちらにありますか？",
-          romaji: "Ashikubi sapōtā / Dansei hōtai / Reikyaku shīto wa dochira ni arimasu ka?",
-          zh: "請問護踝、彈性繃帶或冰敷貼在哪裡呢？"
+          id: "jp-d5-invite",
+          unlockAt: "2026-12-26T00:00:00+09:00",
+          label: "Day 5｜邀請友善岩友共進晚餐",
+          jp: "すみません、香港から旅行で来ています！\nもしよかったら、このあと一緒に晩ごはんを食べませんか？",
+          romaji: "Sumimasen, Honkon kara ryokō de kite imasu! Moshi yokattara, kono ato issho ni bangohan o tabemasen ka?",
+          zh: "不好意思，我從香港來旅行！如果方便的話，等一下要不要一起吃晚餐？"
+        },
+        {
+          id: "jp-d5-planb",
+          unlockAt: "2026-12-26T00:00:00+09:00",
+          label: "Day 5 Plan B｜請推薦附近晚餐",
+          jp: "この近くに、おすすめの晩ごはんのお店はありますか？",
+          romaji: "Kono chikaku ni, osusume no bangohan no omise wa arimasu ka?",
+          zh: "請問這附近有沒有你推薦的晚餐餐廳？"
         }
       ]
     }
