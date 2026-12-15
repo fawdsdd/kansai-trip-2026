@@ -401,10 +401,11 @@
     nightOwlDismissed: false,
     // Stamp book inline memory viewer state
     selectedStampKey: null,
-    // Countdown banter & ticker state
+    // Countdown banter & cat poke roast state
     banterIndex: pickRandomBanter(-1),
     catPokeCount: 0,
     catRoastIndex: -1,
+    catRoastVisible: false,
     countdownInterval: null,
     // Food Oracle & Restaurant Roulette state
     oracleDeck: window.FOOD_ORACLE_CARDS.map((c) => c.id),
@@ -971,8 +972,6 @@
     let cardsHtml = "";
     if (!dayUnlocked) {
       const cd = getCountdownParts(dayObj.unlockAt);
-      const banterList = window.COUNTDOWN_BANTER || ["喂唔好咁心急住啦，番多幾日工先啦！💼😂"];
-      const banterLine = banterList[state.banterIndex % banterList.length];
       const dayHeadline = cd.days > 0 ? `還有 ${cd.days} 天` : "不到 24 小時！";
       // 30 天出發準備進度視覺化（純氣氛展示，絕不劇透地點）
       const windowMs = 30 * 86400000;
@@ -1050,13 +1049,7 @@
             </div>
           </div>
 
-          <div class="banter-bubble" id="banter-bubble" role="status">
-            <span class="banter-speaker" id="banter-speaker">🍊 策劃人偷偷傳話：</span>
-            <p class="banter-text" id="banter-text">${escapeHtml(banterLine)}</p>
-          </div>
-
           <div class="countdown-actions">
-            <button type="button" class="btn-primary cd-banter-btn" data-next-banter="1">再催一次看看會講乜 🍊</button>
             <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
           </div>
         </article>
@@ -1323,14 +1316,28 @@
                   </button>
                 </div>`;
               })()
-            : `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-next-banter="1" data-cat-poke="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
-                <span class="cd-polaroid-hint" aria-hidden="true">點一下橘貓 🐾</span>
-                <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
-                <span class="polaroid-caption-bar">
-                  <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
-                  <span class="polaroid-tag">${escapeHtml(polaroidTag)}</span>
-                </span>
-              </button>`
+            : (() => {
+                const roasts = window.CAT_POKE_ROASTS || [];
+                const activeRoast =
+                  state.catRoastVisible && state.catRoastIndex >= 0 && roasts[state.catRoastIndex]
+                    ? roasts[state.catRoastIndex]
+                    : "";
+                return `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-cat-poke="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
+                  <span class="cd-polaroid-hint" id="cd-cat-hint" aria-hidden="true">點一下橘貓 🐾</span>
+                  <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
+                  <span class="polaroid-caption-bar">
+                    <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
+                    <span class="polaroid-tag">${escapeHtml(polaroidTag)}</span>
+                  </span>
+                </button>
+                <div class="cat-roast-bubble" id="cat-roast-bubble" role="status"${activeRoast ? "" : " hidden"}>
+                  <div class="cat-roast-head">
+                    <span class="banter-speaker" id="cat-roast-speaker">🐱 橘貓主子抗議：</span>
+                    <button type="button" class="cat-roast-close" data-dismiss-cat-roast="1" aria-label="關閉橘貓吐槽">✕</button>
+                  </div>
+                  <p class="banter-text" id="cat-roast-text">${escapeHtml(activeRoast)}</p>
+                </div>`;
+              })()
         }
       </div>
 
@@ -2300,60 +2307,58 @@
       return;
     }
 
-    // 倒數卡：換一句隨機搞笑對話（每點橘貓 5 次觸發主子傲嬌吐槽彩蛋！）
-    if (target.dataset.nextBanter) {
-      const isCatTap = target.dataset.catPoke === "1";
+    // 倒數頁橘貓插畫彩蛋：每點 5 下在橘貓旁邊彈出主子手寫字體吐槽！
+    if (target.dataset.catPoke) {
+      state.catPokeCount += 1;
+      const mod = state.catPokeCount % 5;
       const roasts = window.CAT_POKE_ROASTS || [];
-      let isCatProtest = false;
-
-      if (isCatTap) {
-        state.catPokeCount += 1;
-        if (state.catPokeCount % 5 === 0 && roasts.length) {
-          isCatProtest = true;
-          let nextIdx = Math.floor(Math.random() * roasts.length);
-          if (roasts.length > 1 && nextIdx === state.catRoastIndex) {
-            nextIdx = (nextIdx + 1) % roasts.length;
-          }
-          state.catRoastIndex = nextIdx;
-        }
-      }
-
-      const list = window.COUNTDOWN_BANTER || [];
-      const speakerEl = document.getElementById("banter-speaker");
-      const textEl = document.getElementById("banter-text");
-      const bubbleEl = document.getElementById("banter-bubble");
+      const isCatProtest = mod === 0 && roasts.length > 0;
       const polaroidEl = document.getElementById("countdown-polaroid");
+      const hintEl = document.getElementById("cd-cat-hint");
+      const bubbleEl = document.getElementById("cat-roast-bubble");
+      const textEl = document.getElementById("cat-roast-text");
       const planeEl = document.getElementById("countdown-plane");
 
       if (isCatProtest) {
-        if (speakerEl) speakerEl.textContent = "🐱 行李箱橘貓主子抗議：";
-        if (textEl) textEl.textContent = roasts[state.catRoastIndex];
-      } else {
-        state.banterIndex = pickRandomBanter(state.banterIndex);
-        if (speakerEl) speakerEl.textContent = "🍊 策劃人偷偷傳話：";
-        if (textEl && list.length) {
-          textEl.textContent = list[state.banterIndex];
+        let nextIdx = Math.floor(Math.random() * roasts.length);
+        if (roasts.length > 1 && nextIdx === state.catRoastIndex) {
+          nextIdx = (nextIdx + 1) % roasts.length;
         }
+        state.catRoastIndex = nextIdx;
+        state.catRoastVisible = true;
+        if (textEl) textEl.textContent = roasts[nextIdx];
+        if (bubbleEl) {
+          bubbleEl.hidden = false;
+          bubbleEl.classList.remove("is-popping");
+          void bubbleEl.offsetWidth;
+          bubbleEl.classList.add("is-popping");
+        }
+        if (hintEl) hintEl.textContent = "主子發脾氣啦 😾";
+      } else {
+        if (hintEl) hintEl.textContent = `戳橘貓中 🐾 ${mod}/5`;
       }
 
-      if (bubbleEl) {
-        bubbleEl.classList.toggle("is-cat-protest", isCatProtest);
-        bubbleEl.classList.remove("is-popping");
-        void bubbleEl.offsetWidth;
-        bubbleEl.classList.add("is-popping");
-      }
       if (polaroidEl) {
         polaroidEl.classList.remove("is-bouncing", "is-cat-wiggle");
         void polaroidEl.offsetWidth;
         polaroidEl.classList.add(isCatProtest ? "is-cat-wiggle" : "is-bouncing");
       }
-      if (planeEl) {
+      if (planeEl && isCatProtest) {
         planeEl.classList.remove("is-zooming");
         void planeEl.offsetWidth;
         planeEl.classList.add("is-zooming");
         setTimeout(() => planeEl.classList.remove("is-zooming"), 950);
       }
-      spawnMagicSparkles(e, target, isCatProtest ? 10 : 8);
+      spawnMagicSparkles(e, target, isCatProtest ? 10 : 5);
+      return;
+    }
+
+    if (target.dataset.dismissCatRoast) {
+      state.catRoastVisible = false;
+      const bubbleEl = document.getElementById("cat-roast-bubble");
+      if (bubbleEl) bubbleEl.hidden = true;
+      const hintEl = document.getElementById("cd-cat-hint");
+      if (hintEl) hintEl.textContent = "點一下橘貓 🐾";
       return;
     }
 
