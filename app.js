@@ -271,6 +271,10 @@
     return cfg && cfg.enabled ? cfg : null;
   }
 
+  function isStrikeLockdown() {
+    return !state.previewMode && !!getMaineCoonStrike();
+  }
+
   function loadRealState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -934,7 +938,7 @@
   function renderQuestsTab() {
     const container = document.getElementById("panel-quests");
     const dayObj = window.DAYS_DATA.find((d) => d.day === state.selectedDay) || window.DAYS_DATA[0];
-    const dayUnlocked = isTimeUnlocked(dayObj.unlockAt);
+    const dayUnlocked = isStrikeLockdown() ? false : isTimeUnlocked(dayObj.unlockAt);
     const dayStamped = !!state.persisted.stampedDays[`day${dayObj.day}`];
 
     // 9 顆圓點旅程進度條
@@ -1064,10 +1068,6 @@
             </div>
 
             <div class="strike-lock-footer">${escapeHtml(mcStrike.lockFooter)}</div>
-
-            <div class="countdown-actions">
-              <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
-            </div>
           </article>
         `;
       } else {
@@ -1495,7 +1495,17 @@
       var dayProgressPill = `<span class="reading-progress-pill">📖 已展開 ${openedCount} / ${dayObj.cards.length} 張卡</span>`;
     }
 
-    container.innerHTML = `
+    const meta = window.JOURNEY_META || {};
+    const topChromeHtml = mcStrike
+      ? `
+      <header class="strike-solo-header">
+        <button type="button" id="secret-preview-trigger" class="base-title-btn strike-solo-title-btn" aria-label="橘光關西標題">
+          <h1 class="hand-title">${escapeHtml(meta.englishTitle || "Kansai Trip")}</h1>
+          <p class="base-zh-title">《${escapeHtml(meta.title || "橘光關西・九日漫遊日誌")}》</p>
+        </button>
+      </header>
+      `
+      : `
       <div class="journey-dots-bar" aria-label="九日旅程進度條">${dotsHtml}</div>
 
       <header class="day-hero-head">
@@ -1511,6 +1521,10 @@
       </header>
 
       <div class="weather-strip">${weatherHtml}</div>
+      `;
+
+    container.innerHTML = `
+      ${topChromeHtml}
 
       <div class="polaroid-wrap">
         <div class="washi-tape washi-tape-top-left" aria-hidden="true"></div>
@@ -2293,25 +2307,40 @@
   // =========================================================================
   // 分頁切換與整體渲染
   // =========================================================================
-  function switchTab(tabName) {
-    state.activeTab = tabName;
-    // 點擊旅途小幫手時，一律先回到旅途小幫手主選單頁
-    if (tabName === "kit") {
-      state.kitSection = null;
+  function syncStrikeLockdownChrome() {
+    const locked = isStrikeLockdown();
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle("is-strike-lockdown", locked);
     }
-    if (tabName !== "quests") stopCountdownTicker();
-    else state.banterIndex = pickRandomBanter(state.banterIndex);
+    const nav = document.querySelector(".bottom-nav");
+    if (nav) nav.hidden = locked;
+    if (locked) {
+      state.activeTab = "quests";
+      const nightBanner = document.getElementById("nightowl-banner");
+      if (nightBanner) nightBanner.hidden = true;
+    }
     document.querySelectorAll(".tab-panel").forEach((panel) => {
-      const match = panel.dataset.tab === tabName;
+      const match = panel.dataset.tab === state.activeTab;
       panel.hidden = !match;
       panel.classList.toggle("is-active", match);
     });
     document.querySelectorAll(".nav-item").forEach((btn) => {
-      const match = btn.dataset.nav === tabName;
+      const match = btn.dataset.nav === state.activeTab;
       btn.classList.toggle("is-active", match);
       if (match) btn.setAttribute("aria-current", "page");
       else btn.removeAttribute("aria-current");
     });
+  }
+
+  function switchTab(tabName) {
+    const nextTab = isStrikeLockdown() ? "quests" : tabName;
+    state.activeTab = nextTab;
+    // 點擊旅途小幫手時，一律先回到旅途小幫手主選單頁
+    if (nextTab === "kit") {
+      state.kitSection = null;
+    }
+    if (nextTab !== "quests") stopCountdownTicker();
+    else state.banterIndex = pickRandomBanter(state.banterIndex);
     renderActiveTab();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -2319,6 +2348,7 @@
   function renderActiveTab() {
     updatePreviewBar();
     syncSeasonalAmbience();
+    syncStrikeLockdownChrome();
     if (state.activeTab === "base") renderBaseTab();
     else if (state.activeTab === "quests") renderQuestsTab();
     else if (state.activeTab === "oracle") renderOracleTab();

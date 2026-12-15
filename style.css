@@ -4935,6 +4935,24 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
   line-height: 1.6;
 }
 
+body.is-strike-lockdown .bottom-nav {
+  display: none !important;
+}
+
+body.is-strike-lockdown .main-stage {
+  padding-bottom: calc(32px + var(--safe-bottom));
+}
+
+.strike-solo-header {
+  text-align: center;
+  padding: 6px 8px 10px;
+}
+
+.strike-solo-title-btn {
+  text-align: center;
+  margin: 0 auto;
+}
+
 /* 無障礙降動效支援 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
