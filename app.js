@@ -330,6 +330,44 @@
   const initialPreview = isPreviewFromUrl();
   const tripStarted = Date.now() >= new Date("2026-12-22T00:00:00+09:00").getTime();
 
+  const RATE_STORAGE_KEY = "kansai_calc_rate_v1";
+  function loadSavedRate() {
+    try {
+      const v = parseFloat(localStorage.getItem(RATE_STORAGE_KEY));
+      if (!isNaN(v) && v >= 3.5 && v <= 8.0) return Math.round(v * 100) / 100;
+    } catch (_) {}
+    return 5.05; // 100 JPY ≈ HK$ 5.05（可隨時 ±0.05 離線微調）
+  }
+
+  function saveCalcRate(rate) {
+    try {
+      localStorage.setItem(RATE_STORAGE_KEY, String(rate.toFixed(2)));
+    } catch (_) {}
+  }
+
+  // 安全加減運算（零 eval、支援連加連減，回傳非負整數日圓）
+  function evalCalcExpr(expr) {
+    const clean = String(expr || "0").replace(/[^0-9+-]/g, "");
+    if (!clean) return 0;
+    const parts = clean.match(/[+-]?\d+/g);
+    if (!parts) return 0;
+    let total = 0;
+    for (const p of parts) {
+      total += parseInt(p, 10) || 0;
+    }
+    return Math.max(0, Math.min(99999999, total));
+  }
+
+  function formatYen(num) {
+    return Math.round(num || 0).toLocaleString("en-US");
+  }
+
+  function formatCalcExprDisplay(expr) {
+    return String(expr || "0")
+      .replace(/\+/g, " + ")
+      .replace(/-/g, " − ");
+  }
+
   const state = {
     realPersisted,
     previewPersisted: emptyPersisted(),
@@ -340,6 +378,8 @@
     baseView: tripStarted || initialPreview ? "overview" : "day0",
     selectedDay: getInitialDay(realPersisted.selectedDay),
     pendingConfirmCardId: null,
+    peelingCardId: null,
+    polaroidFlipped: false,
     justUnlockedCardId: null,
     justCheckedId: null,
     compulsoryJustCompleted: false,
@@ -358,7 +398,7 @@
     // Countdown banter & ticker state
     banterIndex: pickRandomBanter(-1),
     countdownInterval: null,
-    // Food Oracle state
+    // Food Oracle & Restaurant Roulette state
     oracleDeck: window.FOOD_ORACLE_CARDS.map((c) => c.id),
     oracleDrawnId: null,
     oracleFlipped: false,
@@ -367,13 +407,21 @@
     timerSeconds: 20 * 60,
     timerRunning: false,
     timerInterval: null,
+    randomRestId: null,
+    randomRestCity: "全部",
+    randomDiningId: null,
+    rouletteSpinning: false,
     // Travel Kit state
-    kitSection: null, // null = menu, or 'dining' | 'rail' | 'jp' | 'weather' | 'info'
+    kitSection: null, // null = menu, or 'dining' | 'rail' | 'jp' | 'weather' | 'calc' | 'info'
     restCity: "全部",
     restDistrict: "全部",
     restCuisine: "全部",
     restWalkInOnly: false,
-    restBudgetSort: "default" // 'default' | 'asc' | 'desc'
+    restBudgetSort: "default", // 'default' | 'asc' | 'desc'
+    // Custom JPY/HKD Calculator state (zero <input>, never triggers native keyboard)
+    calcExpr: "0",
+    calcRatePer100: loadSavedRate(),
+    calcTaxNote: ""
   };
 
   function syncSeasonalAmbience() {
@@ -874,17 +922,37 @@
 
           let drawerHtml = "";
           if (isPendingConfirm && cardTimeOk && !isOpened) {
-            drawerHtml = `
-              <div class="confirm-drawer">
-                <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好翻開這張卡片了嗎？")}</p>
-                <div class="confirm-actions">
-                  <button type="button" class="btn-primary" style="flex:1;padding:10px 14px;font-size:14px;" data-confirm-open="${card.id}" data-day-num="${dayObj.day}">
-                    翻開這張卡 🍊
+            const sealInfo = window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[card.id];
+            if (sealInfo) {
+              const isPeeling = state.peelingCardId === card.id;
+              drawerHtml = `
+                <div class="confirm-drawer is-seal-drawer">
+                  <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好揭曉驚喜了嗎？")}</p>
+                  <button type="button" class="washi-seal-btn ${isPeeling ? "is-peeling" : ""}" data-peel-open="${card.id}" data-day-num="${dayObj.day}">
+                    <span class="washi-seal-envelope" aria-hidden="true">
+                      <span class="washi-seal-strip">${escapeHtml(sealInfo.tapeText)}</span>
+                      <span class="washi-seal-wax">🍊</span>
+                    </span>
+                    <span class="washi-seal-cta">${escapeHtml(sealInfo.buttonText)}</span>
                   </button>
-                  <button type="button" class="btn-secondary" data-cancel-confirm="1">等一下再開</button>
+                  <div style="margin-top:8px;text-align:center;">
+                    <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">等一下再撕</button>
+                  </div>
                 </div>
-              </div>
-            `;
+              `;
+            } else {
+              drawerHtml = `
+                <div class="confirm-drawer">
+                  <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好翻開這張卡片了嗎？")}</p>
+                  <div class="confirm-actions">
+                    <button type="button" class="btn-primary" style="flex:1;padding:10px 14px;font-size:14px;" data-confirm-open="${card.id}" data-day-num="${dayObj.day}">
+                      翻開這張卡 🍊
+                    </button>
+                    <button type="button" class="btn-secondary" data-cancel-confirm="1">等一下再開</button>
+                  </div>
+                </div>
+              `;
+            }
           }
 
           let bodyHtml = "";
@@ -1039,13 +1107,34 @@
         <div class="washi-tape washi-tape-top-right" aria-hidden="true"></div>
         ${
           dayUnlocked
-            ? `<figure class="polaroid-frame" style="margin:0;">
-                <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
-                <figcaption class="polaroid-caption-bar">
-                  <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
-                  <span class="polaroid-tag">${escapeHtml(polaroidTag)}</span>
-                </figcaption>
-              </figure>`
+            ? (() => {
+                const backNote =
+                  (window.POLAROID_BACKS && window.POLAROID_BACKS[dayObj.day]) ||
+                  "願今天的風景與微風，都溫柔留在你的關西記憶裡 🍊";
+                const sMeta = window.DAILY_STAMPS && window.DAILY_STAMPS[`day${dayObj.day}`];
+                const stampInk = sMeta ? sMeta.color : "var(--orange)";
+                return `<div class="polaroid-flip-scene">
+                  <button type="button" class="polaroid-flip-card ${state.polaroidFlipped ? "is-flipped" : ""}" id="polaroid-flip-card" data-flip-polaroid="1" aria-label="翻轉拍立得查看背面悄悄話">
+                    <span class="polaroid-face polaroid-face-front polaroid-frame">
+                      <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
+                      <span class="polaroid-caption-bar">
+                        <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
+                        <span class="polaroid-tag">${escapeHtml(polaroidTag)} · ↺</span>
+                      </span>
+                    </span>
+                    <span class="polaroid-face polaroid-face-back polaroid-frame">
+                      <span class="polaroid-back-inner">
+                        <span class="polaroid-back-top">
+                          <span class="polaroid-back-kicker">Day ${dayObj.day} · 拍立得背面悄悄話</span>
+                          <span class="polaroid-back-stamp" style="color:${stampInk};" aria-hidden="true">${getStampSvg(`day${dayObj.day}`)}</span>
+                        </span>
+                        <span class="polaroid-back-note">${escapeHtml(backNote)}</span>
+                        <span class="polaroid-back-hint">再點一下翻回正面照片 ↺</span>
+                      </span>
+                    </span>
+                  </button>
+                </div>`;
+              })()
             : `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-next-banter="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
                 <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
                 <span class="polaroid-caption-bar">
@@ -1158,10 +1247,44 @@
     return "";
   }
 
+  function renderRandomRestCard(r, day1Unlocked, containerId) {
+    if (!r) return "";
+    const fallbackMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      `${r.jpName} ${r.city} ${r.subDistrict}`
+    )}`;
+    const mapHref = r.mapsUrl || fallbackMaps;
+    return `
+      <div class="roulette-result-card" id="${escapeHtml(containerId)}">
+        <div class="rest-top-tags">
+          ${day1Unlocked ? `<span class="rest-tag rest-tag-district">${escapeHtml(r.district)}</span>` : ""}
+          <span class="rest-tag rest-tag-cuisine">${escapeHtml(r.cuisine)}</span>
+          <span class="rest-tag rest-tag-booking">${escapeHtml(r.booking)}</span>
+        </div>
+        <h3 class="rest-name" style="margin-top:4px;">${escapeHtml(r.jpName)}</h3>
+        <div class="rest-zh">${escapeHtml(r.zhName)}</div>
+        <div class="rest-meta-grid">
+          <span>🪑 ${escapeHtml(r.soloFriendly)}</span>
+          <span>💴 ${escapeHtml(r.budget)}</span>
+        </div>
+        ${r.mustOrder ? `<div class="rest-dish"><strong>推薦必點：</strong>${escapeHtml(r.mustOrder)}</div>` : ""}
+        <div class="rest-actions" style="margin-top:10px;">
+          <span class="rest-source">${escapeHtml(r.sourceTag)}</span>
+          <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="btn-soft-orange">📍 Google Maps 開啟 ↗</a>
+        </div>
+      </div>
+    `;
+  }
+
   function renderOracleTab() {
     const container = document.getElementById("panel-oracle");
     const cards = window.FOOD_ORACLE_CARDS;
     const activeCard = cards.find((c) => c.id === state.oracleDrawnId) || cards[0];
+    const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
+    const drawnRest = window.RESTAURANTS.find((r) => r.id === state.randomRestId) || null;
+    const poolCount =
+      day1Unlocked && state.randomRestCity !== "全部"
+        ? window.RESTAURANTS.filter((r) => r.city === state.randomRestCity).length
+        : window.RESTAURANTS.length;
 
     container.innerHTML = `
       <header class="oracle-head">
@@ -1197,6 +1320,29 @@
             </div>`
           : ""
       }
+
+      <article class="paper-card paper-card-warm roulette-card">
+        <span class="section-kicker">Restaurant Roulette</span>
+        <h3 class="section-heading">🎰 唔知食咩？隨機抽一間餐廳</h3>
+        <p class="body-copy" style="font-size:13px;color:var(--ink-soft);">直接從精選獨遊餐廳清單（共 ${poolCount} 間）幫你隨機轉出一間，一秒終結選擇困難！</p>
+        ${
+          day1Unlocked
+            ? `<div class="chip-scroll" style="margin-bottom:12px;">
+                ${["全部", "大阪", "京都"]
+                  .map(
+                    (c) =>
+                      `<button type="button" class="filter-chip ${state.randomRestCity === c ? "is-active" : ""}" data-roulette-city="${c}">${c === "全部" ? "全關西" : c}</button>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+        <div class="roulette-slot-window" id="oracle-roulette-ticker" hidden></div>
+        <button type="button" class="btn-primary full-width" data-spin-restaurant="oracle">
+          ${drawnRest ? "🎲 換一間試試手氣" : "🎰 隨機幫我抽一間餐廳"}
+        </button>
+        ${renderRandomRestCard(drawnRest, day1Unlocked, "oracle-roulette-result")}
+      </article>
 
       <article class="paper-card">
         <h3 class="section-heading">卡盒裡的全部 8 張美食卡</h3>
@@ -1337,7 +1483,20 @@
 
       ${showKyotoNotice ? `<div class="kyoto-yearend-notice">🍁 ${escapeHtml(window.RESTAURANT_META.kyotoNotice)}</div>` : ""}
 
-      <div class="restaurant-count">${day1Unlocked ? `符合條件：共 <strong>${filtered.length}</strong> 間餐廳` : `全清單預覽：共 <strong>${filtered.length}</strong> 間餐廳`}</div>
+      <div class="dining-roulette-bar">
+        <div class="restaurant-count" style="margin:0;">${day1Unlocked ? `符合條件：共 <strong>${filtered.length}</strong> 間餐廳` : `全清單預覽：共 <strong>${filtered.length}</strong> 間餐廳`}</div>
+        ${
+          filtered.length > 0
+            ? `<button type="button" class="btn-soft-orange" data-spin-restaurant="dining">🎰 隨機抽一間</button>`
+            : ""
+        }
+      </div>
+      <div class="roulette-slot-window" id="dining-roulette-ticker" hidden></div>
+      ${renderRandomRestCard(
+        filtered.find((r) => r.id === state.randomDiningId) || null,
+        day1Unlocked,
+        "dining-roulette-result"
+      )}
 
       <div class="restaurant-list">
         ${
@@ -1382,6 +1541,79 @@
     `;
   }
 
+  function renderCalculatorSection() {
+    const yenVal = evalCalcExpr(state.calcExpr);
+    const hkdVal = (yenVal * state.calcRatePer100) / 100;
+    const hasOp = /[+-]/.test(state.calcExpr);
+    const exprHint = state.calcTaxNote
+      ? state.calcTaxNote
+      : hasOp
+      ? formatCalcExprDisplay(state.calcExpr)
+      : "點按下方水彩數字鍵輸入日圓金額";
+
+    return `
+      <div class="kit-back-row">
+        <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
+      </div>
+
+      <article class="paper-card paper-card-warm calc-card">
+        <span class="section-kicker">JPY ⇄ HKD Calculator</span>
+        <h2 class="section-heading">💴 日圓換算小計算機</h2>
+
+        <div class="calc-rate-bar" aria-label="參考匯率調整">
+          <span class="calc-rate-label">參考匯率：100 JPY ≈ <strong id="calc-rate-val">HK$ ${state.calcRatePer100.toFixed(2)}</strong></span>
+          <span class="calc-rate-btns">
+            <button type="button" class="calc-rate-step" data-rate-delta="-0.05" aria-label="調低匯率">−</button>
+            <button type="button" class="calc-rate-step" data-rate-delta="0.05" aria-label="調高匯率">+</button>
+          </span>
+        </div>
+
+        <div class="calc-screen" role="status" aria-live="polite">
+          <div class="calc-expr-line" id="calc-expr-line">${escapeHtml(exprHint)}</div>
+          <div class="calc-jpy-line">
+            <span class="calc-currency-tag">JPY</span>
+            <span class="calc-jpy-num" id="calc-jpy-num">¥ ${formatYen(yenVal)}</span>
+          </div>
+          <div class="calc-hkd-line">
+            <span class="calc-currency-tag is-hkd">HKD</span>
+            <span class="calc-hkd-num" id="calc-hkd-num">≈ HK$ ${hkdVal.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
+          </div>
+        </div>
+
+        <div class="calc-tax-row">
+          <button type="button" class="calc-tax-chip" data-calc-tax="add">+10% 含稅價</button>
+          <button type="button" class="calc-tax-chip" data-calc-tax="free">÷1.1 免稅價</button>
+        </div>
+
+        <div class="calc-keypad" role="group" aria-label="自訂日圓數字鍵盤">
+          <button type="button" class="calc-key" data-calc-key="7">7</button>
+          <button type="button" class="calc-key" data-calc-key="8">8</button>
+          <button type="button" class="calc-key" data-calc-key="9">9</button>
+          <button type="button" class="calc-key is-fn" data-calc-key="back" aria-label="退格">⌫</button>
+
+          <button type="button" class="calc-key" data-calc-key="4">4</button>
+          <button type="button" class="calc-key" data-calc-key="5">5</button>
+          <button type="button" class="calc-key" data-calc-key="6">6</button>
+          <button type="button" class="calc-key is-clear" data-calc-key="clear">C</button>
+
+          <button type="button" class="calc-key" data-calc-key="1">1</button>
+          <button type="button" class="calc-key" data-calc-key="2">2</button>
+          <button type="button" class="calc-key" data-calc-key="3">3</button>
+          <button type="button" class="calc-key is-op" data-calc-key="+">+</button>
+
+          <button type="button" class="calc-key" data-calc-key="0">0</button>
+          <button type="button" class="calc-key" data-calc-key="00">00</button>
+          <button type="button" class="calc-key is-eq" data-calc-key="=">=</button>
+          <button type="button" class="calc-key is-op" data-calc-key="-">−</button>
+        </div>
+
+        <p class="body-copy" style="font-size:12px;color:var(--ink-muted);margin-top:12px;text-align:center;">
+          完全離線可用・支援連加多件戰利品金額；匯率可按上方 − / + 隨時微調並自動記住。
+        </p>
+      </article>
+    `;
+  }
+
   function renderKitTab() {
     const container = document.getElementById("panel-kit");
     const kit = window.TRAVEL_KIT_DATA;
@@ -1399,6 +1631,15 @@
             <span class="kit-menu-text">
               <span class="kit-menu-title">獨遊餐廳清單（${window.RESTAURANTS.length} 間）</span>
               <span class="kit-menu-desc">${day1Unlocked ? `大阪 ${osakaCount} 間＋京都 ${kyotoCount} 間・清爽鹹食精選・一鍵導航` : "清爽鹹食與在地小食精選・區域篩選於 Day 1 開放"}</span>
+            </span>
+            <span style="color:var(--ink-muted);">›</span>
+          </button>
+
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="calc">
+            <span class="kit-icon-pill kit-icon-calc" aria-hidden="true">💴</span>
+            <span class="kit-menu-text">
+              <span class="kit-menu-title">日圓換算小計算機</span>
+              <span class="kit-menu-desc">自訂數字鍵盤・一鍵含稅／免稅換算港幣（離線可用）</span>
             </span>
             <span style="color:var(--ink-muted);">›</span>
           </button>
@@ -1442,6 +1683,8 @@
       `;
     } else if (state.kitSection === "dining") {
       bodyHtml = renderDiningSection();
+    } else if (state.kitSection === "calc") {
+      bodyHtml = renderCalculatorSection();
     } else if (state.kitSection === "rail") {
       bodyHtml = `
         <div class="kit-back-row">
@@ -1733,6 +1976,8 @@
       state.selectedDay = Number(target.dataset.jumpDay);
       state.persisted.selectedDay = state.selectedDay;
       state.pendingConfirmCardId = null;
+      state.peelingCardId = null;
+      state.polaroidFlipped = false;
       saveState();
       switchTab("quests");
       return;
@@ -1780,11 +2025,23 @@
         state.selectedDay = nextDay;
         state.persisted.selectedDay = nextDay;
         state.pendingConfirmCardId = null;
+        state.peelingCardId = null;
+        state.polaroidFlipped = false;
         state.justUnlockedCardId = null;
         state.banterIndex = pickRandomBanter(state.banterIndex);
         saveState();
         syncSeasonalAmbience();
         renderQuestsTab();
+      }
+      return;
+    }
+
+    // Tab 2 拍立得 3D 翻面查看背面悄悄話
+    if (target.dataset.flipPolaroid) {
+      state.polaroidFlipped = !state.polaroidFlipped;
+      const cardEl = document.getElementById("polaroid-flip-card");
+      if (cardEl) {
+        cardEl.classList.toggle("is-flipped", state.polaroidFlipped);
       }
       return;
     }
@@ -1875,7 +2132,25 @@
 
     if (target.dataset.cancelConfirm) {
       state.pendingConfirmCardId = null;
+      state.peelingCardId = null;
       renderQuestsTab();
+      return;
+    }
+
+    // 神祕驚喜卡：點撕和紙膠帶封條動畫 → 展開揭曉卡片
+    if (target.dataset.peelOpen) {
+      const cardId = target.dataset.peelOpen;
+      if (state.peelingCardId === cardId) return;
+      state.peelingCardId = cardId;
+      target.classList.add("is-peeling");
+      setTimeout(() => {
+        state.persisted.openedCards[cardId] = true;
+        state.pendingConfirmCardId = null;
+        state.peelingCardId = null;
+        state.justUnlockedCardId = cardId;
+        saveState();
+        renderQuestsTab();
+      }, 420);
       return;
     }
 
@@ -2055,6 +2330,158 @@
       stopTimer();
       state.timerSeconds = 20 * 60;
       renderOracleTab();
+      return;
+    }
+
+    // 隨機抽餐廳：切換城市範圍（僅 Day 1 後於命運美食卡頁顯示）
+    if (target.dataset.rouletteCity) {
+      state.randomRestCity = target.dataset.rouletteCity;
+      state.randomRestId = null;
+      renderOracleTab();
+      return;
+    }
+
+    // 隨機抽餐廳轉輪（同時支援 Tab 3 命運美食卡 與 Tab 4 獨遊餐廳清單）
+    if (target.dataset.spinRestaurant) {
+      if (state.rouletteSpinning) return;
+      const mode = target.dataset.spinRestaurant; // 'oracle' | 'dining'
+      const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
+      let pool = [];
+      if (mode === "dining") {
+        pool = getFilteredRestaurants();
+      } else {
+        pool =
+          day1Unlocked && state.randomRestCity !== "全部"
+            ? window.RESTAURANTS.filter((r) => r.city === state.randomRestCity)
+            : window.RESTAURANTS.slice();
+      }
+      if (!pool.length) {
+        showToast("目前條件下沒有餐廳可抽，請先重設篩選條件");
+        return;
+      }
+
+      const prevId = mode === "dining" ? state.randomDiningId : state.randomRestId;
+      let candidates = pool.length > 1 ? pool.filter((r) => r.id !== prevId) : pool;
+      if (!candidates.length) candidates = pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const tickerEl = document.getElementById(mode === "dining" ? "dining-roulette-ticker" : "oracle-roulette-ticker");
+      state.rouletteSpinning = true;
+      let step = 0;
+      const totalSteps = 6;
+      if (tickerEl) {
+        tickerEl.hidden = false;
+        tickerEl.classList.add("is-spinning");
+      }
+
+      const tick = () => {
+        if (step < totalSteps) {
+          const sample = pool[Math.floor(Math.random() * pool.length)];
+          if (tickerEl) tickerEl.textContent = `🎰 轉動中⋯ ${sample.zhName}`;
+          step += 1;
+          setTimeout(tick, 85);
+        } else {
+          state.rouletteSpinning = false;
+          if (mode === "dining") {
+            state.randomDiningId = chosen.id;
+            renderKitTab();
+          } else {
+            state.randomRestId = chosen.id;
+            renderOracleTab();
+          }
+          showToast(`🎲 就決定是「${chosen.zhName}」啦！`);
+        }
+      };
+      tick();
+      return;
+    }
+
+    // 自訂水彩日圓計算機鍵盤（零 <input>，絕不彈出 iPhone 原生鍵盤）
+    function refreshCalcDisplay() {
+      const yenVal = evalCalcExpr(state.calcExpr);
+      const hkdVal = (yenVal * state.calcRatePer100) / 100;
+      const hasOp = /[+-]/.test(state.calcExpr);
+      const exprEl = document.getElementById("calc-expr-line");
+      const jpyEl = document.getElementById("calc-jpy-num");
+      const hkdEl = document.getElementById("calc-hkd-num");
+      const rateEl = document.getElementById("calc-rate-val");
+      if (exprEl) {
+        exprEl.textContent = state.calcTaxNote
+          ? state.calcTaxNote
+          : hasOp
+          ? formatCalcExprDisplay(state.calcExpr)
+          : "點按下方水彩數字鍵輸入日圓金額";
+      }
+      if (jpyEl) jpyEl.textContent = `¥ ${formatYen(yenVal)}`;
+      if (hkdEl) {
+        hkdEl.textContent = `≈ HK$ ${hkdVal.toLocaleString("en-US", {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1
+        })}`;
+      }
+      if (rateEl) rateEl.textContent = `HK$ ${state.calcRatePer100.toFixed(2)}`;
+    }
+
+    if (target.dataset.calcKey) {
+      const key = target.dataset.calcKey;
+      state.calcTaxNote = "";
+      if (key === "clear") {
+        state.calcExpr = "0";
+      } else if (key === "back") {
+        state.calcExpr = state.calcExpr.length > 1 ? state.calcExpr.slice(0, -1) : "0";
+      } else if (key === "=") {
+        state.calcExpr = String(evalCalcExpr(state.calcExpr));
+      } else if (key === "+" || key === "-") {
+        const last = state.calcExpr.slice(-1);
+        if (last === "+" || last === "-") {
+          state.calcExpr = state.calcExpr.slice(0, -1) + key;
+        } else {
+          state.calcExpr += key;
+        }
+      } else {
+        // 數字鍵 0–9 與 00
+        const segments = state.calcExpr.split(/[+-]/);
+        const curSeg = segments[segments.length - 1] || "";
+        if (curSeg.length + key.length <= 7) {
+          if (state.calcExpr === "0") {
+            state.calcExpr = key === "00" || key === "0" ? "0" : key;
+          } else if (curSeg === "" && key === "00") {
+            state.calcExpr += "0";
+          } else if (curSeg === "0") {
+            state.calcExpr = state.calcExpr.slice(0, -1) + (key === "00" ? "0" : key);
+          } else {
+            state.calcExpr += key;
+          }
+        }
+      }
+      refreshCalcDisplay();
+      return;
+    }
+
+    if (target.dataset.calcTax) {
+      const currentYen = evalCalcExpr(state.calcExpr);
+      if (currentYen <= 0) return;
+      if (target.dataset.calcTax === "add") {
+        const taxed = Math.round(currentYen * 1.1);
+        state.calcExpr = String(taxed);
+        state.calcTaxNote = `已套用 +10% 含稅（原價 ¥${formatYen(currentYen)}）`;
+      } else if (target.dataset.calcTax === "free") {
+        const taxFree = Math.round(currentYen / 1.1);
+        state.calcExpr = String(taxFree);
+        state.calcTaxNote = `已套用 ÷1.1 免稅（含稅原價 ¥${formatYen(currentYen)}）`;
+      }
+      refreshCalcDisplay();
+      return;
+    }
+
+    if (target.dataset.rateDelta) {
+      const delta = parseFloat(target.dataset.rateDelta);
+      if (!isNaN(delta)) {
+        const next = Math.round((state.calcRatePer100 + delta) * 100) / 100;
+        state.calcRatePer100 = Math.max(3.5, Math.min(8.0, next));
+        saveCalcRate(state.calcRatePer100);
+        refreshCalcDisplay();
+      }
       return;
     }
 
