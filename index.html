@@ -52,6 +52,12 @@
       <button type="button" id="dismiss-inapp-btn" class="inapp-close" aria-label="關閉提示">✕</button>
     </aside>
 
+    <!-- 深夜 00:00–04:30 JST 夜貓抓包小橫幅（由 app.js 動態填入與控制顯示） -->
+    <aside id="nightowl-banner" class="nightowl-banner" hidden role="note">
+      <div id="nightowl-banner-text" class="nightowl-banner-text"></div>
+      <button type="button" id="dismiss-nightowl-btn" class="inapp-close" aria-label="關閉深夜提醒">✕</button>
+    </aside>
+
     <!-- 四個分頁容器（由 app.js 動態渲染，不硬編碼文案） -->
     <main class="main-stage" id="main-stage">
       <section id="panel-base" class="tab-panel is-active" data-tab="base" aria-label="大本營"></section>

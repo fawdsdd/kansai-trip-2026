@@ -305,6 +305,27 @@
     return idx;
   }
 
+  // 以日本標準時間（JST = UTC+9）判斷節日飄雪、深夜提醒與回程日（不受手機時區影響）
+  function getJstNow() {
+    const jst = new Date(Date.now() + 9 * 3600 * 1000);
+    const year = jst.getUTCFullYear();
+    const month = jst.getUTCMonth() + 1;
+    const day = jst.getUTCDate();
+    const hour = jst.getUTCHours();
+    const minute = jst.getUTCMinutes();
+    const totalMins = hour * 60 + minute;
+    return {
+      year,
+      month,
+      day,
+      hour,
+      minute,
+      isLateNight: totalMins >= 0 && totalMins <= 270, // 00:00–04:30 JST
+      isXmasSnowDay: month === 12 && (day === 24 || day === 25),
+      isFinalDay: month === 12 && day === 30
+    };
+  }
+
   const realPersisted = loadRealState();
   const initialPreview = isPreviewFromUrl();
   const tripStarted = Date.now() >= new Date("2026-12-22T00:00:00+09:00").getTime();
@@ -325,6 +346,15 @@
     previewMode: initialPreview,
     titleTapCount: 0,
     titleTapTimer: null,
+    // Easter eggs state
+    postmarkTapCount: 0,
+    postmarkTapTimer: null,
+    whisperIndex: -1,
+    whisperMessage: null,
+    lockedTapCounts: {},
+    lockedTeaseIndex: 0,
+    oracleActionTimes: [],
+    nightOwlDismissed: false,
     // Countdown banter & ticker state
     banterIndex: pickRandomBanter(-1),
     countdownInterval: null,
@@ -345,6 +375,21 @@
     restWalkInOnly: false,
     restBudgetSort: "default" // 'default' | 'asc' | 'desc'
   };
+
+  function syncSeasonalAmbience() {
+    const jst = getJstNow();
+    const previewSnow = state.previewMode && state.activeTab === "quests" && (state.selectedDay === 3 || state.selectedDay === 4);
+    const snowActive = jst.isXmasSnowDay || previewSnow;
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle("is-xmas-snow", snowActive);
+    }
+    const nightBanner = document.getElementById("nightowl-banner");
+    const nightText = document.getElementById("nightowl-banner-text");
+    if (nightBanner && nightText && window.EASTER_EGGS) {
+      nightText.textContent = window.EASTER_EGGS.nightOwlMessage;
+      nightBanner.hidden = !(jst.isLateNight && !state.nightOwlDismissed);
+    }
+  }
 
   function escapeHtml(str) {
     return String(str || "")
@@ -539,6 +584,16 @@
         `;
       }).join("");
 
+      const diploma = window.EASTER_EGGS && window.EASTER_EGGS.allStampsDiploma;
+      const diplomaHtml =
+        stampedCount === 9 && diploma
+          ? `<div class="diploma-card" role="region" aria-label="關西獨遊畢業小徽章">
+              <span class="diploma-badge">${escapeHtml(diploma.badge)}</span>
+              <h3 class="diploma-title">${escapeHtml(diploma.title)}</h3>
+              <p class="diploma-body">${escapeHtml(diploma.body)}</p>
+            </div>`
+          : "";
+
       subViewHtml = `
         <article class="paper-card paper-card-warm">
           <div class="wc-sketch-wrap">
@@ -547,6 +602,8 @@
           <span class="section-kicker">Kansai Stamp Passport</span>
           <h2 class="section-heading">📮 關西專屬郵戳收藏簿</h2>
           <p class="body-copy">每一天都有一枚依當日風景繪製的專屬郵戳。讀完當晚最後一張睡前卡就會蓋進這本護照裡，點選已蓋好的郵戳可以放大重溫當日回憶 🍊</p>
+
+          ${diplomaHtml}
 
           <div class="stamp-progress-strip">
             <span>九日旅程印記</span>
@@ -604,15 +661,31 @@
       `;
     }
 
+    const jstNow = getJstNow();
+    const showFinalNote = (jstNow.isFinalDay || (state.previewMode && state.selectedDay === 9)) && window.EASTER_EGGS;
+
     container.innerHTML = `
       <header class="base-header">
         <button type="button" id="secret-preview-trigger" class="base-title-btn" aria-label="橘光關西標題">
           <h1 class="hand-title">${escapeHtml(meta.englishTitle)}</h1>
           <p class="base-sub">${escapeHtml(meta.subtitle)} · ${escapeHtml(meta.dateRange)}</p>
           <p class="base-zh-title">《${escapeHtml(meta.title)}》</p>
+          ${showFinalNote ? `<p class="final-page-note">${escapeHtml(window.EASTER_EGGS.finalPageNote)}</p>` : ""}
         </button>
-        <div class="postmark-badge">${POSTMARK_SVG}</div>
+        <button type="button" id="postmark-whisper-btn" class="postmark-badge postmark-btn" aria-label="KANSAI 鳥居郵戳">${POSTMARK_SVG}</button>
       </header>
+
+      ${
+        state.whisperMessage
+          ? `<div class="whisper-note-card" role="status">
+              <div class="whisper-note-content">
+                <span class="whisper-note-kicker">🍊 悄悄話紙條</span>
+                <p class="whisper-note-text">${escapeHtml(state.whisperMessage)}</p>
+              </div>
+              <button type="button" id="dismiss-whisper-btn" class="inapp-close" aria-label="收起悄悄話">✕</button>
+            </div>`
+          : ""
+      }
 
       <div class="hero-journal-card">
         <img src="./assets/hero-kansai.jpg" alt="關西冬日水彩手帳風景" class="hero-journal-img" />
@@ -1534,6 +1607,7 @@
 
   function renderActiveTab() {
     updatePreviewBar();
+    syncSeasonalAmbience();
     if (state.activeTab === "base") renderBaseTab();
     else if (state.activeTab === "quests") renderQuestsTab();
     else if (state.activeTab === "oracle") renderOracleTab();
@@ -1589,6 +1663,34 @@
       return;
     }
 
+    // 彩蛋 #1：連點大本營 KANSAI 圓形郵戳 3 次，彈出策劃人悄悄話紙條
+    if (target.id === "postmark-whisper-btn") {
+      target.classList.remove("lock-wobble");
+      void target.offsetWidth;
+      target.classList.add("lock-wobble");
+      state.postmarkTapCount += 1;
+      clearTimeout(state.postmarkTapTimer);
+      state.postmarkTapTimer = setTimeout(() => {
+        state.postmarkTapCount = 0;
+      }, 2400);
+      if (state.postmarkTapCount >= 3) {
+        state.postmarkTapCount = 0;
+        const whispers = (window.EASTER_EGGS && window.EASTER_EGGS.postmarkWhispers) || [];
+        if (whispers.length) {
+          state.whisperIndex = (state.whisperIndex + 1) % whispers.length;
+          state.whisperMessage = whispers[state.whisperIndex];
+          renderBaseTab();
+        }
+      }
+      return;
+    }
+
+    if (target.id === "dismiss-whisper-btn") {
+      state.whisperMessage = null;
+      renderBaseTab();
+      return;
+    }
+
     if (target.id === "exit-preview-btn") {
       state.previewMode = false;
       state.previewPersisted = emptyPersisted();
@@ -1606,6 +1708,13 @@
 
     if (target.id === "dismiss-inapp-btn") {
       document.getElementById("inapp-banner").hidden = true;
+      return;
+    }
+
+    if (target.id === "dismiss-nightowl-btn") {
+      state.nightOwlDismissed = true;
+      const nb = document.getElementById("nightowl-banner");
+      if (nb) nb.hidden = true;
       return;
     }
 
@@ -1693,6 +1802,7 @@
         state.justUnlockedCardId = null;
         state.banterIndex = pickRandomBanter(state.banterIndex);
         saveState();
+        syncSeasonalAmbience();
         renderQuestsTab();
       }
       return;
@@ -1744,8 +1854,16 @@
           void lockEl.offsetWidth;
           lockEl.classList.add("lock-wobble");
         }
-        const t = new Date(card.unlockAt);
-        showToast(`這張驚喜卡將於 ${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")} JST 解鎖`);
+        state.lockedTapCounts[cardId] = (state.lockedTapCounts[cardId] || 0) + 1;
+        const teases = (window.EASTER_EGGS && window.EASTER_EGGS.lockedTapTeases) || [];
+        if (state.lockedTapCounts[cardId] >= 3 && teases.length) {
+          const msg = teases[state.lockedTeaseIndex % teases.length];
+          state.lockedTeaseIndex += 1;
+          showToast(msg);
+        } else {
+          const t = new Date(card.unlockAt);
+          showToast(`這張驚喜卡將於 ${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")} JST 解鎖`);
+        }
         return;
       }
 
@@ -1838,9 +1956,18 @@
 
     // Tab 3 命運美食卡抽牌與互動
     if (target.id === "draw-oracle-btn") {
+      const nowMs = Date.now();
+      state.oracleActionTimes = state.oracleActionTimes.filter((ts) => nowMs - ts <= 60000);
+      state.oracleActionTimes.push(nowMs);
+      const isIndecisive = state.oracleActionTimes.length >= 3;
+      if (isIndecisive) state.oracleActionTimes = [];
+
       if (state.oracleDeck.length === 0) {
         state.oracleDeck = window.FOOD_ORACLE_CARDS.map((c) => c.id);
-        showToast("已自動將 8 張卡放回木盒重洗！");
+        if (!isIndecisive) showToast("已自動將 8 張卡放回木盒重洗！");
+      }
+      if (isIndecisive && window.EASTER_EGGS) {
+        showToast(window.EASTER_EGGS.oracleIndecisiveToast);
       }
       const box = document.getElementById("woodbox-stage");
       if (box) {
@@ -1863,11 +1990,21 @@
     }
 
     if (target.id === "reshuffle-oracle-btn") {
+      const nowMs = Date.now();
+      state.oracleActionTimes = state.oracleActionTimes.filter((ts) => nowMs - ts <= 60000);
+      state.oracleActionTimes.push(nowMs);
+      const isIndecisive = state.oracleActionTimes.length >= 3;
+      if (isIndecisive) state.oracleActionTimes = [];
+
       state.oracleDeck = window.FOOD_ORACLE_CARDS.map((c) => c.id);
       state.oracleDrawnId = null;
       state.oracleFlipped = false;
       stopTimer();
-      showToast("已將全部 8 張美食卡放回木盒重新洗牌 ✦");
+      showToast(
+        isIndecisive && window.EASTER_EGGS
+          ? window.EASTER_EGGS.oracleIndecisiveToast
+          : "已將全部 8 張美食卡放回木盒重新洗牌 ✦"
+      );
       renderOracleTab();
       return;
     }
@@ -1923,8 +2060,12 @@
     }
 
     if (target.id === "timer-toggle-btn") {
-      if (state.timerRunning) stopTimer();
-      else startTimer();
+      if (state.timerRunning) {
+        stopTimer();
+      } else {
+        startTimer();
+        if (window.EASTER_EGGS) showToast(window.EASTER_EGGS.timerStartToast);
+      }
       renderOracleTab();
       return;
     }

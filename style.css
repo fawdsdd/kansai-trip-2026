@@ -2812,6 +2812,149 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   彩蛋專屬樣式：平安夜／聖誕飄雪、深夜橫幅、郵戳悄悄話紙條、9/9 畢業證書與回程小語
+   ========================================================================== */
+
+.postmark-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.postmark-btn:active {
+  transform: scale(0.93);
+}
+
+.whisper-note-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -4px 0 14px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #FFF8EC 0%, #FCEBD6 100%);
+  border: 1.5px dashed rgba(217, 117, 91, 0.45);
+  box-shadow: 0 6px 16px rgba(217, 117, 91, 0.12);
+  animation: banterPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.whisper-note-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--orange-deep);
+  font-family: var(--font-sans);
+  margin-bottom: 3px;
+}
+
+.whisper-note-text {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.nightowl-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #EEF4FA 0%, #E3ECF6 100%);
+  border: 1px solid rgba(104, 143, 181, 0.36);
+  color: #314C67;
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: 0 4px 12px rgba(72, 102, 134, 0.09);
+  animation: cardCascadeIn 0.4s ease both;
+}
+
+.nightowl-banner-text {
+  flex: 1;
+}
+
+.final-page-note {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--orange-deep);
+  letter-spacing: 0.03em;
+}
+
+/* 9/9 郵戳全數集齊：關西獨遊畢業小徽章與榮譽證書 */
+.diploma-card {
+  position: relative;
+  overflow: hidden;
+  margin: 12px 0 14px;
+  padding: 16px 15px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFF9EB 0%, #FCEAD5 52%, #FBE0D4 100%);
+  border: 1.8px solid rgba(217, 117, 91, 0.48);
+  box-shadow: 0 8px 22px rgba(217, 117, 91, 0.16);
+  text-align: center;
+  animation: cardRevealUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.diploma-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.55) 50%, transparent 68%);
+  transform: translateX(-120%);
+  animation: diplomaShimmer 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes diplomaShimmer {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(130%); }
+}
+
+.diploma-badge {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: #FFFDF8;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  margin-bottom: 8px;
+}
+
+.diploma-title {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #8D361E;
+  line-height: 1.45;
+}
+
+.diploma-body {
+  margin: 0;
+  font-size: 13.3px;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+
+/* 12/24 平安夜 & 12/25 聖誕節限定：背景櫻花自動轉換為輕柔冬日小雪花 */
+body.is-xmas-snow .sakura-petal {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(212, 231, 248, 0.72) 65%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 0 8px rgba(154, 194, 232, 0.65);
+}
+
+body.is-xmas-snow .petal-2 { width: 7px; height: 7px; }
+body.is-xmas-snow .petal-3 { width: 11px; height: 11px; }
+body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
+
 /* 無障礙降動效支援 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
