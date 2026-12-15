@@ -275,11 +275,16 @@ window.DAYS_DATA = [
         ],
         diaryNote:
           "小備忘：這裡只是一個輕鬆的小靈感。如果今晚有很多畫面想記下來，隨時可以打開 iPhone 備忘錄自由寫一整篇屬於你的今日日記，完全不必受限於這個小題目。",
+        urgentAlert: {
+          badge: "⏰ 策劃人超重要溫馨（？）警報",
+          title: "聽朝 06:30 一定要準時踏出酒店門口！",
+          body: "請務必幫自己預留足夠時間起身、梳洗、發呆，同埋撳熄至少三個貪睡鬧鐘——千祈唔好挑戰「06:25 彈起身出門」呢項極限運動！日本嘅車準時到好似瑞士鐘錶咁唔等人㗎，真係唔想聽朝見到你喺條街度望住車尾燈唱《海闊天空》😂 今晚記得較夠至少兩個鬧鐘，千祈唔好遲到呀！"
+        },
         bedtimeChecklist: [
           { id: "d1-p1", label: "準備明天要穿的衣服（保暖防風外套、圍巾）", icon: "scarf" },
           { id: "d1-p2", label: "整理明天的背包：耳機、暖包及其他當日需要的輕便用品", icon: "bag" },
           { id: "d1-p3", label: "確認明早的輕便早餐（放了進雪櫃的話，明早記得別漏拿！）", icon: "bottle" },
-          { id: "d1-p4", label: "檢查手機與行動電源電量，並設好明天準時 06:30 離開酒店的鬧鐘", icon: "moon" }
+          { id: "d1-p4", label: "檢查手機與行動電源電量，計好梳洗緩衝時間，較好至少兩個鬧鐘確保明早 06:30 準時踏出酒店門口！", icon: "moon" }
         ],
         weatherLinks: [
           { label: "查看所在地天氣（大阪市 · tenki.jp）", url: "https://tenki.jp/forecast/6/30/6200/27100/" }
@@ -765,7 +770,7 @@ window.DAYS_DATA = [
         missionSteps: [
           "Chill 爬大阪的牆：挑幾條有把握、風格跟香港不太一樣的線路慢慢解題，每條完攀記得安全 down-climb 回最低點再落地。",
           "岩館尋寶小時間：休息或爬完後，逛逛館內商店區——看看有沒有有趣的攀石裝備或岩館限定小物。",
-          "今晚的小勇氣挑戰 — 「Invite Someone to Dinner」（非必做）：在墊邊休息聊天、或準備離開前，試著主動認識一位感覺友善的岩友，邀請對方今晚一起吃頓晚餐。若第一位已有安排而你仍想試試，可以再問另一位。",
+          "今晚的小勇氣挑戰 — 「Invite Someone to Dinner」：在墊邊休息聊天、或準備離開前，試著主動認識一位感覺友善的岩友，邀請對方今晚一起吃頓晚餐。若第一位已有安排而你仍想試試，可以再問另一位。",
           "Plan B（一樣滿分）：若今晚未能約成或不想約人，可以自然地請對方推薦一間附近他喜歡的餐廳，帶著在地線索去吃大阪畢業晚餐。即使沒約成，這場小冒險也不算失敗，絕不影響後續卡片。"
         ],
         jpCards: [
@@ -1476,25 +1481,19 @@ window.TRAVEL_KIT_DATA = {
           zh: "不好意思，麻煩請不要加沙律醬／蛋黃醬。"
         },
         {
-          id: "jp-zero-sugar",
-          label: "尋找無糖／代糖 OK",
-          jp: "砂糖不使用・無糖のものを探しています。\n（人工甘味料はOKです）",
-          romaji: "Satō fushiyō, mutō no mono o sagashite imasu. (Jinkō kanmiryō wa OK desu.)",
-          zh: "我正在找不含砂糖、無糖的食物或飲品（人工代糖可以）。"
-        },
-        {
-          id: "jp-no-fried",
-          label: "不吃炸物與湯飯／茶泡飯",
-          jp: "揚げ物と、お茶漬け・雑炊は食べられません。\n焼き物やお刺身などが好きです。",
-          romaji: "Agemono to, ochazuke / zōsui wa taberaremasen.",
-          zh: "我不吃油炸食物、茶泡飯或湯飯，喜歡烤物和刺身。"
-        },
-        {
           id: "jp-sushi-rec",
-          label: "請師傅推薦今日最鮮壽司／刺身",
-          jp: "今日一番おすすめのお刺身かお寿司を教えてください！",
-          romaji: "Kyō ichiban osusume no osashimi ka osushi o oshiete kudasai!",
-          zh: "請告訴我今天最推薦的刺身或握壽司是哪一款！"
+          label: "請店員推薦招牌菜或套餐",
+          jp: "すみません、このお店で一番おすすめのメニューかセットはどれですか？",
+          romaji: "Sumimasen, kono omise de ichiban osusume no menyū ka setto wa dore desu ka?",
+          zh: "不好意思，請問這間店最推薦哪一道料理或套餐呢？"
+        },
+        {
+          id: "jp-oracle-local",
+          unlockAt: "2026-12-22T00:00:00+09:00",
+          label: "美食卡 04｜請推薦今晚一人外食好店",
+          jp: "すみません！もし今夜ひとりで外食するなら、\nこの近くで一番おすすめのお店はどこですか？",
+          romaji: "Sumimasen! Moshi konya hitori de gaishoku suru nara, kono chikaku de ichiban osusume no omise wa doko desu ka?",
+          zh: "不好意思！如果你今晚自己一人外食，這附近最推薦哪一家店？"
         }
       ]
     },
@@ -1504,22 +1503,16 @@ window.TRAVEL_KIT_DATA = {
         {
           id: "jp-d1-local",
           unlockAt: "2026-12-22T00:00:00+09:00",
+          requiredCardId: "d1-c4",
           label: "Day 1｜請當地人推薦今天一個去處",
           jp: "すみません！今、大阪を旅行しています。\n今日ひとつだけおすすめするなら、どこが一番おすすめですか？",
           romaji: "Sumimasen! Ima, Ōsaka o ryokō shite imasu. Kyō hitotsu dake osusume suru nara, doko ga ichiban osusume desu ka?",
           zh: "不好意思！我正在大阪旅行，如果今天只推薦一個地方，你會推薦哪裡？"
         },
         {
-          id: "jp-oracle-local",
-          unlockAt: "2026-12-22T00:00:00+09:00",
-          label: "美食卡 04｜今晚一人外食推薦",
-          jp: "すみません！もし今夜ひとりで外食するなら、\nこの近くで一番おすすめのお店はどこですか？",
-          romaji: "Sumimasen! Moshi konya hitori de gaishoku suru nara, kono chikaku de ichiban osusume no omise wa doko desu ka?",
-          zh: "不好意思！如果你今晚自己一人外食，這附近最推薦哪一家店？"
-        },
-        {
           id: "jp-photo-help",
           unlockAt: "2026-12-25T00:00:00+09:00",
+          requiredCardId: "d4-c3",
           label: "Day 4｜請友善路人幫忙拍紀念照",
           jp: "すみません、写真を1枚撮っていただけますか？",
           romaji: "Sumimasen, shashin o ichimai totte itadakemasu ka?",
@@ -1528,6 +1521,7 @@ window.TRAVEL_KIT_DATA = {
         {
           id: "jp-d5-invite",
           unlockAt: "2026-12-26T00:00:00+09:00",
+          requiredCardId: "d5-c2",
           label: "Day 5｜邀請友善岩友共進晚餐",
           jp: "すみません、香港から旅行で来ています！\nもしよかったら、このあと一緒に晩ごはんを食べませんか？",
           romaji: "Sumimasen, Honkon kara ryokō de kite imasu! Moshi yokattara, kono ato issho ni bangohan o tabemasen ka?",
@@ -1536,6 +1530,7 @@ window.TRAVEL_KIT_DATA = {
         {
           id: "jp-d5-planb",
           unlockAt: "2026-12-26T00:00:00+09:00",
+          requiredCardId: "d5-c2",
           label: "Day 5 Plan B｜請推薦附近晚餐",
           jp: "この近くに、おすすめの晩ごはんのお店はありますか？",
           romaji: "Kono chikaku ni, osusume no bangohan no omise wa arimasu ka?",
@@ -1572,9 +1567,115 @@ window.TRAVEL_KIT_DATA = {
       title: "旅途安心備忘",
       items: [
         "身體與腳踝第一：覺得腳踝微痠或累了，馬上坐下來喝杯熱茶或無罪惡感搭的士。",
-        "活動憑證與訂位資料不存於網站內，會於對應時間經 WhatsApp 準時傳送給你。",
         "所有個人日記與書信請安心寫在 iPhone 備忘錄（Notes），本網站不會上傳任何私人資料。"
       ]
     }
   ]
 };
+
+// =========================================================================
+// 專屬每日紀念郵戳設定（依該日旅程主題設計，未蓋章前於收藏簿保持神秘不劇透）
+// =========================================================================
+window.DAILY_STAMPS = {
+  day0: {
+    key: "day0",
+    code: "DAY 0",
+    date: "PRE-FLIGHT",
+    title: "行前整備完成",
+    enLabel: "READY TO FLY",
+    ceremonySubtitle: "護照、行動電源、攀石鞋與護踝全部收妥，準備好向關西起飛！",
+    memoryNote: "必需品一一打勾完畢，行李箱已進入起飛待機模式。",
+    color: "#52799E"
+  },
+  day1: {
+    key: "day1",
+    code: "DAY 1",
+    date: "2026 · 12.22",
+    title: "啟程大阪",
+    enLabel: "FIRST STEP",
+    ceremonySubtitle: "穿過雲層降落關西，把第一個未知街角交給陌生人的靈感，晚安 🍊",
+    memoryNote: "UO686 抵達大阪 · 第一刻日本與陌生人推薦的街角。",
+    color: "#D9755B"
+  },
+  day2: {
+    key: "day2",
+    code: "DAY 2",
+    date: "2026 · 12.23",
+    title: "海之京都",
+    enLabel: "INE & MIYAMA",
+    ceremonySubtitle: "從清晨的海灣舟屋到冬日茅草山村，窗外每一幀都收進手帳裡了。",
+    memoryNote: "伊根灣舟屋 · 天橋立松林 · 美山茅草屋之里。",
+    color: "#4F7CA6"
+  },
+  day3: {
+    key: "day3",
+    code: "DAY 3",
+    date: "2026 · 12.24",
+    title: "平安夜驚喜",
+    enLabel: "XMAS EVE",
+    ceremonySubtitle: "和牛壽喜燒、穿越時空的冒險、暖湯與黑貓光影市集，最圓滿的平安夜 🎄",
+    memoryNote: "北堀江壽喜燒 · 神秘冒險與溫泉 · 梅田聖誕市集。",
+    color: "#C45D63"
+  },
+  day4: {
+    key: "day4",
+    code: "DAY 4",
+    date: "2026 · 12.25",
+    title: "神戶聖誕夜",
+    enLabel: "KOBE HARBOUR",
+    ceremonySubtitle: "把神戶港塔、無人機星海與冬夜煙花，都留在這枚港灣郵戳裡 ✨",
+    memoryNote: "神戶海港 · 聖誕無人機與港邊煙花紀念照。",
+    color: "#4B6D9A"
+  },
+  day5: {
+    key: "day5",
+    code: "DAY 5",
+    date: "2026 · 12.26",
+    title: "岩壁與漫步",
+    enLabel: "CHALK & STROLL",
+    ceremonySubtitle: "木津市場鮮味、難波岩壁上的粉筆痕與心齋橋晚風，大阪畢業快樂！",
+    memoryNote: "木津市場 · D.Bouldering 難波 · 心齋橋扭蛋散步。",
+    color: "#CC6A4B"
+  },
+  day6: {
+    key: "day6",
+    code: "DAY 6",
+    date: "2026 · 12.27",
+    title: "朱紅古都",
+    enLabel: "FUSHIMI INARI",
+    ceremonySubtitle: "跨城來到京都，走過連綿的朱紅千本鳥居與古都燈火。",
+    memoryNote: "京阪轉場京都 · 伏見稻荷大社千本鳥居。",
+    color: "#C84E3B"
+  },
+  day7: {
+    key: "day7",
+    code: "DAY 7",
+    date: "2026 · 12.28",
+    title: "嵐山竹風",
+    enLabel: "BAMBOO WIND",
+    ceremonySubtitle: "自然醒後的嵐山竹林、渡月橋微風與自己編排的慢活午後。",
+    memoryNote: "嵐山竹林小徑 · 渡月橋與自由探索時光。",
+    color: "#5F8362"
+  },
+  day8: {
+    key: "day8",
+    code: "DAY 8",
+    date: "2026 · 12.29",
+    title: "宇治茶韻",
+    enLabel: "MATCHA & PAGES",
+    ceremonySubtitle: "鴨川晨光、平等院十円硬幣、現刷無糖純抹茶與 Kobo 慢讀午後 🍵",
+    memoryNote: "宇治平等院 · 現刷抹茶 · 河畔慢讀時光。",
+    color: "#4E7858"
+  },
+  day9: {
+    key: "day9",
+    code: "DAY 9",
+    date: "2026 · 12.30",
+    title: "滿載橘光",
+    enLabel: "WELCOME HOME",
+    ceremonySubtitle: "清晨清水寺與二年坂、臨空城最後尋寶，帶著九日橘光平安返港 🍊",
+    memoryNote: "清晨清水寺與二年坂 · 臨空城 · UO689 回程書信。",
+    color: "#D46949"
+  }
+};
+

@@ -47,6 +47,177 @@
     </svg>
   `;
 
+  // 10 枚專屬旅程主題手繪風 SVG 郵戳（Day 0 行前準備 + Day 1–9 各日專屬圖騰）
+  function getStampSvg(stampKey) {
+    const meta = (window.DAILY_STAMPS && window.DAILY_STAMPS[stampKey]) || null;
+    if (!meta) return POSTMARK_SVG;
+
+    const topDate = escapeHtml(meta.date);
+    const botLabel = escapeHtml(meta.enLabel);
+    const key = meta.key;
+
+    if (key === "day0") {
+      // Day 0：行前行李箱＋小飛機圓角票券章
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <rect x="14" y="20" width="152" height="140" rx="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="7 3.5" />
+          <rect x="24" y="30" width="132" height="120" rx="18" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <text x="90" y="51" text-anchor="middle" font-size="10.5" letter-spacing="2.4" fill="currentColor" font-family="serif">${topDate}</text>
+          <rect x="64" y="72" width="52" height="40" rx="7" fill="none" stroke="currentColor" stroke-width="3.4" />
+          <path d="M78 72 V64 Q78 59 83 59 H97 Q102 59 102 64 V72" fill="none" stroke="currentColor" stroke-width="3" />
+          <path d="M76 72 V112 M104 72 V112" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M126 62 L140 56 L133 70 L130 65 Z" fill="currentColor" />
+          <path d="M40 116 Q60 122 80 116 T120 116 T142 116" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" />
+          <text x="90" y="138" text-anchor="middle" font-size="12" letter-spacing="2.4" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day1") {
+      // Day 1：啟程大阪 · 客機＋羅盤星芒雙圓郵戳
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="6 3" />
+          <circle cx="90" cy="90" r="69" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <text x="90" y="45" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M48 96 L96 82 L128 65 Q134 62 132 69 L106 90 L118 110 L108 113 L92 96 L68 103 L64 114 L56 113 L60 100 L48 96 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+          <path d="M54 64 L57 71 L64 74 L57 77 L54 84 L51 77 L44 74 L51 71 Z" fill="currentColor" opacity="0.75" />
+          <path d="M46 122 Q90 129 134 122" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="90" y="145" text-anchor="middle" font-size="12.5" letter-spacing="2.8" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day2") {
+      // Day 2：海之京都 · 伊根舟屋＋海鷗與海浪郵戳
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3.2" />
+          <circle cx="90" cy="90" r="71" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" />
+          <text x="90" y="44" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M56 84 L90 61 L124 84" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M64 81 V105 H116 V81" fill="none" stroke="currentColor" stroke-width="3" />
+          <path d="M80 105 V91 H100 V105" fill="none" stroke="currentColor" stroke-width="2.4" />
+          <path d="M114 60 Q120 54 126 60 Q131 54 136 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M44 114 Q58 108 72 114 T100 114 T128 114 T138 112" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M52 123 Q66 118 80 123 T108 123 T128 123" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+          <text x="90" y="146" text-anchor="middle" font-size="11.5" letter-spacing="2.2" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day3") {
+      // Day 3：平安夜驚喜 · 聖誕樹星芒＋暖湯蒸氣八角印章
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <polygon points="90,10 146,34 170,90 146,146 90,170 34,146 10,90 34,34" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="90,20 139,41 160,90 139,139 90,160 41,139 20,90 41,41" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 3" />
+          <text x="90" y="45" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M90 54 L93 61 L100 61 L94 65 L96 72 L90 68 L84 72 L86 65 L80 61 L87 61 Z" fill="currentColor" />
+          <path d="M90 71 L70 95 H81 L64 114 H116 L99 95 H110 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+          <path d="M90 114 V123 M82 123 H98" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          <path d="M52 88 Q48 80 53 73 M128 88 Q124 80 129 73" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+          <text x="90" y="144" text-anchor="middle" font-size="12" letter-spacing="2.8" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day4") {
+      // Day 4：神戶聖誕夜 · 神戶港塔＋夜空煙花綻放
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="8 3" />
+          <circle cx="90" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <text x="90" y="44" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M77 62 H103 L96 89 L105 117 H75 L84 89 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+          <path d="M80 73 H100 M82 89 H98 M78 104 H102 M90 54 V62" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M54 68 L62 76 M62 68 L54 76 M58 64 V80 M50 72 H66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M122 66 L130 74 M130 66 L122 74 M126 62 V78 M118 70 H134" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M46 121 H134" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <text x="90" y="145" text-anchor="middle" font-size="11.2" letter-spacing="2" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day5") {
+      // Day 5：岩壁與漫步 · 抱石岩點＋粉筆星芒方圓印
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <rect x="15" y="15" width="150" height="150" rx="34" fill="none" stroke="currentColor" stroke-width="3.2" />
+          <rect x="24" y="24" width="132" height="132" rx="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" />
+          <text x="90" y="46" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M52 115 L76 66 L96 92 L110 74 L130 115 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" />
+          <circle cx="76" cy="88" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+          <circle cx="107" cy="96" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+          <circle cx="91" cy="105" r="3.5" fill="currentColor" />
+          <path d="M54 64 L59 69 M124 62 L119 67 M90 54 V60" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <text x="90" y="142" text-anchor="middle" font-size="11" letter-spacing="1.8" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day6") {
+      // Day 6：朱紅古都 · 伏見稻荷千本鳥居郵戳
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="6 3" />
+          <circle cx="90" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <text x="90" y="45" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M46 66 Q90 75 134 66" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" />
+          <path d="M55 81 H125" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+          <path d="M66 71 V119 M114 71 V119 M90 71 V81" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" />
+          <path d="M74 91 H106 M79 91 V119 M101 91 V119" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity="0.72" />
+          <text x="90" y="145" text-anchor="middle" font-size="11.2" letter-spacing="2" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day7") {
+      // Day 7：嵐山竹風 · 竹林枝葉＋彎月雅印
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3" />
+          <circle cx="90" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3" />
+          <text x="90" y="45" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M72 58 V120 M94 55 V120 M114 64 V120" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M67 78 H77 M67 99 H77 M89 74 H99 M89 96 H99 M109 84 H119 M109 104 H119" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M72 78 Q58 72 54 63 Q64 66 72 78 Z M94 74 Q108 67 112 58 Q102 62 94 74 Z M114 84 Q128 79 133 73 Q123 76 114 84 Z" fill="currentColor" opacity="0.78" />
+          <path d="M52 104 A10 10 0 1 1 61 90 A7.5 7.5 0 1 0 52 104 Z" fill="currentColor" opacity="0.6" />
+          <text x="90" y="145" text-anchor="middle" font-size="11.5" letter-spacing="2.2" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    if (key === "day8") {
+      // Day 8：宇治茶韻 · 現刷抹茶碗＋翻開書頁雅印
+      return `
+        <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+          <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="7 3" />
+          <circle cx="90" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <text x="90" y="45" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+          <path d="M78 65 Q75 58 80 54 M90 64 Q87 56 92 52 M102 65 Q99 58 104 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M58 74 H122 C122 98 108 112 90 112 C72 112 58 98 58 74 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M75 112 V119 H105 V112" fill="none" stroke="currentColor" stroke-width="2.8" />
+          <path d="M62 84 Q76 88 90 84 T118 84" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.7" />
+          <text x="90" y="145" text-anchor="middle" font-size="10.8" letter-spacing="1.8" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    // Day 9：滿載橘光 · 清水古塔剪影＋橘光日落圓印
+    return `
+      <svg viewBox="0 0 180 180" class="torii-stamp-svg" aria-hidden="true">
+        <circle cx="90" cy="90" r="80" fill="none" stroke="currentColor" stroke-width="3.4" />
+        <circle cx="90" cy="90" r="70" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" />
+        <text x="90" y="44" text-anchor="middle" font-size="10.5" letter-spacing="2.2" fill="currentColor" font-family="serif">${topDate}</text>
+        <circle cx="116" cy="70" r="10" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <path d="M90 53 V62 M74 68 L90 61 L106 68 M78 68 V79 H102 V68 M67 85 L90 77 L113 85 M73 85 V98 H107 V85 M60 104 L90 95 L120 104 M68 104 V117 H112 V104" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M46 118 Q90 124 134 118" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <text x="90" y="145" text-anchor="middle" font-size="11.2" letter-spacing="2.2" fill="currentColor" font-family="serif" font-weight="700">${botLabel}</text>
+      </svg>
+    `;
+  }
+
   // 載入與保存本地狀態（正式模式與 Preview Mode 完全隔離，預覽蓋章絕不污染正式進度！）
   function emptyPersisted() {
     return {
@@ -196,16 +367,23 @@
     }, 2600);
   }
 
-  // 鳥居郵戳蓋章儀式
-  function triggerStampCeremony(title, subtitle) {
+  // 專屬每日郵戳蓋章儀式（依 Day 0–9 動態替換不同手繪圖騰與印泥色彩）
+  function triggerStampCeremony(title, subtitle, stampKey) {
     const overlay = document.getElementById("stamp-overlay");
     const seal = document.getElementById("stamp-seal-graphic");
-    document.getElementById("stamp-title").textContent = title;
-    document.getElementById("stamp-subtitle").textContent = subtitle;
+    const meta = (window.DAILY_STAMPS && window.DAILY_STAMPS[stampKey]) || null;
+    if (seal) {
+      seal.innerHTML = getStampSvg(stampKey);
+      seal.style.color = meta ? meta.color : "var(--orange)";
+    }
+    document.getElementById("stamp-title").textContent = title || (meta ? `${meta.code} · ${meta.title}` : "KANSAI 郵戳已蓋上");
+    document.getElementById("stamp-subtitle").textContent = subtitle || (meta ? meta.ceremonySubtitle : "又好好度過了屬於自己的一頁。");
     overlay.hidden = false;
-    seal.style.animation = "none";
-    void seal.offsetWidth;
-    seal.style.animation = "";
+    if (seal) {
+      seal.style.animation = "none";
+      void seal.offsetWidth;
+      seal.style.animation = "";
+    }
   }
 
   // 大字日文展示 Modal
@@ -261,6 +439,7 @@
     const meta = window.JOURNEY_META;
     const compStats = getDay0CompulsoryStats();
     const stampedCount = Object.keys(state.persisted.stampedDays).filter((k) => k.startsWith("day") && k !== "day0").length;
+    const hasDay0Stamp = !!state.persisted.stampedDays.day0;
 
     let subViewHtml = "";
     if (state.baseView === "overview") {
@@ -294,6 +473,9 @@
       const d0 = window.DAY0_DATA;
       subViewHtml = `
         <article class="paper-card paper-card-warm">
+          <div class="wc-sketch-wrap">
+            <img src="./assets/sketch-luggage.jpg" alt="出發前手繪行李小物插畫" class="wc-sketch-art" />
+          </div>
           <span class="section-kicker">Pre-Flight Check</span>
           <h2 class="section-heading">${escapeHtml(d0.title)}</h2>
           <p class="body-copy">${escapeHtml(d0.intro)}</p>
@@ -329,9 +511,82 @@
           })
           .join("")}
       `;
+    } else if (state.baseView === "stamps") {
+      const stampMap = window.DAILY_STAMPS || {};
+      const d0Stamp = stampMap.day0;
+      const daySlotsHtml = window.DAYS_DATA.map((d, idx) => {
+        const key = `day${d.day}`;
+        const collected = !!state.persisted.stampedDays[key];
+        const info = stampMap[key];
+        const tilt = idx % 2 === 0 ? "-3deg" : "3deg";
+        if (collected && info) {
+          return `
+            <button type="button" class="stamp-slot is-collected stagger-item" style="--stagger-i:${idx};--stamp-tilt:${tilt};--stamp-ink:${info.color};" data-inspect-stamp="${key}">
+              <span class="stamp-slot-svg">${getStampSvg(key)}</span>
+              <span class="stamp-slot-day">Day ${d.day}</span>
+              <span class="stamp-slot-title">${escapeHtml(info.title)}</span>
+            </button>
+          `;
+        }
+        return `
+          <div class="stamp-slot is-empty stagger-item" style="--stagger-i:${idx};">
+            <span class="stamp-slot-ghost">
+              <span class="stamp-slot-ghost-num">D${d.day}</span>
+            </span>
+            <span class="stamp-slot-day">Day ${d.day}</span>
+            <span class="stamp-slot-title is-muted">待蓋章</span>
+          </div>
+        `;
+      }).join("");
+
+      subViewHtml = `
+        <article class="paper-card paper-card-warm">
+          <div class="wc-sketch-wrap">
+            <img src="./assets/sketch-stamps.jpg" alt="手繪關西紀念郵戳手帳插畫" class="wc-sketch-art" />
+          </div>
+          <span class="section-kicker">Kansai Stamp Passport</span>
+          <h2 class="section-heading">📮 關西專屬郵戳收藏簿</h2>
+          <p class="body-copy">每一天都有一枚依當日風景繪製的專屬郵戳。讀完當晚最後一張睡前卡就會蓋進這本護照裡，點選已蓋好的郵戳可以放大重溫當日回憶 🍊</p>
+
+          <div class="stamp-progress-strip">
+            <span>九日旅程印記</span>
+            <strong>${stampedCount} / 9 枚${hasDay0Stamp ? " · +1 行前紀念章" : ""}</strong>
+          </div>
+
+          <div class="stamp-passport-grid" role="list" aria-label="Day 1 至 Day 9 專屬郵戳">
+            ${daySlotsHtml}
+          </div>
+        </article>
+
+        <article class="paper-card">
+          <span class="section-kicker">Bonus Pre-Flight Seal</span>
+          <h3 class="section-heading" style="font-size:15.5px;">✈️ 行前起飛紀念章（Day 0）</h3>
+          ${
+            hasDay0Stamp && d0Stamp
+              ? `<button type="button" class="stamp-day0-row is-collected" style="--stamp-ink:${d0Stamp.color};" data-inspect-stamp="day0">
+                  <span class="stamp-day0-seal">${getStampSvg("day0")}</span>
+                  <span class="stamp-day0-info">
+                    <strong>${escapeHtml(d0Stamp.title)}</strong>
+                    <span>${escapeHtml(d0Stamp.memoryNote)}</span>
+                  </span>
+                  <span class="stamp-day0-tap">放大 ↗</span>
+                </button>`
+              : `<div class="stamp-day0-row is-empty">
+                  <span class="stamp-day0-ghost">D0</span>
+                  <span class="stamp-day0-info">
+                    <strong>尚未蓋章</strong>
+                    <span>勾選完成 Day 0「Compulsory 行李必需品」後自動蓋上！</span>
+                  </span>
+                </div>`
+          }
+        </article>
+      `;
     } else {
       subViewHtml = `
         <article class="paper-card paper-card-warm">
+          <div class="wc-sketch-wrap">
+            <img src="./assets/sketch-lantern.jpg" alt="手繪京都夜燈與櫻花月色插畫" class="wc-sketch-art" />
+          </div>
           <span class="section-kicker">Gentle Reminders</span>
           <h2 class="section-heading">${escapeHtml(meta.principleTitle)}</h2>
           <p class="body-copy">${escapeHtml(meta.principleBody)}</p>
@@ -361,10 +616,10 @@
 
       <div class="hero-journal-card">
         <img src="./assets/hero-kansai.jpg" alt="關西冬日水彩手帳風景" class="hero-journal-img" />
-        <div class="hero-paper-ribbon">
-          <div>
+        <button type="button" class="hero-paper-ribbon hero-ribbon-btn" data-base-view="stamps" aria-label="開啟郵戳收藏簿">
+          <div style="text-align:left;">
             <h2 class="hero-ribbon-title">旅途大本營</h2>
-            <p class="hero-ribbon-sub">Journey Base · 已收集 ${stampedCount} / 9 枚郵戳</p>
+            <p class="hero-ribbon-sub">Journey Base · 已收集 ${stampedCount} / 9 枚郵戳 ▸</p>
           </div>
           <div class="compass-badge" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -372,7 +627,7 @@
               <polygon points="15.5,8.5 13.4,13.4 8.5,15.5 10.6,10.6" fill="currentColor"/>
             </svg>
           </div>
-        </div>
+        </button>
       </div>
 
       <div class="quick-grid" role="tablist" aria-label="大本營快捷切換">
@@ -390,6 +645,14 @@
           </span>
           <span class="quick-tile-label">出發準備</span>
           <span class="quick-tile-meta">${compStats.allDone ? "必需品齊備 ✓" : `Day 0 (${compStats.done}/${compStats.total})`}</span>
+        </button>
+
+        <button type="button" class="quick-tile ${state.baseView === "stamps" ? "is-selected" : ""}" data-base-view="stamps">
+          <span class="quick-tile-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M9 10h6M10 10v5M14 10v5M8.5 8.5Q12 9.5 15.5 8.5"/></svg>
+          </span>
+          <span class="quick-tile-label">郵戳收藏</span>
+          <span class="quick-tile-meta">${stampedCount} / 9 枚</span>
         </button>
 
         <button type="button" class="quick-tile ${state.baseView === "tips" ? "is-selected" : ""}" data-base-view="tips">
@@ -588,6 +851,15 @@
                 ${card.extraNote ? `<div class="extra-note">${escapeHtml(card.extraNote)}</div>` : ""}
                 ${card.diaryNote ? `<div class="diary-note">📝 ${escapeHtml(card.diaryNote)}</div>` : ""}
                 ${
+                  card.urgentAlert
+                    ? `<div class="urgent-humor-box" role="note">
+                        <span class="urgent-humor-badge">${escapeHtml(card.urgentAlert.badge)}</span>
+                        <div class="urgent-humor-title">${escapeHtml(card.urgentAlert.title)}</div>
+                        <p class="urgent-humor-body">${escapeHtml(card.urgentAlert.body)}</p>
+                      </div>`
+                    : ""
+                }
+                ${
                   card.jpCards && card.jpCards.length
                     ? `<div class="maps-chip-row">${card.jpCards
                         .map(
@@ -623,16 +895,26 @@
                 ${card.closingMessage ? `<div class="closing-message">${escapeHtml(card.closingMessage)}</div>` : ""}
                 ${
                   card.isBedtime
-                    ? `<div class="stamp-trigger-row">
-                        <button type="button" class="btn-primary" data-stamp-day="${dayObj.day}">
-                          ${dayStamped ? `✓ 已蓋上 Day ${dayObj.day} 鳥居郵戳（再看一次）` : `蓋上 Day ${dayObj.day} 鳥居郵戳 🍊`}
-                        </button>
-                      </div>`
+                    ? (() => {
+                        const sMeta = window.DAILY_STAMPS && window.DAILY_STAMPS[`day${dayObj.day}`];
+                        const sName = sMeta ? `「${sMeta.title}」` : ` Day ${dayObj.day} `;
+                        return `<div class="stamp-trigger-row">
+                          <button type="button" class="btn-primary" data-stamp-day="${dayObj.day}">
+                            ${dayStamped ? `✓ 已蓋上${escapeHtml(sName)}專屬郵戳（再看一次）` : `蓋上${escapeHtml(sName)}專屬郵戳 🍊`}
+                          </button>
+                        </div>`;
+                      })()
                     : ""
                 }
                 ${
                   card.nextHint
-                    ? `<div class="next-card-hint"><span>✦</span><span>${escapeHtml(card.nextHint)}</span></div>`
+                    ? `<div class="next-card-callout ${card.isBedtime ? "is-bedtime-next" : ""}" role="note">
+                        <div class="next-card-callout-head">
+                          <span class="next-card-callout-icon" aria-hidden="true">${card.isBedtime ? "🌙" : "⏰"}</span>
+                          <span class="next-card-callout-label">${card.isBedtime ? "今日完成 · 下一日開啟提示" : "幾時打開下一張卡？"}</span>
+                        </div>
+                        <p class="next-card-callout-text">${escapeHtml(card.nextHint)}</p>
+                      </div>`
                     : ""
                 }
               </div>
@@ -902,8 +1184,11 @@
       </div>
 
       <article class="paper-card paper-card-warm">
+        <div class="wc-sketch-wrap wc-sketch-compact">
+          <img src="./assets/sketch-food.jpg" alt="手繪壽司與抹茶水彩插畫" class="wc-sketch-art" />
+        </div>
         <span class="section-kicker">Solo Dining Guide</span>
-        <h2 class="section-heading">🍜 獨遊餐廳清單（共 60 間）</h2>
+        <h2 class="section-heading">🍜 獨遊餐廳清單（共 ${all.length} 間）</h2>
         <p class="body-copy" style="font-size:13px;color:var(--ink-soft);">${escapeHtml(window.RESTAURANT_META.dietaryRules)}</p>
 
         <div class="filter-block">
@@ -1027,13 +1312,15 @@
     let bodyHtml = "";
     if (!state.kitSection) {
       let itemIdx = 0;
+      const osakaCount = window.RESTAURANTS.filter((r) => r.city === "大阪").length;
+      const kyotoCount = window.RESTAURANTS.filter((r) => r.city === "京都").length;
       bodyHtml = `
         <div class="kit-menu-list">
           <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="dining">
             <span class="kit-icon-pill kit-icon-dining" aria-hidden="true">🍜</span>
             <span class="kit-menu-text">
-              <span class="kit-menu-title">獨遊餐廳清單（60 間）</span>
-              <span class="kit-menu-desc">大阪 31 間＋京都 29 間・清爽鹹食精選・一鍵導航</span>
+              <span class="kit-menu-title">獨遊餐廳清單（${window.RESTAURANTS.length} 間）</span>
+              <span class="kit-menu-desc">大阪 ${osakaCount} 間＋京都 ${kyotoCount} 間・清爽鹹食精選・一鍵導航</span>
             </span>
             <span style="color:var(--ink-muted);">›</span>
           </button>
@@ -1053,7 +1340,7 @@
                   <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">🗣️</span>
                   <span class="kit-menu-text">
                     <span class="kit-menu-title">日文隨身卡</span>
-                    <span class="kit-menu-desc">無糖可樂・走沙律醬・點餐與問路大字卡</span>
+                    <span class="kit-menu-desc">無糖可樂・走沙律醬・點餐與任務大字卡</span>
                   </span>
                   <span style="color:var(--ink-muted);">›</span>
                 </button>`
@@ -1105,10 +1392,17 @@
           .join("")}
       `;
     } else if (state.kitSection === "jp") {
+      const isTaskPhraseUnlocked = (jc) => {
+        if (!isTimeUnlocked(jc.unlockAt)) return false;
+        if (jc.requiredCardId) {
+          return state.previewMode || state.persisted.openedCards[jc.requiredCardId] !== undefined;
+        }
+        return true;
+      };
       const visibleCategories = kit.phraseCategories
         .map((cat) => ({
           category: cat.category,
-          cards: cat.cards.filter((jc) => isTimeUnlocked(jc.unlockAt))
+          cards: cat.cards.filter(isTaskPhraseUnlocked)
         }))
         .filter((cat) => cat.cards.length > 0);
 
@@ -1119,7 +1413,7 @@
         <article class="paper-card paper-card-warm">
           <span class="section-kicker">Show-to-Staff Cards</span>
           <h2 class="section-heading">🗣️ 日文隨身大字卡</h2>
-          <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">點選任何一張即可放大全畫面日文，直接轉給店員、司機或新朋友看。</p>
+          <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">點選任何一張即可放大全畫面日文，直接轉給店員、司機或新朋友看。旅程專屬任務句卡會在你拆開對應卡片後自動收錄到這裡。</p>
         </article>
         ${visibleCategories
           .map(
@@ -1217,6 +1511,10 @@
   // =========================================================================
   function switchTab(tabName) {
     state.activeTab = tabName;
+    // 點擊旅途小幫手時，一律先回到旅途小幫手主選單頁
+    if (tabName === "kit") {
+      state.kitSection = null;
+    }
     if (tabName !== "quests") stopCountdownTicker();
     else state.banterIndex = pickRandomBanter(state.banterIndex);
     document.querySelectorAll(".tab-panel").forEach((panel) => {
@@ -1330,6 +1628,16 @@
       return;
     }
 
+    // Tab 1 郵戳收藏簿：點選已蓋上的專屬郵戳放大重溫
+    if (target.dataset.inspectStamp) {
+      const key = target.dataset.inspectStamp;
+      const sMeta = window.DAILY_STAMPS && window.DAILY_STAMPS[key];
+      if (sMeta) {
+        triggerStampCeremony(`${sMeta.code} · ${sMeta.title}`, sMeta.memoryNote || sMeta.ceremonySubtitle, key);
+      }
+      return;
+    }
+
     // 從總覽跳轉至指定 Day
     if (target.dataset.jumpDay) {
       state.selectedDay = Number(target.dataset.jumpDay);
@@ -1360,8 +1668,13 @@
         state.persisted.stampedDays.day0 = true;
         saveState();
         renderActiveTab();
+        const s0 = window.DAILY_STAMPS && window.DAILY_STAMPS.day0;
         setTimeout(() => {
-          triggerStampCeremony("必要物品已確認 ✦", "護照、行動電源、攀石鞋與護踝都收妥了，祝你關西一路順風！");
+          triggerStampCeremony(
+            s0 ? `${s0.code} · ${s0.title} ✦` : "必要物品已確認 ✦",
+            s0 ? s0.ceremonySubtitle : "護照、行動電源、攀石鞋與護踝都收妥了，祝你關西一路順風！",
+            "day0"
+          );
         }, 380);
       } else {
         state.compulsoryJustCompleted = false;
@@ -1478,12 +1791,18 @@
 
       const dayObj = window.DAYS_DATA.find((d) => d.day === dayNum);
       const card = dayObj && dayObj.cards.find((c) => c.id === cardId);
-      if (card && card.isBedtime && !state.persisted.stampedDays[`day${dayNum}`]) {
-        state.persisted.stampedDays[`day${dayNum}`] = true;
+      const stampKey = `day${dayNum}`;
+      if (card && card.isBedtime && !state.persisted.stampedDays[stampKey]) {
+        state.persisted.stampedDays[stampKey] = true;
         saveState();
+        const sMeta = window.DAILY_STAMPS && window.DAILY_STAMPS[stampKey];
         setTimeout(() => {
           renderQuestsTab();
-          triggerStampCeremony(`Day ${dayNum} 鳥居郵戳已點亮`, `辛苦今天好好享受旅程的自己！晚安，little traveller 🍊`);
+          triggerStampCeremony(
+            sMeta ? `${sMeta.code} · ${sMeta.title}` : `Day ${dayNum} 專屬郵戳已點亮`,
+            sMeta ? sMeta.ceremonySubtitle : `辛苦今天好好享受旅程的自己！晚安，little traveller 🍊`,
+            stampKey
+          );
         }, 420);
       }
       return;
@@ -1491,10 +1810,16 @@
 
     if (target.dataset.stampDay) {
       const dayNum = Number(target.dataset.stampDay);
-      state.persisted.stampedDays[`day${dayNum}`] = true;
+      const stampKey = `day${dayNum}`;
+      state.persisted.stampedDays[stampKey] = true;
       saveState();
       renderQuestsTab();
-      triggerStampCeremony(`Day ${dayNum} · KANSAI 郵戳`, `這一天所有的風景與微風，都已經收進你的橘光手帳裡。`);
+      const sMeta = window.DAILY_STAMPS && window.DAILY_STAMPS[stampKey];
+      triggerStampCeremony(
+        sMeta ? `${sMeta.code} · ${sMeta.title}` : `Day ${dayNum} · KANSAI 郵戳`,
+        sMeta ? sMeta.ceremonySubtitle : `這一天所有的風景與微風，都已經收進你的橘光手帳裡。`,
+        stampKey
+      );
       return;
     }
 

@@ -423,10 +423,10 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
-/* 快捷三卡片（對應設計圖下方三張米白手帳小卡） */
+/* 快捷四卡片（2×2 手帳小卡：旅程總覽、出發準備、郵戳收藏、旅途小提醒） */
 .quick-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -436,11 +436,11 @@ button:focus-visible {
   border: 1px solid var(--paper-border);
   border-radius: var(--radius-md);
   background: linear-gradient(180deg, #FFFDF8 0%, #FAF0E2 100%);
-  padding: 14px 8px 12px;
+  padding: 13px 10px 12px;
   text-align: center;
   box-shadow: var(--shadow-soft);
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .quick-tile:active {
@@ -468,6 +468,11 @@ button:focus-visible {
 .quick-tile[data-base-view="day0"] .quick-tile-icon {
   background: var(--sky-soft);
   color: var(--sky);
+}
+
+.quick-tile[data-base-view="stamps"] .quick-tile-icon {
+  background: rgba(233, 167, 165, 0.26);
+  color: #B4575D;
 }
 
 .quick-tile[data-base-view="tips"] .quick-tile-icon {
@@ -2450,6 +2455,361 @@ button:focus-visible {
   0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
   25% { opacity: 0.9; }
   100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(140deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   手繪水彩插畫、專屬郵戳收藏簿、醒目「幾時打開下一張」提示票券與幽默提醒框
+   ========================================================================== */
+
+/* 大本營主圖下方膠帶可點按直達郵戳簿 */
+.hero-ribbon-btn {
+  width: 100%;
+  border: none;
+  border-top: 1px dashed rgba(162, 132, 102, 0.25);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-ribbon-btn:active {
+  transform: scale(0.99);
+}
+
+/* 手繪水彩插畫（以 multiply 自然融入米白紙紋） */
+.wc-sketch-wrap {
+  margin: -4px auto 10px;
+  max-width: 240px;
+  text-align: center;
+  animation: sketchFloatIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-sketch-wrap.wc-sketch-compact {
+  max-width: 186px;
+  margin-bottom: 8px;
+}
+
+.wc-sketch-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  mix-blend-mode: multiply;
+  opacity: 0.94;
+  animation: sketchGentleFloat 6.4s ease-in-out infinite;
+}
+
+@keyframes sketchFloatIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sketchGentleFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.4deg); }
+  50% { transform: translate3d(0, -3px, 0) rotate(0.5deg); }
+}
+
+/* 9 顆旅程進度圓點背後的手繪虛線軌跡 */
+.journey-dots-bar {
+  position: relative;
+}
+
+.journey-dots-bar::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-3px);
+  border-top: 1.5px dashed rgba(162, 132, 102, 0.3);
+  pointer-events: none;
+}
+
+.day-dot-btn {
+  z-index: 1;
+}
+
+/* 醒目「幾時打開下一張卡？」水彩書籤票券 */
+.next-card-callout {
+  position: relative;
+  margin-top: 16px;
+  padding: 13px 15px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFF7EC 0%, #FCEBD8 100%);
+  border: 1.5px dashed rgba(217, 117, 91, 0.5);
+  border-left: 4.5px solid var(--orange);
+  box-shadow: 0 5px 14px rgba(217, 117, 91, 0.11);
+}
+
+.next-card-callout.is-bedtime-next {
+  background: linear-gradient(135deg, #F3F8FC 0%, #E7F0F8 100%);
+  border-color: rgba(104, 143, 181, 0.48);
+  border-left-color: var(--sky);
+  box-shadow: 0 5px 14px rgba(104, 143, 181, 0.11);
+}
+
+.next-card-callout-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.next-card-callout-icon {
+  display: inline-block;
+  font-size: 15px;
+  animation: clockWiggle 3.8s ease-in-out infinite;
+}
+
+@keyframes clockWiggle {
+  0%, 78%, 100% { transform: rotate(0deg); }
+  84% { transform: rotate(-12deg); }
+  90% { transform: rotate(12deg); }
+  95% { transform: rotate(-6deg); }
+}
+
+.next-card-callout-label {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(217, 117, 91, 0.16);
+  color: var(--orange-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+}
+
+.next-card-callout.is-bedtime-next .next-card-callout-label {
+  background: rgba(104, 143, 181, 0.18);
+  color: #36597B;
+}
+
+.next-card-callout-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+/* Day 1 Card 06 幽默 06:30 出門警報卡 */
+.urgent-humor-box {
+  margin-top: 14px;
+  padding: 14px 15px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #FFF3EA 0%, #FDE3D7 100%);
+  border: 1.5px solid rgba(217, 117, 91, 0.45);
+  box-shadow: 0 6px 16px rgba(217, 117, 91, 0.13);
+}
+
+.urgent-humor-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  color: #FFFDF8;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  margin-bottom: 6px;
+}
+
+.urgent-humor-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #9C3A22;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.urgent-humor-body {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+/* 關西專屬郵戳收藏簿（3×3 護照格＋Day 0 行前紀念章） */
+.stamp-progress-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(217, 117, 91, 0.09);
+  border: 1px dashed rgba(217, 117, 91, 0.34);
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 10px 0 14px;
+}
+
+.stamp-progress-strip strong {
+  color: var(--orange-deep);
+  font-family: var(--font-sans);
+}
+
+.stamp-passport-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stamp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 6px 9px;
+  border-radius: 14px;
+  background: #FFFDF8;
+  border: 1.4px dashed rgba(162, 132, 102, 0.32);
+  text-align: center;
+  min-width: 0;
+}
+
+.stamp-slot.is-collected {
+  border-style: solid;
+  border-color: rgba(217, 117, 91, 0.3);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FAF1E4 100%);
+  box-shadow: 0 5px 12px rgba(96, 68, 46, 0.08);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+
+.stamp-slot.is-collected:active {
+  transform: scale(0.95);
+}
+
+.stamp-slot-svg {
+  display: block;
+  width: 68px;
+  height: 68px;
+  color: var(--stamp-ink, var(--orange));
+  transform: rotate(var(--stamp-tilt, -2deg));
+  transition: transform 0.25s ease;
+}
+
+.stamp-slot.is-collected:hover .stamp-slot-svg {
+  transform: rotate(0deg) scale(1.06);
+}
+
+.stamp-slot-ghost {
+  width: 60px;
+  height: 60px;
+  margin: 4px 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(151, 134, 121, 0.36);
+  background: rgba(151, 134, 121, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stamp-slot-ghost-num {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(151, 134, 121, 0.52);
+}
+
+.stamp-slot-day {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+}
+
+.stamp-slot-title {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.stamp-slot-title.is-muted {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.stamp-day0-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.4px dashed rgba(162, 132, 102, 0.34);
+  background: #FFFDF8;
+  text-align: left;
+  margin-top: 6px;
+}
+
+.stamp-day0-row.is-collected {
+  border-style: solid;
+  border-color: rgba(82, 121, 158, 0.32);
+  background: linear-gradient(135deg, #FFFDF8 0%, #F2F7FB 100%);
+  cursor: pointer;
+}
+
+.stamp-day0-seal {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  color: var(--stamp-ink, var(--sky));
+  transform: rotate(-4deg);
+}
+
+.stamp-day0-ghost {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(151, 134, 121, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(151, 134, 121, 0.55);
+  flex-shrink: 0;
+}
+
+.stamp-day0-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stamp-day0-info strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.stamp-day0-info span {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.stamp-day0-tap {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sky);
+  flex-shrink: 0;
 }
 
 /* 無障礙降動效支援 */
