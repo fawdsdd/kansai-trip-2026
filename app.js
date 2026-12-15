@@ -399,8 +399,12 @@
     lockedTeaseIndex: 0,
     oracleActionTimes: [],
     nightOwlDismissed: false,
+    // Stamp book inline memory viewer state
+    selectedStampKey: null,
     // Countdown banter & ticker state
     banterIndex: pickRandomBanter(-1),
+    catPokeCount: 0,
+    catRoastIndex: -1,
     countdownInterval: null,
     // Food Oracle & Restaurant Roulette state
     oracleDeck: window.FOOD_ORACLE_CARDS.map((c) => c.id),
@@ -656,14 +660,77 @@
     } else if (state.baseView === "stamps") {
       const stampMap = window.DAILY_STAMPS || {};
       const d0Stamp = stampMap.day0;
+      const activeStampKey =
+        state.selectedStampKey &&
+        ((state.selectedStampKey === "day0" && hasDay0Stamp) ||
+          !!state.persisted.stampedDays[state.selectedStampKey])
+          ? state.selectedStampKey
+          : null;
+
+      function buildStampMemoryHtml(stampKey) {
+        const info = stampMap[stampKey];
+        if (!info) return "";
+        const isDay0 = stampKey === "day0";
+        const dayNum = isDay0 ? 0 : Number(stampKey.replace("day", ""));
+        const dayObj = isDay0 ? null : window.DAYS_DATA.find((x) => x.day === dayNum);
+        const artSrc = isDay0 ? "./assets/sketch-luggage.jpg" : dayObj ? dayObj.photo : "./assets/hero-kansai.jpg";
+        const artCaption = isDay0
+          ? "手繪出發前行李箱 flatlay"
+          : dayObj
+            ? dayObj.photoCaption
+            : info.title;
+        const dateText = isDay0 ? "行前準備 · PRE-FLIGHT" : dayObj ? dayObj.dateLabel : info.date;
+        const highlights = String(info.memoryNote || "")
+          .replace(/[。.]$/, "")
+          .split("·")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        return `
+          <div class="stamp-memory-panel" id="stamp-memory-panel" style="--stamp-ink:${info.color};" role="region" aria-label="${escapeHtml(info.code)} 當日手繪與旅程小記">
+            <div class="stamp-memory-head">
+              <div class="stamp-memory-title-group">
+                <span class="stamp-memory-mini-seal" aria-hidden="true">${getStampSvg(stampKey)}</span>
+                <div>
+                  <span class="stamp-memory-kicker">${escapeHtml(info.code)} · ${escapeHtml(dateText)}</span>
+                  <h3 class="stamp-memory-title">${escapeHtml(info.title)}</h3>
+                </div>
+              </div>
+              <button type="button" class="stamp-memory-close" data-close-stamp-memory="1" aria-label="收合當日回憶">收合 ✕</button>
+            </div>
+
+            <figure class="stamp-memory-art-frame">
+              <span class="stamp-memory-tape" aria-hidden="true"></span>
+              <img src="${escapeHtml(artSrc)}" alt="${escapeHtml(artCaption)}" class="stamp-memory-art-img" />
+              <figcaption class="stamp-memory-art-caption">${escapeHtml(artCaption)}</figcaption>
+            </figure>
+
+            <div class="stamp-memory-body">
+              <div class="stamp-memory-tags" aria-label="當日足跡重點">
+                ${highlights
+                  .map((h) => `<span class="stamp-memory-tag">✦ ${escapeHtml(h)}</span>`)
+                  .join("")}
+              </div>
+              <p class="stamp-memory-summary">${escapeHtml(info.ceremonySubtitle || info.memoryNote)}</p>
+              ${
+                !isDay0 && dayObj
+                  ? `<button type="button" class="stamp-memory-jump" data-jump-day="${dayObj.day}">重溫 Day ${dayObj.day} 全部關卡卡片 →</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+      }
+
       const daySlotsHtml = window.DAYS_DATA.map((d, idx) => {
         const key = `day${d.day}`;
         const collected = !!state.persisted.stampedDays[key];
         const info = stampMap[key];
         const tilt = idx % 2 === 0 ? "-3deg" : "3deg";
+        const isSelected = activeStampKey === key;
         if (collected && info) {
           return `
-            <button type="button" class="stamp-slot is-collected stagger-item" style="--stagger-i:${idx};--stamp-tilt:${tilt};--stamp-ink:${info.color};" data-inspect-stamp="${key}">
+            <button type="button" class="stamp-slot is-collected stagger-item${isSelected ? " is-active" : ""}" style="--stagger-i:${idx};--stamp-tilt:${tilt};--stamp-ink:${info.color};" data-inspect-stamp="${key}" aria-pressed="${isSelected ? "true" : "false"}">
               <span class="stamp-slot-svg">${getStampSvg(key)}</span>
               <span class="stamp-slot-day">Day ${d.day}</span>
               <span class="stamp-slot-title">${escapeHtml(info.title)}</span>
@@ -691,6 +758,11 @@
             </div>`
           : "";
 
+      const selectedDayMemoryHtml =
+        activeStampKey && activeStampKey !== "day0" ? buildStampMemoryHtml(activeStampKey) : "";
+      const selectedDay0MemoryHtml =
+        activeStampKey === "day0" ? buildStampMemoryHtml("day0") : "";
+
       subViewHtml = `
         <article class="paper-card paper-card-warm">
           <div class="wc-sketch-wrap">
@@ -698,7 +770,7 @@
           </div>
           <span class="section-kicker">Kansai Stamp Passport</span>
           <h2 class="section-heading">📮 關西專屬郵戳收藏簿</h2>
-          <p class="body-copy">每一天都有一枚依當日風景繪製的專屬郵戳。讀完當晚最後一張睡前卡就會蓋進這本護照裡，點選已蓋好的郵戳可以放大重溫當日回憶 🍊</p>
+          <p class="body-copy">每一天都有一枚依當日風景繪製的專屬郵戳。讀完當晚最後一張睡前卡就會蓋進這本護照裡，點選已蓋好的郵戳即可在下方展開當日手繪插畫與旅程小記 🍊</p>
 
           ${diplomaHtml}
 
@@ -710,6 +782,8 @@
           <div class="stamp-passport-grid" role="list" aria-label="Day 1 至 Day 9 專屬郵戳">
             ${daySlotsHtml}
           </div>
+
+          ${selectedDayMemoryHtml}
         </article>
 
         <article class="paper-card">
@@ -717,14 +791,15 @@
           <h3 class="section-heading" style="font-size:15.5px;">✈️ 行前起飛紀念章（Day 0）</h3>
           ${
             hasDay0Stamp && d0Stamp
-              ? `<button type="button" class="stamp-day0-row is-collected" style="--stamp-ink:${d0Stamp.color};" data-inspect-stamp="day0">
+              ? `<button type="button" class="stamp-day0-row is-collected${activeStampKey === "day0" ? " is-active" : ""}" style="--stamp-ink:${d0Stamp.color};" data-inspect-stamp="day0" aria-pressed="${activeStampKey === "day0" ? "true" : "false"}">
                   <span class="stamp-day0-seal">${getStampSvg("day0")}</span>
                   <span class="stamp-day0-info">
                     <strong>${escapeHtml(d0Stamp.title)}</strong>
                     <span>${escapeHtml(d0Stamp.memoryNote)}</span>
                   </span>
-                  <span class="stamp-day0-tap">放大 ↗</span>
-                </button>`
+                  <span class="stamp-day0-tap">${activeStampKey === "day0" ? "收合 ▴" : "展開 ▾"}</span>
+                </button>
+                ${selectedDay0MemoryHtml}`
               : `<div class="stamp-day0-row is-empty">
                   <span class="stamp-day0-ghost">D0</span>
                   <span class="stamp-day0-info">
@@ -976,7 +1051,7 @@
           </div>
 
           <div class="banter-bubble" id="banter-bubble" role="status">
-            <span class="banter-speaker">🍊 策劃人偷偷傳話：</span>
+            <span class="banter-speaker" id="banter-speaker">🍊 策劃人偷偷傳話：</span>
             <p class="banter-text" id="banter-text">${escapeHtml(banterLine)}</p>
           </div>
 
@@ -1248,7 +1323,7 @@
                   </button>
                 </div>`;
               })()
-            : `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-next-banter="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
+            : `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-next-banter="1" data-cat-poke="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
                 <span class="cd-polaroid-hint" aria-hidden="true">點一下橘貓 🐾</span>
                 <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
                 <span class="polaroid-caption-bar">
@@ -1785,13 +1860,13 @@
             <span style="color:var(--ink-muted);">›</span>
           </button>
 
-          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="jp">
-            <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">🗣️</span>
+          <button type="button" class="kit-menu-card stagger-item${day1Unlocked ? "" : " is-locked-preview"}" style="--stagger-i:${itemIdx++};" data-kit-section="jp">
+            <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">${day1Unlocked ? "🗣️" : "🔒"}</span>
             <span class="kit-menu-text">
-              <span class="kit-menu-title">日文隨身卡</span>
-              <span class="kit-menu-desc">無糖可樂・走沙律醬・招牌推薦點餐大字卡</span>
+              <span class="kit-menu-title">日文隨身卡${day1Unlocked ? "" : `<span class="kit-lock-badge">Day 1 解鎖</span>`}</span>
+              <span class="kit-menu-desc">${day1Unlocked ? "無糖可樂・走沙律醬・招牌推薦點餐大字卡" : "將於 Day 1（12/22 06:00 日本時間）自動解鎖"}</span>
             </span>
-            <span style="color:var(--ink-muted);">›</span>
+            <span style="color:var(--ink-muted);">${day1Unlocked ? "›" : "🔒"}</span>
           </button>
 
           <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="weather">
@@ -1841,7 +1916,8 @@
           .join("")}
       `;
     } else if (state.kitSection === "jp") {
-      bodyHtml = `
+      bodyHtml = day1Unlocked
+        ? `
         <div class="kit-back-row">
           <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
         </div>
@@ -1872,6 +1948,20 @@
         `
           )
           .join("")}
+      `
+        : `
+        <div class="kit-back-row">
+          <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
+        </div>
+        <article class="paper-card paper-card-warm" style="text-align:center;padding:26px 20px;">
+          <div style="font-size:32px;margin-bottom:8px;" aria-hidden="true">🔒</div>
+          <span class="section-kicker">Unlocks on Day 1</span>
+          <h2 class="section-heading">🗣️ 日文隨身大字卡</h2>
+          <p class="body-copy" style="font-size:14px;color:var(--ink-soft);margin-bottom:14px;">
+            這裡準備了點餐與飲食需求的日文放大字卡，將於 <strong>Day 1（12/22 06:00 日本時間）</strong> 自動解鎖，出發後隨時一鍵轉給店員看 🍊
+          </p>
+          <button type="button" class="btn-soft-orange" data-kit-section="">返回旅途小幫手</button>
+        </article>
       `;
     } else if (state.kitSection === "weather") {
       bodyHtml = `
@@ -2111,13 +2201,27 @@
       return;
     }
 
-    // Tab 1 郵戳收藏簿：點選已蓋上的專屬郵戳放大重溫
+    // Tab 1 郵戳收藏簿：點選已蓋上的專屬郵戳，在頁面內展開當日手繪插畫與旅程小記（不跳出全螢幕彈窗）
     if (target.dataset.inspectStamp) {
       const key = target.dataset.inspectStamp;
-      const sMeta = window.DAILY_STAMPS && window.DAILY_STAMPS[key];
-      if (sMeta) {
-        triggerStampCeremony(`${sMeta.code} · ${sMeta.title}`, sMeta.memoryNote || sMeta.ceremonySubtitle, key);
+      const isClosing = state.selectedStampKey === key;
+      state.selectedStampKey = isClosing ? null : key;
+      renderBaseTab();
+      if (!isClosing) {
+        spawnMagicSparkles(e, target, 6);
+        requestAnimationFrame(() => {
+          const panel = document.getElementById("stamp-memory-panel");
+          if (panel) {
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
       }
+      return;
+    }
+
+    if (target.dataset.closeStampMemory) {
+      state.selectedStampKey = null;
+      renderBaseTab();
       return;
     }
 
@@ -2196,26 +2300,52 @@
       return;
     }
 
-    // 倒數卡：換一句隨機搞笑對話（並輕彈對話泡泡、橘貓插畫與紙飛機魔法加速）
+    // 倒數卡：換一句隨機搞笑對話（每點橘貓 5 次觸發主子傲嬌吐槽彩蛋！）
     if (target.dataset.nextBanter) {
-      state.banterIndex = pickRandomBanter(state.banterIndex);
+      const isCatTap = target.dataset.catPoke === "1";
+      const roasts = window.CAT_POKE_ROASTS || [];
+      let isCatProtest = false;
+
+      if (isCatTap) {
+        state.catPokeCount += 1;
+        if (state.catPokeCount % 5 === 0 && roasts.length) {
+          isCatProtest = true;
+          let nextIdx = Math.floor(Math.random() * roasts.length);
+          if (roasts.length > 1 && nextIdx === state.catRoastIndex) {
+            nextIdx = (nextIdx + 1) % roasts.length;
+          }
+          state.catRoastIndex = nextIdx;
+        }
+      }
+
       const list = window.COUNTDOWN_BANTER || [];
+      const speakerEl = document.getElementById("banter-speaker");
       const textEl = document.getElementById("banter-text");
       const bubbleEl = document.getElementById("banter-bubble");
       const polaroidEl = document.getElementById("countdown-polaroid");
       const planeEl = document.getElementById("countdown-plane");
-      if (textEl && list.length) {
-        textEl.textContent = list[state.banterIndex];
+
+      if (isCatProtest) {
+        if (speakerEl) speakerEl.textContent = "🐱 行李箱橘貓主子抗議：";
+        if (textEl) textEl.textContent = roasts[state.catRoastIndex];
+      } else {
+        state.banterIndex = pickRandomBanter(state.banterIndex);
+        if (speakerEl) speakerEl.textContent = "🍊 策劃人偷偷傳話：";
+        if (textEl && list.length) {
+          textEl.textContent = list[state.banterIndex];
+        }
       }
+
       if (bubbleEl) {
+        bubbleEl.classList.toggle("is-cat-protest", isCatProtest);
         bubbleEl.classList.remove("is-popping");
         void bubbleEl.offsetWidth;
         bubbleEl.classList.add("is-popping");
       }
       if (polaroidEl) {
-        polaroidEl.classList.remove("is-bouncing");
+        polaroidEl.classList.remove("is-bouncing", "is-cat-wiggle");
         void polaroidEl.offsetWidth;
-        polaroidEl.classList.add("is-bouncing");
+        polaroidEl.classList.add(isCatProtest ? "is-cat-wiggle" : "is-bouncing");
       }
       if (planeEl) {
         planeEl.classList.remove("is-zooming");
@@ -2223,7 +2353,7 @@
         planeEl.classList.add("is-zooming");
         setTimeout(() => planeEl.classList.remove("is-zooming"), 950);
       }
-      spawnMagicSparkles(e, target, 8);
+      spawnMagicSparkles(e, target, isCatProtest ? 10 : 8);
       return;
     }
 
