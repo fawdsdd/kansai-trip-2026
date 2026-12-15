@@ -1489,52 +1489,10 @@ window.TRAVEL_KIT_DATA = {
         },
         {
           id: "jp-oracle-local",
-          unlockAt: "2026-12-22T00:00:00+09:00",
           label: "美食卡 04｜請推薦今晚一人外食好店",
           jp: "すみません！もし今夜ひとりで外食するなら、\nこの近くで一番おすすめのお店はどこですか？",
           romaji: "Sumimasen! Moshi konya hitori de gaishoku suru nara, kono chikaku de ichiban osusume no omise wa doko desu ka?",
           zh: "不好意思！如果你今晚自己一人外食，這附近最推薦哪一家店？"
-        }
-      ]
-    },
-    {
-      category: "旅程任務互動卡（各日卡片精選）",
-      cards: [
-        {
-          id: "jp-d1-local",
-          unlockAt: "2026-12-22T00:00:00+09:00",
-          requiredCardId: "d1-c4",
-          label: "Day 1｜請當地人推薦今天一個去處",
-          jp: "すみません！今、大阪を旅行しています。\n今日ひとつだけおすすめするなら、どこが一番おすすめですか？",
-          romaji: "Sumimasen! Ima, Ōsaka o ryokō shite imasu. Kyō hitotsu dake osusume suru nara, doko ga ichiban osusume desu ka?",
-          zh: "不好意思！我正在大阪旅行，如果今天只推薦一個地方，你會推薦哪裡？"
-        },
-        {
-          id: "jp-photo-help",
-          unlockAt: "2026-12-25T00:00:00+09:00",
-          requiredCardId: "d4-c3",
-          label: "Day 4｜請友善路人幫忙拍紀念照",
-          jp: "すみません、写真を1枚撮っていただけますか？",
-          romaji: "Sumimasen, shashin o ichimai totte itadakemasu ka?",
-          zh: "不好意思，可以麻煩幫我拍一張照片嗎？"
-        },
-        {
-          id: "jp-d5-invite",
-          unlockAt: "2026-12-26T00:00:00+09:00",
-          requiredCardId: "d5-c2",
-          label: "Day 5｜邀請友善岩友共進晚餐",
-          jp: "すみません、香港から旅行で来ています！\nもしよかったら、このあと一緒に晩ごはんを食べませんか？",
-          romaji: "Sumimasen, Honkon kara ryokō de kite imasu! Moshi yokattara, kono ato issho ni bangohan o tabemasen ka?",
-          zh: "不好意思，我從香港來旅行！如果方便的話，等一下要不要一起吃晚餐？"
-        },
-        {
-          id: "jp-d5-planb",
-          unlockAt: "2026-12-26T00:00:00+09:00",
-          requiredCardId: "d5-c2",
-          label: "Day 5 Plan B｜請推薦附近晚餐",
-          jp: "この近くに、おすすめの晩ごはんのお店はありますか？",
-          romaji: "Kono chikaku ni, osusume no bangohan no omise wa arimasu ka?",
-          zh: "請問這附近有沒有你推薦的晚餐餐廳？"
         }
       ]
     }

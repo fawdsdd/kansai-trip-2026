@@ -704,20 +704,20 @@
       </div>
 
       <div class="quick-grid" role="tablist" aria-label="大本營快捷切換">
-        <button type="button" class="quick-tile ${state.baseView === "overview" ? "is-selected" : ""}" data-base-view="overview">
-          <span class="quick-tile-icon" aria-hidden="true">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
-          </span>
-          <span class="quick-tile-label">旅程總覽</span>
-          <span class="quick-tile-meta">Day 1–9</span>
-        </button>
-
         <button type="button" class="quick-tile ${state.baseView === "day0" ? "is-selected" : ""}" data-base-view="day0">
           <span class="quick-tile-icon" aria-hidden="true">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9.5 13.5l2 2 3.5-3.5"/></svg>
           </span>
           <span class="quick-tile-label">出發準備</span>
           <span class="quick-tile-meta">${compStats.allDone ? "必需品齊備 ✓" : `Day 0 (${compStats.done}/${compStats.total})`}</span>
+        </button>
+
+        <button type="button" class="quick-tile ${state.baseView === "overview" ? "is-selected" : ""}" data-base-view="overview">
+          <span class="quick-tile-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+          </span>
+          <span class="quick-tile-label">旅程總覽</span>
+          <span class="quick-tile-meta">Day 1–9</span>
         </button>
 
         <button type="button" class="quick-tile ${state.baseView === "stamps" ? "is-selected" : ""}" data-base-view="stamps">
@@ -1222,7 +1222,10 @@
   // TAB 4：旅途小幫手（Travel Kit — 簡化 5 項＋60 間獨遊餐廳清單）
   // =========================================================================
   function getFilteredRestaurants() {
+    const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
     let list = window.RESTAURANTS.slice();
+    // Day 1 解鎖前不提供區域／篩選／排序，僅呈現完整清單以免提前猜出造訪區域
+    if (!day1Unlocked) return list;
     if (state.restCity !== "全部") {
       list = list.filter((r) => r.city === state.restCity);
     }
@@ -1245,25 +1248,15 @@
 
   function renderDiningSection() {
     const all = window.RESTAURANTS;
+    const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
     const poolForDistricts = state.restCity === "全部" ? all : all.filter((r) => r.city === state.restCity);
     const districts = ["全部", ...Array.from(new Set(poolForDistricts.map((r) => r.district)))];
     const cuisines = ["全部", ...Array.from(new Set(all.map((r) => r.cuisine)))];
     const filtered = getFilteredRestaurants();
-    const showKyotoNotice = state.restCity !== "大阪" && filtered.some((r) => r.city === "京都");
+    const showKyotoNotice = day1Unlocked && state.restCity !== "大阪" && filtered.some((r) => r.city === "京都");
 
-    return `
-      <div class="kit-back-row">
-        <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
-      </div>
-
-      <article class="paper-card paper-card-warm">
-        <div class="wc-sketch-wrap wc-sketch-compact">
-          <img src="./assets/sketch-food.jpg" alt="手繪壽司與抹茶水彩插畫" class="wc-sketch-art" />
-        </div>
-        <span class="section-kicker">Solo Dining Guide</span>
-        <h2 class="section-heading">🍜 獨遊餐廳清單（共 ${all.length} 間）</h2>
-        <p class="body-copy" style="font-size:13px;color:var(--ink-soft);">${escapeHtml(window.RESTAURANT_META.dietaryRules)}</p>
-
+    const filterPanelHtml = day1Unlocked
+      ? `
         <div class="filter-block">
           <div class="filter-label">城市</div>
           <div class="chip-scroll">
@@ -1323,11 +1316,28 @@
             }
           </div>
         </div>
+      `
+      : `<div class="extra-note" style="margin-top:10px;">🔒 區域篩選與排序功能將於 12/22（Day 1）自動開放；出發前先當成關西美食圖鑑隨意瀏覽吧！</div>`;
+
+    return `
+      <div class="kit-back-row">
+        <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
+      </div>
+
+      <article class="paper-card paper-card-warm">
+        <div class="wc-sketch-wrap wc-sketch-compact">
+          <img src="./assets/sketch-food.jpg" alt="手繪壽司與抹茶水彩插畫" class="wc-sketch-art" />
+        </div>
+        <span class="section-kicker">Solo Dining Guide</span>
+        <h2 class="section-heading">🍜 獨遊餐廳清單（共 ${all.length} 間）</h2>
+        <p class="body-copy" style="font-size:13px;color:var(--ink-soft);">${escapeHtml(window.RESTAURANT_META.dietaryRules)}</p>
+
+        ${filterPanelHtml}
       </article>
 
       ${showKyotoNotice ? `<div class="kyoto-yearend-notice">🍁 ${escapeHtml(window.RESTAURANT_META.kyotoNotice)}</div>` : ""}
 
-      <div class="restaurant-count">符合條件：共 <strong>${filtered.length}</strong> 間餐廳</div>
+      <div class="restaurant-count">${day1Unlocked ? `符合條件：共 <strong>${filtered.length}</strong> 間餐廳` : `全清單預覽：共 <strong>${filtered.length}</strong> 間餐廳`}</div>
 
       <div class="restaurant-list">
         ${
@@ -1345,7 +1355,7 @@
                   return `
                     <article class="rest-card">
                       <div class="rest-top-tags">
-                        <span class="rest-tag rest-tag-district">${escapeHtml(r.district)}</span>
+                        ${day1Unlocked ? `<span class="rest-tag rest-tag-district">${escapeHtml(r.district)}</span>` : ""}
                         <span class="rest-tag rest-tag-cuisine">${escapeHtml(r.cuisine)}</span>
                         <span class="rest-tag rest-tag-booking">${escapeHtml(r.booking)}</span>
                       </div>
@@ -1377,11 +1387,6 @@
     const kit = window.TRAVEL_KIT_DATA;
     const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
 
-    // Day 1 解鎖前完全隱藏日文隨身卡（避免劇透）
-    if (state.kitSection === "jp" && !day1Unlocked) {
-      state.kitSection = null;
-    }
-
     let bodyHtml = "";
     if (!state.kitSection) {
       let itemIdx = 0;
@@ -1393,7 +1398,7 @@
             <span class="kit-icon-pill kit-icon-dining" aria-hidden="true">🍜</span>
             <span class="kit-menu-text">
               <span class="kit-menu-title">獨遊餐廳清單（${window.RESTAURANTS.length} 間）</span>
-              <span class="kit-menu-desc">大阪 ${osakaCount} 間＋京都 ${kyotoCount} 間・清爽鹹食精選・一鍵導航</span>
+              <span class="kit-menu-desc">${day1Unlocked ? `大阪 ${osakaCount} 間＋京都 ${kyotoCount} 間・清爽鹹食精選・一鍵導航` : "清爽鹹食與在地小食精選・區域篩選於 Day 1 開放"}</span>
             </span>
             <span style="color:var(--ink-muted);">›</span>
           </button>
@@ -1407,18 +1412,14 @@
             <span style="color:var(--ink-muted);">›</span>
           </button>
 
-          ${
-            day1Unlocked
-              ? `<button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="jp">
-                  <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">🗣️</span>
-                  <span class="kit-menu-text">
-                    <span class="kit-menu-title">日文隨身卡</span>
-                    <span class="kit-menu-desc">無糖可樂・走沙律醬・點餐與任務大字卡</span>
-                  </span>
-                  <span style="color:var(--ink-muted);">›</span>
-                </button>`
-              : ""
-          }
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="jp">
+            <span class="kit-icon-pill kit-icon-jp" aria-hidden="true">🗣️</span>
+            <span class="kit-menu-text">
+              <span class="kit-menu-title">日文隨身卡</span>
+              <span class="kit-menu-desc">無糖可樂・走沙律醬・招牌推薦點餐大字卡</span>
+            </span>
+            <span style="color:var(--ink-muted);">›</span>
+          </button>
 
           <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="weather">
             <span class="kit-icon-pill kit-icon-weather" aria-hidden="true">☀️</span>
@@ -1465,20 +1466,6 @@
           .join("")}
       `;
     } else if (state.kitSection === "jp") {
-      const isTaskPhraseUnlocked = (jc) => {
-        if (!isTimeUnlocked(jc.unlockAt)) return false;
-        if (jc.requiredCardId) {
-          return state.previewMode || state.persisted.openedCards[jc.requiredCardId] !== undefined;
-        }
-        return true;
-      };
-      const visibleCategories = kit.phraseCategories
-        .map((cat) => ({
-          category: cat.category,
-          cards: cat.cards.filter(isTaskPhraseUnlocked)
-        }))
-        .filter((cat) => cat.cards.length > 0);
-
       bodyHtml = `
         <div class="kit-back-row">
           <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
@@ -1486,9 +1473,9 @@
         <article class="paper-card paper-card-warm">
           <span class="section-kicker">Show-to-Staff Cards</span>
           <h2 class="section-heading">🗣️ 日文隨身大字卡</h2>
-          <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">點選任何一張即可放大全畫面日文，直接轉給店員、司機或新朋友看。旅程專屬任務句卡會在你拆開對應卡片後自動收錄到這裡。</p>
+          <p class="body-copy" style="font-size:13.5px;color:var(--ink-soft);">點選任何一張即可放大全畫面日文，直接轉給店員看，隨時可用。</p>
         </article>
-        ${visibleCategories
+        ${kit.phraseCategories
           .map(
             (cat) => `
           <article class="paper-card">
@@ -1653,9 +1640,6 @@
           showToast("✦ 已開啟 Preview Mode（測試進度不影響正式紀錄）");
         } else {
           state.selectedDay = getInitialDay(state.realPersisted.selectedDay);
-          if (state.kitSection === "jp" && !isTimeUnlocked(window.DAYS_DATA[0].unlockAt)) {
-            state.kitSection = null;
-          }
           showToast("已關閉 Preview Mode，回到正式紀錄");
         }
         renderActiveTab();
@@ -1695,9 +1679,6 @@
       state.previewMode = false;
       state.previewPersisted = emptyPersisted();
       state.selectedDay = getInitialDay(state.realPersisted.selectedDay);
-      if (state.kitSection === "jp" && !isTimeUnlocked(window.DAYS_DATA[0].unlockAt)) {
-        state.kitSection = null;
-      }
       const url = new URL(window.location.href);
       url.searchParams.delete("preview");
       window.history.replaceState({}, "", url.toString());
