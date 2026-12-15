@@ -224,6 +224,7 @@
       checkedItems: {},
       openedCards: {},
       stampedDays: {},
+      dropoffResults: {},
       selectedDay: null
     };
   }
@@ -233,6 +234,7 @@
       checkedItems: { ...(data.checkedItems || {}) },
       openedCards: { ...(data.openedCards || {}) },
       stampedDays: { ...(data.stampedDays || {}) },
+      dropoffResults: { ...(data.dropoffResults || {}) },
       selectedDay: data.selectedDay || null
     };
     let mutated = false;
@@ -249,6 +251,10 @@
             delete cleaned.openedCards[c.id];
             mutated = true;
           }
+          if (cleaned.dropoffResults[c.id]) {
+            delete cleaned.dropoffResults[c.id];
+            mutated = true;
+          }
         }
       }
     }
@@ -258,6 +264,11 @@
       } catch (_) {}
     }
     return cleaned;
+  }
+
+  function getMaineCoonStrike() {
+    const cfg = window.TEMP_MAINE_COON_STRIKE;
+    return cfg && cfg.enabled ? cfg : null;
   }
 
   function loadRealState() {
@@ -406,6 +417,9 @@
     catPokeCount: 0,
     catRoastIndex: -1,
     catRoastVisible: false,
+    maineCoonSpoken: false,
+    dropoffSpinning: false,
+    dropoffSpoilerOpen: {},
     countdownInterval: null,
     // Food Oracle & Restaurant Roulette state
     oracleDeck: window.FOOD_ORACLE_CARDS.map((c) => c.id),
@@ -961,100 +975,187 @@
       return { diff, days, hours, mins, secs };
     }
 
-    // 拍立得實景照片卡（鎖定時顯示等待出發的橘貓行李箱倒數插畫，絕不劇透目的地！）
-    const polaroidImg = dayUnlocked ? dayObj.photo : "./assets/countdown-wait.jpg";
+    const mcStrike = !dayUnlocked ? getMaineCoonStrike() : null;
+
+    // 拍立得實景照片卡（鎖定時顯示橘貓或臨時罷工緬因貓，絕不劇透目的地！）
+    const polaroidImg = dayUnlocked
+      ? dayObj.photo
+      : mcStrike
+      ? mcStrike.image
+      : "./assets/countdown-wait.jpg";
     const polaroidCaption = dayUnlocked
       ? dayObj.photoCaption
+      : mcStrike
+      ? mcStrike.caption
       : `行李箱準備中 · ${dayObj.lockedHint}`;
-    const polaroidTag = dayUnlocked ? dayObj.areaTag : "倒數等待中";
+    const polaroidTag = dayUnlocked
+      ? dayObj.areaTag
+      : mcStrike
+      ? mcStrike.tag
+      : "倒數等待中";
+
+    // 卡通火焰小火球與漫畫星星 SVG 生成器（用於 Day 8 挑戰書火漆拆封動畫）
+    function buildCartoonFireSparksHtml() {
+      const miniFlame = (w, c1, c2) =>
+        `<svg width="${w}" height="${Math.round(w * 1.25)}" viewBox="0 0 24 30"><path d="M12 2 C17 9, 22 13, 21 20 C20 26, 16 28, 12 28 C8 28, 4 26, 3 20 C2 13, 7 9, 12 2 Z" fill="${c1}" stroke="#6B2414" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 12 C15 16, 17 19, 16 23 C15.5 25.5, 14 26.5, 12 26.5 C10 26.5, 8.5 25.5, 8 23 C7 19, 9 16, 12 12 Z" fill="${c2}"/></svg>`;
+      const comicStar = (w, fill) =>
+        `<svg width="${w}" height="${w}" viewBox="0 0 28 28"><path d="M14 2 L17 10.5 L26 14 L17 17.5 L14 26 L11 17.5 L2 14 L11 10.5 Z" fill="${fill}" stroke="#7A3214" stroke-width="2" stroke-linejoin="round"/></svg>`;
+      const puffs = [
+        { type: "flame", w: 22, tx: -124, ty: -64, rot: "-24deg", d: "0.08s", c1: "#FF6B2B", c2: "#FFF07C" },
+        { type: "flame", w: 22, tx: 124, ty: -64, rot: "24deg", d: "0.10s", c1: "#FF6B2B", c2: "#FFF07C" },
+        { type: "flame", w: 18, tx: -76, ty: -82, rot: "-14deg", d: "0.14s", c1: "#F04E2A", c2: "#FFD166" },
+        { type: "flame", w: 18, tx: 78, ty: -80, rot: "16deg", d: "0.16s", c1: "#F04E2A", c2: "#FFD166" },
+        { type: "flame", w: 16, tx: -152, ty: -36, rot: "-32deg", d: "0.22s", c1: "#FF9829", c2: "#FFF4A3" },
+        { type: "flame", w: 16, tx: 152, ty: -36, rot: "32deg", d: "0.24s", c1: "#FF9829", c2: "#FFF4A3" },
+        { type: "flame", w: 20, tx: -18, ty: -92, rot: "-8deg", d: "0.06s", c1: "#FF8524", c2: "#FFF07C" },
+        { type: "flame", w: 19, tx: 22, ty: -94, rot: "10deg", d: "0.12s", c1: "#FF6B2B", c2: "#FFF07C" },
+        { type: "star", w: 22, tx: -102, ty: -82, rot: "-40deg", d: "0.12s", fill: "#FFE66D" },
+        { type: "star", w: 24, tx: 104, ty: -78, rot: "45deg", d: "0.14s", fill: "#FFE66D" },
+        { type: "star", w: 18, tx: -48, ty: -86, rot: "-25deg", d: "0.20s", fill: "#FFF5B8" },
+        { type: "star", w: 18, tx: 52, ty: -88, rot: "30deg", d: "0.22s", fill: "#FFF5B8" },
+        { type: "star", w: 16, tx: -136, ty: 14, rot: "-20deg", d: "0.26s", fill: "#FFB703" },
+        { type: "star", w: 16, tx: 136, ty: 12, rot: "20deg", d: "0.28s", fill: "#FFB703" }
+      ];
+      return puffs
+        .map((p) => {
+          const inner = p.type === "flame" ? miniFlame(p.w, p.c1, p.c2) : comicStar(p.w, p.fill);
+          return `<span class="c-puff" style="--tx:${p.tx}px;--ty:${p.ty}px;--rot:${p.rot};--d:${p.d};">${inner}</span>`;
+        })
+        .join("");
+    }
 
     // 該日卡片流
     let cardsHtml = "";
     if (!dayUnlocked) {
-      const cd = getCountdownParts(dayObj.unlockAt);
-      const dayHeadline = cd.days > 0 ? `還有 ${cd.days} 天` : "不到 24 小時！";
-      // 30 天出發準備進度視覺化（純氣氛展示，絕不劇透地點）
-      const windowMs = 30 * 86400000;
-      const pctRaw = Math.round((1 - Math.min(cd.diff, windowMs) / windowMs) * 100);
-      const pct = Math.max(10, Math.min(96, pctRaw));
-
-      cardsHtml = `
-        <article class="paper-card paper-card-warm countdown-card" data-countdown-target="${escapeHtml(dayObj.unlockAt)}">
-          <div class="cd-magic-stars" aria-hidden="true">
-            <span class="cd-star cd-star-1">✦</span>
-            <span class="cd-star cd-star-2">✧</span>
-            <span class="cd-star cd-star-3">✦</span>
-            <span class="cd-star cd-star-4">✧</span>
-          </div>
-
-          <div class="countdown-sky-stage" aria-hidden="true">
-            <svg class="countdown-arc-svg" viewBox="0 0 280 54" fill="none">
-              <path class="cd-arc-base" d="M 24 42 Q 140 2 256 38" stroke="rgba(217,117,91,0.22)" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>
-              <path class="cd-arc-flow" d="M 24 42 Q 140 2 256 38" stroke="#E59852" stroke-width="1.8" stroke-dasharray="5 9" stroke-linecap="round"/>
-              <circle cx="24" cy="42" r="3.5" fill="#D9755B" opacity="0.7"/>
-              <circle cx="256" cy="38" r="4" fill="#F2B857" class="cd-dest-beacon"/>
-            </svg>
-            <span class="cd-sky-label cd-sky-from">HKG</span>
-            <span class="cd-sky-label cd-sky-to">Day ${dayObj.day} ✦</span>
-            <span class="countdown-cloud countdown-cloud-1">
-              <svg width="26" height="14" viewBox="0 0 26 14" fill="none"><path d="M5 12h16a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 11 2.2 4.5 4.5 0 0 0 3.2 5.4 3.5 3.5 0 0 0 5 12Z" fill="#FFFDF9" stroke="rgba(104,143,181,0.38)" stroke-width="1"/></svg>
-            </span>
-            <span class="countdown-cloud countdown-cloud-2">
-              <svg width="22" height="12" viewBox="0 0 26 14" fill="none"><path d="M5 12h16a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 11 2.2 4.5 4.5 0 0 0 3.2 5.4 3.5 3.5 0 0 0 5 12Z" fill="#FFFDF9" stroke="rgba(233,167,165,0.45)" stroke-width="1"/></svg>
-            </span>
-            <span class="countdown-plane" id="countdown-plane">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M21 4L3 11.2L9.8 13.6L18.4 6.8L12.1 14.8L14.5 20.5L21 4Z" fill="#FFFDF9" stroke="#C9654B" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M9.8 13.6L11.2 18.6L13.1 15.6" fill="#F6D1B8" stroke="#C9654B" stroke-width="1.3" stroke-linejoin="round"/>
-              </svg>
-            </span>
-          </div>
-
-          <span class="section-kicker">Countdown to Day ${dayObj.day}</span>
-          <h3 class="countdown-big-days" id="cd-big-days">${escapeHtml(dayHeadline)}</h3>
-          <p class="countdown-unlock-meta">✦ 將於 ${escapeHtml(dayObj.lockedHint)} 自動拆封 ✦</p>
-
-          <div class="countdown-grid" aria-label="倒數計時">
-            <div class="cd-unit" id="cd-unit-days">
-              <span class="cd-flap-line" aria-hidden="true"></span>
-              <span class="cd-num" id="cd-days">${String(cd.days).padStart(2, "0")}</span>
-              <span class="cd-lbl">DAYS 天</span>
+      if (mcStrike) {
+        stopCountdownTicker();
+        cardsHtml = `
+          <article class="paper-card paper-card-warm countdown-card is-strike-locked" data-strike-lock-poke="1" role="button" tabindex="0" aria-label="倒數系統罷工鎖定中">
+            <div class="strike-lock-badge">
+              <span class="strike-lock-icon" id="strike-lock-icon" aria-hidden="true">🔒</span>
+              <span>${escapeHtml(mcStrike.lockBadge)}</span>
             </div>
-            <div class="cd-unit" id="cd-unit-hours">
-              <span class="cd-flap-line" aria-hidden="true"></span>
-              <span class="cd-num" id="cd-hours">${String(cd.hours).padStart(2, "0")}</span>
-              <span class="cd-lbl">HRS 時</span>
-            </div>
-            <div class="cd-unit" id="cd-unit-mins">
-              <span class="cd-flap-line" aria-hidden="true"></span>
-              <span class="cd-num" id="cd-mins">${String(cd.mins).padStart(2, "0")}</span>
-              <span class="cd-lbl">MIN 分</span>
-            </div>
-            <div class="cd-unit cd-unit-sec" id="cd-unit-secs">
-              <span class="cd-flap-line" aria-hidden="true"></span>
-              <span class="cd-num cd-sec-tick" id="cd-secs">${String(cd.secs).padStart(2, "0")}</span>
-              <span class="cd-lbl">SEC 秒</span>
-            </div>
-          </div>
 
-          <div class="cd-progress-wrap" aria-hidden="true">
-            <div class="cd-progress-track">
-              <div class="cd-progress-fill" id="cd-progress-fill" style="width:${pct}%;">
-                <span class="cd-progress-star">✦</span>
+            <span class="section-kicker">${escapeHtml(mcStrike.lockKicker)}</span>
+            <h3 class="strike-lock-headline">${escapeHtml(mcStrike.lockHeadline)}</h3>
+            <p class="strike-lock-quote">「${escapeHtml(mcStrike.reply)}」</p>
+
+            <div class="countdown-grid" aria-label="倒數計時已鎖定">
+              <div class="cd-unit is-frozen">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num">--</span>
+                <span class="cd-lbl">DAYS 天</span>
+              </div>
+              <div class="cd-unit is-frozen">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num">--</span>
+                <span class="cd-lbl">HRS 時</span>
+              </div>
+              <div class="cd-unit is-frozen">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num">--</span>
+                <span class="cd-lbl">MIN 分</span>
+              </div>
+              <div class="cd-unit is-frozen">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num">--</span>
+                <span class="cd-lbl">SEC 秒</span>
               </div>
             </div>
-            <div class="cd-progress-caption">
-              <span>✨ 魔法解封倒數中</span>
-              <span>距離啟程愈來愈近</span>
-            </div>
-          </div>
 
-          <div class="countdown-actions">
-            <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
-          </div>
-        </article>
-      `;
-      startCountdownTicker(dayObj.unlockAt);
+            <div class="strike-lock-footer">${escapeHtml(mcStrike.lockFooter)}</div>
+
+            <div class="countdown-actions">
+              <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
+            </div>
+          </article>
+        `;
+      } else {
+        const cd = getCountdownParts(dayObj.unlockAt);
+        const dayHeadline = cd.days > 0 ? `還有 ${cd.days} 天` : "不到 24 小時！";
+        // 30 天出發準備進度視覺化（純氣氛展示，絕不劇透地點）
+        const windowMs = 30 * 86400000;
+        const pctRaw = Math.round((1 - Math.min(cd.diff, windowMs) / windowMs) * 100);
+        const pct = Math.max(10, Math.min(96, pctRaw));
+
+        cardsHtml = `
+          <article class="paper-card paper-card-warm countdown-card" data-countdown-target="${escapeHtml(dayObj.unlockAt)}">
+            <div class="cd-magic-stars" aria-hidden="true">
+              <span class="cd-star cd-star-1">✦</span>
+              <span class="cd-star cd-star-2">✧</span>
+              <span class="cd-star cd-star-3">✦</span>
+              <span class="cd-star cd-star-4">✧</span>
+            </div>
+
+            <div class="countdown-sky-stage" aria-hidden="true">
+              <svg class="countdown-arc-svg" viewBox="0 0 280 54" fill="none">
+                <path class="cd-arc-base" d="M 24 42 Q 140 2 256 38" stroke="rgba(217,117,91,0.22)" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>
+                <path class="cd-arc-flow" d="M 24 42 Q 140 2 256 38" stroke="#E59852" stroke-width="1.8" stroke-dasharray="5 9" stroke-linecap="round"/>
+                <circle cx="24" cy="42" r="3.5" fill="#D9755B" opacity="0.7"/>
+                <circle cx="256" cy="38" r="4" fill="#F2B857" class="cd-dest-beacon"/>
+              </svg>
+              <span class="cd-sky-label cd-sky-from">HKG</span>
+              <span class="cd-sky-label cd-sky-to">Day ${dayObj.day} ✦</span>
+              <span class="countdown-cloud countdown-cloud-1">
+                <svg width="26" height="14" viewBox="0 0 26 14" fill="none"><path d="M5 12h16a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 11 2.2 4.5 4.5 0 0 0 3.2 5.4 3.5 3.5 0 0 0 5 12Z" fill="#FFFDF9" stroke="rgba(104,143,181,0.38)" stroke-width="1"/></svg>
+              </span>
+              <span class="countdown-cloud countdown-cloud-2">
+                <svg width="22" height="12" viewBox="0 0 26 14" fill="none"><path d="M5 12h16a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 11 2.2 4.5 4.5 0 0 0 3.2 5.4 3.5 3.5 0 0 0 5 12Z" fill="#FFFDF9" stroke="rgba(233,167,165,0.45)" stroke-width="1"/></svg>
+              </span>
+              <span class="countdown-plane" id="countdown-plane">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M21 4L3 11.2L9.8 13.6L18.4 6.8L12.1 14.8L14.5 20.5L21 4Z" fill="#FFFDF9" stroke="#C9654B" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M9.8 13.6L11.2 18.6L13.1 15.6" fill="#F6D1B8" stroke="#C9654B" stroke-width="1.3" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+
+            <span class="section-kicker">Countdown to Day ${dayObj.day}</span>
+            <h3 class="countdown-big-days" id="cd-big-days">${escapeHtml(dayHeadline)}</h3>
+            <p class="countdown-unlock-meta">✦ 將於 ${escapeHtml(dayObj.lockedHint)} 自動拆封 ✦</p>
+
+            <div class="countdown-grid" aria-label="倒數計時">
+              <div class="cd-unit" id="cd-unit-days">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num" id="cd-days">${String(cd.days).padStart(2, "0")}</span>
+                <span class="cd-lbl">DAYS 天</span>
+              </div>
+              <div class="cd-unit" id="cd-unit-hours">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num" id="cd-hours">${String(cd.hours).padStart(2, "0")}</span>
+                <span class="cd-lbl">HRS 時</span>
+              </div>
+              <div class="cd-unit" id="cd-unit-mins">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num" id="cd-mins">${String(cd.mins).padStart(2, "0")}</span>
+                <span class="cd-lbl">MIN 分</span>
+              </div>
+              <div class="cd-unit cd-unit-sec" id="cd-unit-secs">
+                <span class="cd-flap-line" aria-hidden="true"></span>
+                <span class="cd-num cd-sec-tick" id="cd-secs">${String(cd.secs).padStart(2, "0")}</span>
+                <span class="cd-lbl">SEC 秒</span>
+              </div>
+            </div>
+
+            <div class="cd-progress-wrap" aria-hidden="true">
+              <div class="cd-progress-track">
+                <div class="cd-progress-fill" id="cd-progress-fill" style="width:${pct}%;">
+                  <span class="cd-progress-star">✦</span>
+                </div>
+              </div>
+              <div class="cd-progress-caption">
+                <span>✨ 魔法解封倒數中</span>
+                <span>距離啟程愈來愈近</span>
+              </div>
+            </div>
+
+            <div class="countdown-actions">
+              <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
+            </div>
+          </article>
+        `;
+        startCountdownTicker(dayObj.unlockAt);
+      }
     } else {
       stopCountdownTicker();
       let openedCount = 0;
@@ -1063,33 +1164,94 @@
           const cardTimeOk = isTimeUnlocked(card.unlockAt);
           const storedOpen = state.persisted.openedCards[card.id];
           const defaultFirstOpen = idx === 0 && !card.confirmPrompt;
+          const hasEverUnsealed = storedOpen !== undefined;
           const isOpened =
             cardTimeOk &&
             (storedOpen === true || (storedOpen === undefined && defaultFirstOpen));
           if (isOpened) openedCount += 1;
           const isPendingConfirm = state.pendingConfirmCardId === card.id;
           const isJustUnlocked = state.justUnlockedCardId === card.id;
+          const sealInfo = window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[card.id];
+          const isCartoonFireCard = !!(sealInfo && sealInfo.style === "cartoon-fire");
 
           const cardClasses = ["quest-card", "stagger-item"];
           if (!cardTimeOk) cardClasses.push("is-locked");
           if (card.isLetter) cardClasses.push("is-letter");
+          if (isCartoonFireCard && !hasEverUnsealed) cardClasses.push("is-mystery-challenge");
           if (isJustUnlocked) {
             cardClasses.push("just-unlocked");
-            if (window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[card.id]) {
+            if (isCartoonFireCard) {
+              cardClasses.push("is-cartoon-revealed");
+            } else if (sealInfo) {
               cardClasses.push("is-magic-revealed");
             }
           }
+
+          const displayTiming =
+            !hasEverUnsealed && card.sealedTiming ? card.sealedTiming : card.timing;
+          const displayTitle = !cardTimeOk
+            ? "尚未到解鎖時間 · 待揭曉"
+            : !hasEverUnsealed && card.sealedTitle
+            ? card.sealedTitle
+            : card.title;
 
           const statusIcon = !cardTimeOk
             ? `<span class="lock-icon-target" data-lock-target="${card.id}">🔒</span>`
             : isOpened
             ? `<span style="color:var(--orange);font-size:13px;font-weight:700;">已展開 ▾</span>`
-            : `<span style="color:var(--orange-deep);font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>拆開卡片 ▸</span>`;
+            : `<span style="color:var(--orange-deep);font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>${!hasEverUnsealed && card.sealedTitle ? "拆開看看 ▸" : "拆開卡片 ▸"}</span>`;
 
           let drawerHtml = "";
           if (isPendingConfirm && cardTimeOk && !isOpened) {
-            const sealInfo = window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[card.id];
-            if (sealInfo) {
+            if (sealInfo && sealInfo.style === "cartoon-fire") {
+              const isPeeling = state.peelingCardId === card.id;
+              drawerHtml = `
+                <div class="confirm-drawer is-seal-drawer is-cartoon-fire-drawer">
+                  ${sealInfo.kicker ? `<div class="cartoon-seal-kicker">${escapeHtml(sealInfo.kicker)}</div>` : ""}
+                  <p class="confirm-drawer-q" style="white-space:pre-line;">${escapeHtml(card.confirmPrompt || "準備好揭曉驚喜了嗎？")}</p>
+                  <button type="button" class="cartoon-letter-btn ${isPeeling ? "is-igniting" : ""}" data-peel-open="${card.id}" data-day-num="${dayObj.day}">
+                    <span class="cartoon-env-stage" aria-hidden="true">
+                      <svg class="cartoon-env-svg" viewBox="0 0 360 168" preserveAspectRatio="none">
+                        <path d="M0,168 L142,96 M360,168 L218,96" stroke="#B6845E" stroke-width="2" stroke-dasharray="6 5" fill="none" opacity="0.55" />
+                        <g class="c-env-flap">
+                          <polygon points="0,0 360,0 180,100" fill="#FDE9C4" stroke="#6B3A26" stroke-width="2.6" stroke-linejoin="round" />
+                          <polygon points="14,5 346,5 180,91" fill="none" stroke="#E08B55" stroke-width="1.6" stroke-dasharray="6 5" />
+                        </g>
+                        <path class="c-fire-fuse" d="M180,98 L4,2" fill="none" />
+                        <path class="c-fire-fuse" d="M180,98 L356,2" fill="none" />
+                        <path class="c-fire-fuse-core" d="M180,98 L4,2" fill="none" />
+                        <path class="c-fire-fuse-core" d="M180,98 L356,2" fill="none" />
+                      </svg>
+                      <span class="c-burst-ring c-burst-ring-1"></span>
+                      <span class="c-burst-ring c-burst-ring-2"></span>
+                      <svg class="cartoon-flame-plume" viewBox="0 0 120 130">
+                        <path d="M60 10 C75 34, 102 48, 100 82 C98 108, 82 122, 60 122 C38 122, 22 108, 20 82 C18 52, 42 38, 44 20 C51 28, 54 22, 60 10 Z" fill="#F04E2A" stroke="#6B2414" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M60 32 C72 52, 88 64, 86 88 C84 106, 74 116, 60 116 C46 116, 36 106, 34 88 C32 66, 48 54, 52 40 C56 46, 58 40, 60 32 Z" fill="#FF9829" stroke="#8A3214" stroke-width="2.5" stroke-linejoin="round" />
+                        <path d="M60 58 C68 72, 76 80, 74 96 C73 106, 67 112, 60 112 C53 112, 47 106, 46 96 C44 80, 52 72, 60 58 Z" fill="#FFF07C" />
+                      </svg>
+                      <span class="cartoon-wax-wrap">
+                        <svg width="64" height="64" viewBox="0 0 70 70">
+                          <path d="M35 4 C42 3, 48 7, 53 11 C59 14, 65 20, 65 28 C67 35, 65 43, 60 49 C57 56, 50 63, 42 64 C35 67, 27 65, 21 60 C14 58, 7 51, 6 43 C3 36, 5 28, 10 22 C12 14, 19 8, 27 7 C30 5, 32 4, 35 4 Z" fill="#DE4B39" stroke="#6B2016" stroke-width="3.2" stroke-linejoin="round" />
+                          <circle cx="35" cy="35" r="21" fill="#C83728" stroke="#F8A978" stroke-width="2" stroke-dasharray="4 3" />
+                          <path d="M21 21 Q27 14 36 16" fill="none" stroke="#FFD6A5" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+                          <path d="M35 20 C40 27, 46 31, 45 40 C44 46, 40 50, 35 50 C30 50, 26 46, 25 40 C24 33, 30 28, 35 20 Z" fill="#FFE66D" stroke="#6B2016" stroke-width="2.2" stroke-linejoin="round" />
+                          <circle cx="32.2" cy="39" r="1.7" fill="#5A1E12" />
+                          <circle cx="37.8" cy="39" r="1.7" fill="#5A1E12" />
+                          <path d="M33.5 42.5 Q35 44.3 36.5 42.5" fill="none" stroke="#5A1E12" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                      </span>
+                      <span class="cartoon-sparks-layer">${buildCartoonFireSparksHtml()}</span>
+                    </span>
+                    <span class="cartoon-letter-footer">
+                      <span class="cartoon-letter-cta" data-seal-cta="${card.id}">${escapeHtml(isPeeling ? sealInfo.peelingText : sealInfo.buttonText)}</span>
+                    </span>
+                  </button>
+                  <div style="margin-top:10px;text-align:center;">
+                    <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">${escapeHtml(sealInfo.declineText || "等一下再拆")}</button>
+                  </div>
+                </div>
+              `;
+            } else if (sealInfo) {
               const isPeeling = state.peelingCardId === card.id;
               drawerHtml = `
                 <div class="confirm-drawer is-seal-drawer">
@@ -1138,8 +1300,73 @@
 
           let bodyHtml = "";
           if (isOpened) {
+            const dropoff = card.blindDropoff || null;
+            const drawnStops = dropoff && state.persisted.dropoffResults ? state.persisted.dropoffResults[card.id] : null;
+            const drawnLot = dropoff && drawnStops ? dropoff.lots.find((l) => l.stops === drawnStops) : null;
+            const spoilerOpen = !!(dropoff && state.dropoffSpoilerOpen[card.id]);
+
+            const dropoffLotHtml = dropoff
+              ? `<div class="dropoff-lot-stage">
+                  <div class="dropoff-lot-kicker">${escapeHtml(dropoff.kicker)}</div>
+                  <div class="dropoff-lot-heading">${escapeHtml(dropoff.heading)}</div>
+                  <div class="dropoff-lot-sub">${escapeHtml(dropoff.sub)}</div>
+                  <div class="dropoff-lot-actions">
+                    <button type="button" class="btn-primary" data-draw-dropoff="${card.id}" id="dropoff-btn-${card.id}">
+                      ${escapeHtml(drawnLot ? dropoff.redrawLabel : dropoff.buttonLabel)}
+                    </button>
+                  </div>
+                  <div class="dropoff-ticket" id="dropoff-ticket-${card.id}"${drawnLot ? "" : " hidden"}>
+                    <div class="dropoff-ticket-label">你的神秘下車指令</div>
+                    <div class="dropoff-ticket-main" id="dropoff-main-${card.id}">${drawnLot ? escapeHtml(drawnLot.command) : ""}</div>
+                    <div class="dropoff-ticket-hint" id="dropoff-hint-${card.id}">${drawnLot ? escapeHtml(drawnLot.hint) : ""}</div>
+                  </div>
+                </div>`
+              : "";
+
+            const dropoffSpoilerHtml = dropoff
+              ? `<div class="dropoff-spoiler-card">
+                  <button type="button" class="dropoff-spoiler-toggle" data-toggle-dropoff-spoiler="${card.id}" aria-expanded="${spoilerOpen ? "true" : "false"}">
+                    <span>${escapeHtml(dropoff.spoilerTitle)}</span>
+                    <span class="dropoff-spoiler-arrow">${spoilerOpen ? "收合 ▴" : "展開彩蛋 ▾"}</span>
+                  </button>
+                  ${
+                    spoilerOpen
+                      ? `<div class="dropoff-spoiler-body">
+                          <p class="dropoff-spoiler-note">
+                            ${
+                              drawnLot
+                                ? `🎉 你剛才抽到「再過 <strong>${drawnLot.stops} 站</strong>」→ 落點是 <strong>${escapeHtml(drawnLot.station)}</strong>（${escapeHtml(drawnLot.distance)}）！`
+                                : "（抽完籤後回到酒店再展開這裡，會自動幫你高亮剛才被丟包的車站與距離！）"
+                            }
+                          </p>
+                          <div class="dropoff-station-list">
+                            ${dropoff.lots
+                              .map(
+                                (l) => `
+                              <div class="dropoff-station-row ${drawnStops === l.stops ? "is-drawn" : ""}">
+                                <div class="dropoff-station-head">
+                                  <strong>再過 ${l.stops} 站 → ${escapeHtml(l.station)}</strong>
+                                  <span>${escapeHtml(l.distance)}</span>
+                                </div>
+                                <div class="dropoff-station-desc">${escapeHtml(l.note)}</div>
+                              </div>
+                            `
+                              )
+                              .join("")}
+                          </div>
+                        </div>`
+                      : ""
+                  }
+                </div>`
+              : "";
+
             bodyHtml = `
               <div class="quest-card-body">
+                ${
+                  card.acceptedBanner
+                    ? `<div class="challenge-accepted-banner"><span>${escapeHtml(card.acceptedBanner)}</span><span>No turning back 😉</span></div>`
+                    : ""
+                }
                 ${
                   card.washiNote
                     ? `<div class="washi-sticker"><span class="washi-sticker-label">🌿 和紙小貼紙 · 為何特別</span>${escapeHtml(card.washiNote)}</div>`
@@ -1170,6 +1397,18 @@
                       </div>`
                     : ""
                 }
+                ${dropoffLotHtml}
+                ${
+                  card.jpCards && card.jpCards.length
+                    ? `<div class="maps-chip-row">${card.jpCards
+                        .map(
+                          (jc, jIdx) =>
+                            `<button type="button" class="btn-soft-orange" data-open-card-jp="${card.id}:${jIdx}">🗣️ ${escapeHtml(jc.buttonLabel)}</button>`
+                        )
+                        .join("")}</div>`
+                    : ""
+                }
+                ${dropoffSpoilerHtml}
                 ${card.extraNote ? `<div class="extra-note">${escapeHtml(card.extraNote)}</div>` : ""}
                 ${card.diaryNote ? `<div class="diary-note">📝 ${escapeHtml(card.diaryNote)}</div>` : ""}
                 ${
@@ -1179,16 +1418,6 @@
                         <div class="urgent-humor-title">${escapeHtml(card.urgentAlert.title)}</div>
                         <p class="urgent-humor-body">${escapeHtml(card.urgentAlert.body)}</p>
                       </div>`
-                    : ""
-                }
-                ${
-                  card.jpCards && card.jpCards.length
-                    ? `<div class="maps-chip-row">${card.jpCards
-                        .map(
-                          (jc, jIdx) =>
-                            `<button type="button" class="btn-soft-orange" data-open-card-jp="${card.id}:${jIdx}">🗣️ ${escapeHtml(jc.buttonLabel)}</button>`
-                        )
-                        .join("")}</div>`
                     : ""
                 }
                 ${
@@ -1245,15 +1474,15 @@
 
           return `
             <article class="${cardClasses.join(" ")}" style="--stagger-i:${idx};" data-card-article="${card.id}">
-              <div class="quest-card-tape" aria-hidden="true"></div>
+              <div class="quest-card-tape ${isCartoonFireCard ? "is-fire-tape" : ""}" aria-hidden="true"></div>
               <button type="button" class="quest-card-header" data-toggle-card="${card.id}" data-day-num="${dayObj.day}">
                 <span class="quest-card-num">${escapeHtml(card.num)}</span>
                 <span class="quest-card-head-text">
                   <span class="quest-card-timing">
-                    <span>${escapeHtml(card.timing)}</span>
+                    <span>${escapeHtml(displayTiming)}</span>
                     ${card.isOptional ? `<span class="optional-badge">Optional · 可跳過</span>` : ""}
                   </span>
-                  <span class="quest-card-title">${escapeHtml(cardTimeOk ? card.title : "尚未到解鎖時間 · 待揭曉")}</span>
+                  <span class="quest-card-title">${escapeHtml(displayTitle)}</span>
                 </span>
                 <span class="quest-card-status-icon">${statusIcon}</span>
               </button>
@@ -1317,6 +1546,29 @@
                 </div>`;
               })()
             : (() => {
+                if (mcStrike) {
+                  const showBubble = !!state.maineCoonSpoken;
+                  return `<button type="button" class="polaroid-frame is-countdown-polaroid is-mainecoon-strike" id="countdown-polaroid" data-cat-poke="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
+                    <span class="cd-polaroid-hint is-strike-hint" id="cd-cat-hint" aria-hidden="true">${escapeHtml(showBubble ? mcStrike.cornerHintTouched : mcStrike.cornerHint)}</span>
+                    <span class="mc-sleep-zzz-layer" aria-hidden="true">
+                      <span class="mc-sleep-zzz z1">z</span>
+                      <span class="mc-sleep-zzz z2">Z</span>
+                      <span class="mc-sleep-zzz z3">Z</span>
+                    </span>
+                    <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
+                    <span class="polaroid-caption-bar">
+                      <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
+                      <span class="polaroid-tag is-strike-tag">${escapeHtml(polaroidTag)}</span>
+                    </span>
+                  </button>
+                  <div class="cat-roast-bubble" id="cat-roast-bubble" role="status"${showBubble ? "" : " hidden"}>
+                    <div class="cat-roast-head">
+                      <span class="banter-speaker" id="cat-roast-speaker">${escapeHtml(mcStrike.speaker)}</span>
+                      <button type="button" class="cat-roast-close" data-dismiss-cat-roast="1" aria-label="關閉緬因貓對話">✕</button>
+                    </div>
+                    <p class="banter-text" id="cat-roast-text">${escapeHtml(mcStrike.reply)}</p>
+                  </div>`;
+                }
                 const roasts = window.CAT_POKE_ROASTS || [];
                 const activeRoast =
                   state.catRoastVisible && state.catRoastIndex >= 0 && roasts[state.catRoastIndex]
@@ -2082,7 +2334,7 @@
   // 事件委派與微動畫控制
   // =========================================================================
   document.addEventListener("click", (e) => {
-    const target = e.target.closest("button");
+    const target = e.target.closest("button, [data-strike-lock-poke]");
     if (!target) return;
 
     const isMagicTap =
@@ -2095,10 +2347,11 @@
         target.dataset.confirmOpen ||
         target.dataset.stampDay ||
         target.dataset.inspectStamp ||
-        target.dataset.spinRestaurant
+        target.dataset.spinRestaurant ||
+        target.dataset.drawDropoff
       );
     if (isMagicTap) {
-      spawnMagicSparkles(e, target, target.dataset.peelOpen ? 10 : 7);
+      spawnMagicSparkles(e, target, target.dataset.peelOpen ? 12 : 7);
     } else if (target.dataset.checkId && !state.persisted.checkedItems[target.dataset.checkId]) {
       spawnMagicSparkles(e, target, 4);
     }
@@ -2307,8 +2560,49 @@
       return;
     }
 
-    // 倒數頁橘貓插畫彩蛋：每點 5 下在橘貓旁邊彈出主子手寫字體吐槽！
+    // 倒數頁貓咪彩蛋（臨時緬因貓罷工模式：一碰即回；平時橘貓：每點 5 下吐槽）
+    function triggerMaineCoonStrikeReply(ev, tapEl) {
+      const mc = getMaineCoonStrike();
+      if (!mc) return false;
+      state.maineCoonSpoken = true;
+      const polaroidEl = document.getElementById("countdown-polaroid");
+      const hintEl = document.getElementById("cd-cat-hint");
+      const bubbleEl = document.getElementById("cat-roast-bubble");
+      const speakerEl = document.getElementById("cat-roast-speaker");
+      const textEl = document.getElementById("cat-roast-text");
+
+      if (speakerEl) speakerEl.textContent = mc.speaker;
+      if (textEl) textEl.textContent = mc.reply;
+      if (hintEl) hintEl.textContent = mc.cornerHintTouched;
+      if (bubbleEl) {
+        bubbleEl.hidden = false;
+        bubbleEl.classList.remove("is-popping");
+        void bubbleEl.offsetWidth;
+        bubbleEl.classList.add("is-popping");
+      }
+      if (polaroidEl) {
+        polaroidEl.classList.remove("is-bouncing", "is-cat-wiggle", "is-sleepy-wiggle");
+        void polaroidEl.offsetWidth;
+        polaroidEl.classList.add("is-sleepy-wiggle");
+      }
+      spawnMagicSparkles(ev, tapEl, 6);
+      return true;
+    }
+
+    if (target.dataset.strikeLockPoke) {
+      const lockIcon = document.getElementById("strike-lock-icon");
+      if (lockIcon) {
+        lockIcon.classList.remove("lock-wobble");
+        void lockIcon.offsetWidth;
+        lockIcon.classList.add("lock-wobble");
+      }
+      triggerMaineCoonStrikeReply(e, target);
+      return;
+    }
+
     if (target.dataset.catPoke) {
+      if (triggerMaineCoonStrikeReply(e, target)) return;
+
       state.catPokeCount += 1;
       const mod = state.catPokeCount % 5;
       const roasts = window.CAT_POKE_ROASTS || [];
@@ -2355,10 +2649,12 @@
 
     if (target.dataset.dismissCatRoast) {
       state.catRoastVisible = false;
+      state.maineCoonSpoken = false;
       const bubbleEl = document.getElementById("cat-roast-bubble");
       if (bubbleEl) bubbleEl.hidden = true;
       const hintEl = document.getElementById("cd-cat-hint");
-      if (hintEl) hintEl.textContent = "點一下橘貓 🐾";
+      const mc = getMaineCoonStrike();
+      if (hintEl) hintEl.textContent = mc ? mc.cornerHint : "點一下橘貓 🐾";
       return;
     }
 
@@ -2411,7 +2707,8 @@
         return;
       }
 
-      if (card.confirmPrompt) {
+      // 若是神秘挑戰書且曾經打破封條開過一次，再次點擊直接平滑展開，不再重複要求拆封
+      if (card.confirmPrompt && !(card.sealedTitle && storedOpen !== undefined)) {
         state.pendingConfirmCardId = state.pendingConfirmCardId === cardId ? null : cardId;
         renderQuestsTab();
       } else {
@@ -2430,14 +2727,19 @@
       return;
     }
 
-    // 神祕驚喜卡：哈利波特式魔法火光與火星慢速解封動畫 → 優雅展開揭曉卡片
+    // 神祕驚喜卡：哈利波特式魔法火光／卡通火焰火漆解封動畫 → 優雅展開揭曉卡片
     if (target.dataset.peelOpen) {
       const cardId = target.dataset.peelOpen;
       if (state.peelingCardId === cardId) return;
       state.peelingCardId = cardId;
-      target.classList.add("is-peeling");
+      const sealInfo = window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[cardId];
+      const isCartoonFire = !!(sealInfo && sealInfo.style === "cartoon-fire");
+      target.classList.add(isCartoonFire ? "is-igniting" : "is-peeling");
       const ctaEl = document.querySelector(`[data-seal-cta="${cardId}"]`);
-      if (ctaEl) ctaEl.textContent = "✨ 魔法火光解封中⋯";
+      if (ctaEl) {
+        ctaEl.textContent =
+          (sealInfo && sealInfo.peelingText) || "✨ 魔法火光解封中⋯";
+      }
       const prefersReduced =
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2448,7 +2750,72 @@
         state.justUnlockedCardId = cardId;
         saveState();
         renderQuestsTab();
-      }, prefersReduced ? 120 : 1480);
+      }, prefersReduced ? 120 : isCartoonFire ? 1350 : 1480);
+      return;
+    }
+
+    // Day 8 盲盒丟包小挑戰：盲抽下車倒數（不顯示站名，結果持久化於 localStorage／Preview 沙盒）
+    if (target.dataset.drawDropoff) {
+      if (state.dropoffSpinning) return;
+      const cardId = target.dataset.drawDropoff;
+      let targetCard = null;
+      for (const d of window.DAYS_DATA) {
+        const found = d.cards.find((c) => c.id === cardId);
+        if (found && found.blindDropoff) {
+          targetCard = found;
+          break;
+        }
+      }
+      if (!targetCard) return;
+      const lots = targetCard.blindDropoff.lots || [];
+      if (!lots.length) return;
+
+      const prevStops = state.persisted.dropoffResults ? state.persisted.dropoffResults[cardId] : null;
+      const candidates = lots.length > 1 ? lots.filter((l) => l.stops !== prevStops) : lots;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+      const ticketEl = document.getElementById(`dropoff-ticket-${cardId}`);
+      const mainEl = document.getElementById(`dropoff-main-${cardId}`);
+      const hintEl = document.getElementById(`dropoff-hint-${cardId}`);
+      const btnEl = document.getElementById(`dropoff-btn-${cardId}`);
+      const prefersReduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      state.dropoffSpinning = true;
+      if (ticketEl) {
+        ticketEl.hidden = false;
+        ticketEl.classList.add("is-spinning");
+      }
+      if (btnEl) btnEl.textContent = "🎲 盲抽倒數中⋯";
+
+      let step = 0;
+      const totalSteps = prefersReduced ? 1 : 8;
+      const spinTick = () => {
+        if (step < totalSteps) {
+          const sample = lots[step % lots.length];
+          if (mainEl) mainEl.textContent = `伏見稻荷後，再過 ${sample.stops} 個站⋯`;
+          if (hintEl) hintEl.textContent = "命運轉輪轉動中 ✦";
+          step += 1;
+          setTimeout(spinTick, 88);
+        } else {
+          state.dropoffSpinning = false;
+          if (!state.persisted.dropoffResults) state.persisted.dropoffResults = {};
+          state.persisted.dropoffResults[cardId] = picked.stops;
+          saveState();
+          renderQuestsTab();
+          showToast(`🎲 已抽出：伏見稻荷後再過 ${picked.stops} 個站下車！`);
+        }
+      };
+      spinTick();
+      return;
+    }
+
+    // Day 8 盲盒丟包小挑戰：回到酒店揭曉剛才被丟包在哪一站（折疊彩蛋）
+    if (target.dataset.toggleDropoffSpoiler) {
+      const cardId = target.dataset.toggleDropoffSpoiler;
+      state.dropoffSpoilerOpen[cardId] = !state.dropoffSpoilerOpen[cardId];
+      renderQuestsTab();
       return;
     }
 

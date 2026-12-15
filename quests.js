@@ -1189,11 +1189,85 @@ window.DAYS_DATA = [
           "在宇治老街或宇治川河邊，挑一間合眼緣的茶舖坐下，點一碗道地的現刷無糖純抹茶（不加糖最能喝出茶葉原本的香氣；如果想帶點宇治茶葉回香港當手信，也可以順道逛逛）。",
           "拿出背包裡的 Kobo，把手機調成靜音放在一旁——給自己一段不被打擾的 20–30 分鐘慢讀時光，配著窗外的冬日河景與茶香，把這趟旅程最後一個午後過得從容又安靜。"
         ],
-        nextHint: "天色漸暗、搭京阪電車返回京都市區吃過晚餐，回到房間洗好熱水澡準備收拾行李前，再翻開今晚最後一張卡。"
+        nextHint: "喝完抹茶、收好 Kobo，準備離開宇治時，請打開 04 卡（裡面藏著策劃人留給你的一封神祕信封 ✉️）。"
+      },
+      {
+        id: "day8_bonus_dropoff",
+        num: "04",
+        isOptional: true,
+        sealedTiming: "Leaving Uji · 準備離開宇治時開啟",
+        sealedTitle: "✉️ A Secret Challenge：策劃人的回程挑戰書",
+        timing: "Return to Kyoto · 火焰挑戰已接招 🔥",
+        title: "The Blind Drop-Off：京阪線盲盒丟包小挑戰",
+        confirmPrompt:
+          "這是我偷偷留給你的回程挑戰。你可以選擇不開啟，直接跳去 05 睡前卡——but you will never know what the challenge is. 👀\nBut if you open it, you have to accept the challenge! 🔥",
+        acceptedBanner: "🔥 CHALLENGE ACCEPTED · 火焰火漆已解封！",
+        washiNote:
+          "就知道你一定忍不住點開哈哈！怕你在宇治喝完抹茶還有點精力過剩，策劃人偷偷準備了一個向 DoDo Men 致敬的「京阪線盲盒丟包計劃」——既然已經打破火漆接招，就來場靠自己找回酒店的京都小冒險吧！",
+        missionTitle: "🎲 挑戰規則（The Blind Drop-Off）",
+        missionSteps: [
+          "離開宇治，在「中書島」轉搭京阪本線（往出町柳方向）的普通（黑）或準急（藍）列車。",
+          "聽到車內廣播「伏見稻荷（Fushimi-Inari）」關門發車後，先不要偷看路線圖，按下下方按鈕抽出你的神秘下車倒數（防呆：如果不小心搭到不停小站的特急或急行，不用抽，直接在「祇園四條的前一站」提早下車就開局！）。",
+          "數到指定站數立刻下車、踏出車站閘口，把手機封印進背包最底層。",
+          "挑戰規則：不准開 Google Maps、不准再搭任何電車或地鐵！只能靠雙腳、京都市巴士、京都棋盤格路牌，或開口問友善路人，憑自己本事找回四條／烏丸的酒店。"
+        ],
+        blindDropoff: {
+          kicker: "KEIHAN BLIND DROP-OFF",
+          heading: "伏見稻荷發車後，按這裡盲抽下車倒數",
+          sub: "（畫面不顯示站名以保留神秘感，可重新抽取）",
+          buttonLabel: "🎲 抽出我的丟包站數",
+          redrawLabel: "🎲 重新抽取一次",
+          spoilerTitle: "🏠 回到酒店了！揭曉剛才被丟包在哪裡",
+          lots: [
+            {
+              stops: 2,
+              command: "伏見稻荷後，再過 2 個站下車！",
+              hint: "不准偷查路線圖！數完第 2 站立刻下車、收起手機，開局！",
+              station: "東福寺站",
+              distance: "約 3.0 km · ★★★",
+              note: "步行約 40 分鐘／市巴士約 15–20 分鐘。抽中終極 Boss 還自己摸回四條烏丸，正式認證京都人體 GPS 🏆"
+            },
+            {
+              stops: 3,
+              command: "伏見稻荷後，再過 3 個站下車！",
+              hint: "不准偷查路線圖！數完第 3 站立刻下車、收起手機，開局！",
+              station: "七條站",
+              distance: "約 2.0 km · ★★☆",
+              note: "步行約 25–30 分鐘／市巴士約 10–15 分鐘。黃金難度！沿鴨川北上散步最舒服。"
+            },
+            {
+              stops: 4,
+              command: "伏見稻荷後，再過 4 個站下車！",
+              hint: "不准偷查路線圖！數完第 4 站立刻下車、收起手機，開局！",
+              station: "清水五條站",
+              distance: "約 1.5 km · ★☆☆",
+              note: "步行約 20 分鐘。運氣不錯抽中輕鬆版，順路吹吹冬日鴨川晚風剛剛好！"
+            }
+          ]
+        },
+        jpCards: [
+          {
+            buttonLabel: "問路：四條烏丸往哪走？",
+            title: "救命問路卡 · 問四條烏丸方向",
+            jp: "すみません、\n四条烏丸は どっちですか？",
+            romaji: "Sumimasen, Shijō-Karasuma wa docchi desu ka?",
+            zh: "不好意思，請問「四條烏丸」往哪邊走？（如果真的忘記怎麼念，破例允許你只打開這張日文卡給路人看，但絕不能偷瞄地圖喔！）"
+          },
+          {
+            buttonLabel: "問公車：這班有去四條烏丸嗎？",
+            title: "救命問路卡 · 問公車是否到四條烏丸",
+            jp: "すみません、このバスは\n四条烏丸に 行きますか？",
+            romaji: "Sumimasen, kono basu wa Shijō-Karasuma ni ikimasu ka?",
+            zh: "不好意思，請問這班公車有去「四條烏丸」嗎？（破例允許你只打開這張日文卡給司機或路人看！）"
+          }
+        ],
+        extraNote:
+          "🤍 安全與無壓力退場鍵：雖然拆封前說了「打開就要接招」哈哈，但這始終是 100% 自由參加的彩蛋任務！如果回到市區已超過 17:00 天色全黑、寒風太冷、腳踝微痠，或走超過 40 分鐘覺得累了，隨時跳過、拿出手機開地圖或直接坐到祇園四條吃晚餐都完全沒問題——旅程好玩最重要。",
+        nextHint: "回到四條／烏丸吃過晚餐、洗好熱水澡準備收拾行李前，再翻開今晚最後一張 05 睡前卡。"
       },
       {
         id: "d8-c4",
-        num: "04",
+        num: "05",
         timing: "After Your Bath · 回程執篋最終回",
         title: "One Thing to Keep & Packing for the Final Day",
         isBedtime: true,
@@ -1690,7 +1764,31 @@ window.SURPRISE_SEAL_CARDS = {
   "d3-c3": {
     tapeText: "XMAS EVE GIFT 02 · 輕點撕開",
     buttonText: "✨ 撕開和紙封條，揭曉平安夜驚喜二"
+  },
+  "day8_bonus_dropoff": {
+    style: "cartoon-fire",
+    kicker: "🔥 SEALED WITH FIRE · 打破火漆前請先看清楚",
+    tapeText: "SEALED CHALLENGE · 輕點點燃卡通火漆",
+    buttonText: "🔥 點擊點燃卡通火漆・我接受挑戰！",
+    peelingText: "🔥 噗呼——！卡通火焰火漆爆開解封中⋯",
+    declineText: "先忍住不開，保留神秘感（跳去 05）"
   }
+};
+
+// 臨時罷工開關（Option A 手動開關：設為 false 即可 1 秒無痛恢復原本橘貓與正常倒數）
+window.TEMP_MAINE_COON_STRIKE = {
+  enabled: true,
+  image: "./assets/countdown-mainecoon.jpg",
+  cornerHint: "點一下緬因貓 💤",
+  cornerHintTouched: "罷工瞓覺中 💤",
+  caption: "緬因貓罷工瞓覺中",
+  tag: "罷工中 💤",
+  speaker: "🐱 緬因貓（合埋眼）：",
+  reply: "係你話俾我聽你生日之前我係唔會做野既",
+  lockBadge: "倒數系統罷工中",
+  lockKicker: "On Strike · Zzz",
+  lockHeadline: "跟住緬因貓一齊罷工中 💤",
+  lockFooter: "✈️ 紙飛機都跟住罷工瞓覺中 · 點一下緬因貓睇佢講咩"
 };
 
 window.POLAROID_BACKS = {
