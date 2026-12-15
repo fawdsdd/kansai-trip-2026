@@ -307,20 +307,24 @@
 
   // 以日本標準時間（JST = UTC+9）判斷節日飄雪、深夜提醒與回程日（不受手機時區影響）
   function getJstNow() {
-    const jst = new Date(Date.now() + 9 * 3600 * 1000);
+    const nowMs = Date.now();
+    const jst = new Date(nowMs + 9 * 3600 * 1000);
     const year = jst.getUTCFullYear();
     const month = jst.getUTCMonth() + 1;
     const day = jst.getUTCDate();
     const hour = jst.getUTCHours();
     const minute = jst.getUTCMinutes();
     const totalMins = hour * 60 + minute;
+    const inTripWindow =
+      nowMs >= new Date("2026-12-22T00:00:00+09:00").getTime() &&
+      nowMs <= new Date("2026-12-30T23:59:59+09:00").getTime();
     return {
       year,
       month,
       day,
       hour,
       minute,
-      isLateNight: totalMins >= 0 && totalMins <= 270, // 00:00–04:30 JST
+      isLateNight: inTripWindow && totalMins >= 0 && totalMins <= 270, // 旅程期間 00:00–04:30 JST
       isXmasSnowDay: month === 12 && (day === 24 || day === 25),
       isFinalDay: month === 12 && day === 30
     };
@@ -330,13 +334,13 @@
   const initialPreview = isPreviewFromUrl();
   const tripStarted = Date.now() >= new Date("2026-12-22T00:00:00+09:00").getTime();
 
-  const RATE_STORAGE_KEY = "kansai_calc_rate_v1";
+  const RATE_STORAGE_KEY = "kansai_calc_rate_v2";
   function loadSavedRate() {
     try {
       const v = parseFloat(localStorage.getItem(RATE_STORAGE_KEY));
       if (!isNaN(v) && v >= 3.5 && v <= 8.0) return Math.round(v * 100) / 100;
     } catch (_) {}
-    return 5.05; // 100 JPY ≈ HK$ 5.05（可隨時 ±0.05 離線微調）
+    return 4.84; // 最新即時參考匯率：100 JPY ≈ HK$ 4.84（可隨時 ±0.01 離線微調）
   }
 
   function saveCalcRate(rate) {
@@ -345,7 +349,7 @@
     } catch (_) {}
   }
 
-  // 安全加減運算（零 eval、支援連加連減，回傳非負整數日圓）
+  // 安全加減運算（零 eval、支援連加連減，回傳非負整數）
   function evalCalcExpr(expr) {
     const clean = String(expr || "0").replace(/[^0-9+-]/g, "");
     if (!clean) return 0;
@@ -420,6 +424,7 @@
     restBudgetSort: "default", // 'default' | 'asc' | 'desc'
     // Custom JPY/HKD Calculator state (zero <input>, never triggers native keyboard)
     calcExpr: "0",
+    calcDir: "jpy2hkd", // 'jpy2hkd' | 'hkd2jpy'
     calcRatePer100: loadSavedRate(),
     calcTaxNote: ""
   };
@@ -460,6 +465,44 @@
     }, 2600);
   }
 
+  // 輕量魔法星塵粒子（純 CSS GPU 加速，不佔資源，自動清理，支援 prefers-reduced-motion）
+  function spawnMagicSparkles(e, targetEl, count = 7) {
+    if (!document.createElement || !document.body || !document.body.appendChild) return;
+    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    let x = typeof e.clientX === "number" && e.clientX > 0 ? e.clientX : null;
+    let y = typeof e.clientY === "number" && e.clientY > 0 ? e.clientY : null;
+    if ((x === null || y === null) && targetEl && typeof targetEl.getBoundingClientRect === "function") {
+      const rect = targetEl.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
+    }
+    if (x === null || y === null) return;
+
+    const layer = document.createElement("div");
+    layer.className = "tap-sparkle-layer";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.left = `${x}px`;
+    layer.style.top = `${y}px`;
+    const glyphs = ["✦", "✧", "•", "✦", "•", "✧", "•"];
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement("span");
+      sp.className = "tap-sparkle";
+      sp.textContent = glyphs[i % glyphs.length];
+      const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+      const dist = 24 + Math.random() * 34;
+      sp.style.setProperty("--sx", `${Math.cos(angle) * dist}px`);
+      sp.style.setProperty("--sy", `${Math.sin(angle) * dist - 12}px`);
+      sp.style.setProperty("--sd", `${(i * 0.03).toFixed(2)}s`);
+      layer.appendChild(sp);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => {
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+    }, 850);
+  }
+
   // 專屬每日郵戳蓋章儀式（依 Day 0–9 動態替換不同手繪圖騰與印泥色彩）
   function triggerStampCeremony(title, subtitle, stampKey) {
     const overlay = document.getElementById("stamp-overlay");
@@ -477,6 +520,12 @@
       void seal.offsetWidth;
       seal.style.animation = "";
     }
+    const burstNodes = overlay.querySelectorAll ? overlay.querySelectorAll(".stamp-burst > span") : [];
+    burstNodes.forEach((node) => {
+      node.style.animation = "none";
+      void node.offsetWidth;
+      node.style.animation = "";
+    });
   }
 
   // 大字日文展示 Modal
@@ -850,35 +899,79 @@
       const banterList = window.COUNTDOWN_BANTER || ["喂唔好咁心急住啦，番多幾日工先啦！💼😂"];
       const banterLine = banterList[state.banterIndex % banterList.length];
       const dayHeadline = cd.days > 0 ? `還有 ${cd.days} 天` : "不到 24 小時！";
+      // 30 天出發準備進度視覺化（純氣氛展示，絕不劇透地點）
+      const windowMs = 30 * 86400000;
+      const pctRaw = Math.round((1 - Math.min(cd.diff, windowMs) / windowMs) * 100);
+      const pct = Math.max(10, Math.min(96, pctRaw));
 
       cardsHtml = `
         <article class="paper-card paper-card-warm countdown-card" data-countdown-target="${escapeHtml(dayObj.unlockAt)}">
-          <div class="countdown-plane-track" aria-hidden="true">
-            <span class="countdown-cloud countdown-cloud-1">☁️</span>
-            <span class="countdown-plane" id="countdown-plane">✈️</span>
-            <span class="countdown-cloud countdown-cloud-2">☁️</span>
+          <div class="cd-magic-stars" aria-hidden="true">
+            <span class="cd-star cd-star-1">✦</span>
+            <span class="cd-star cd-star-2">✧</span>
+            <span class="cd-star cd-star-3">✦</span>
+            <span class="cd-star cd-star-4">✧</span>
+          </div>
+
+          <div class="countdown-sky-stage" aria-hidden="true">
+            <svg class="countdown-arc-svg" viewBox="0 0 280 54" fill="none">
+              <path class="cd-arc-base" d="M 24 42 Q 140 2 256 38" stroke="rgba(217,117,91,0.22)" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round"/>
+              <path class="cd-arc-flow" d="M 24 42 Q 140 2 256 38" stroke="#E59852" stroke-width="1.8" stroke-dasharray="5 9" stroke-linecap="round"/>
+              <circle cx="24" cy="42" r="3.5" fill="#D9755B" opacity="0.7"/>
+              <circle cx="256" cy="38" r="4" fill="#F2B857" class="cd-dest-beacon"/>
+            </svg>
+            <span class="cd-sky-label cd-sky-from">HKG</span>
+            <span class="cd-sky-label cd-sky-to">Day ${dayObj.day} ✦</span>
+            <span class="countdown-cloud countdown-cloud-1">
+              <svg width="26" height="14" viewBox="0 0 26 14" fill="none"><path d="M5 12h16a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 11 2.2 4.5 4.5 0 0 0 3.2 5.4 3.5 3.5 0 0 0 5 12Z" fill="#FFFDF9" stroke="rgba(104,143,181,0.38)" stroke-width="1"/></svg>
+            </span>
+            <span class="countdown-cloud countdown-cloud-2">
+              <svg width="22" height="12" viewBox="0 0 26 14" fill="none"><path d="M5 12h16a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 11 2.2 4.5 4.5 0 0 0 3.2 5.4 3.5 3.5 0 0 0 5 12Z" fill="#FFFDF9" stroke="rgba(233,167,165,0.45)" stroke-width="1"/></svg>
+            </span>
+            <span class="countdown-plane" id="countdown-plane">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M21 4L3 11.2L9.8 13.6L18.4 6.8L12.1 14.8L14.5 20.5L21 4Z" fill="#FFFDF9" stroke="#C9654B" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M9.8 13.6L11.2 18.6L13.1 15.6" fill="#F6D1B8" stroke="#C9654B" stroke-width="1.3" stroke-linejoin="round"/>
+              </svg>
+            </span>
           </div>
 
           <span class="section-kicker">Countdown to Day ${dayObj.day}</span>
           <h3 class="countdown-big-days" id="cd-big-days">${escapeHtml(dayHeadline)}</h3>
-          <p class="countdown-unlock-meta">將於 ${escapeHtml(dayObj.lockedHint)} 自動拆封</p>
+          <p class="countdown-unlock-meta">✦ 將於 ${escapeHtml(dayObj.lockedHint)} 自動拆封 ✦</p>
 
           <div class="countdown-grid" aria-label="倒數計時">
-            <div class="cd-unit">
+            <div class="cd-unit" id="cd-unit-days">
+              <span class="cd-flap-line" aria-hidden="true"></span>
               <span class="cd-num" id="cd-days">${String(cd.days).padStart(2, "0")}</span>
               <span class="cd-lbl">DAYS 天</span>
             </div>
-            <div class="cd-unit">
+            <div class="cd-unit" id="cd-unit-hours">
+              <span class="cd-flap-line" aria-hidden="true"></span>
               <span class="cd-num" id="cd-hours">${String(cd.hours).padStart(2, "0")}</span>
               <span class="cd-lbl">HRS 時</span>
             </div>
-            <div class="cd-unit">
+            <div class="cd-unit" id="cd-unit-mins">
+              <span class="cd-flap-line" aria-hidden="true"></span>
               <span class="cd-num" id="cd-mins">${String(cd.mins).padStart(2, "0")}</span>
               <span class="cd-lbl">MIN 分</span>
             </div>
-            <div class="cd-unit">
+            <div class="cd-unit cd-unit-sec" id="cd-unit-secs">
+              <span class="cd-flap-line" aria-hidden="true"></span>
               <span class="cd-num cd-sec-tick" id="cd-secs">${String(cd.secs).padStart(2, "0")}</span>
               <span class="cd-lbl">SEC 秒</span>
+            </div>
+          </div>
+
+          <div class="cd-progress-wrap" aria-hidden="true">
+            <div class="cd-progress-track">
+              <div class="cd-progress-fill" id="cd-progress-fill" style="width:${pct}%;">
+                <span class="cd-progress-star">✦</span>
+              </div>
+            </div>
+            <div class="cd-progress-caption">
+              <span>✨ 魔法解封倒數中</span>
+              <span>距離啟程愈來愈近</span>
             </div>
           </div>
 
@@ -888,7 +981,7 @@
           </div>
 
           <div class="countdown-actions">
-            <button type="button" class="btn-primary" data-next-banter="1">再催一次看看會講乜 🍊</button>
+            <button type="button" class="btn-primary cd-banter-btn" data-next-banter="1">再催一次看看會講乜 🍊</button>
             <button type="button" class="btn-secondary" data-jump-day0="1">先去執 Day 0 行李 🧳</button>
           </div>
         </article>
@@ -912,7 +1005,12 @@
           const cardClasses = ["quest-card", "stagger-item"];
           if (!cardTimeOk) cardClasses.push("is-locked");
           if (card.isLetter) cardClasses.push("is-letter");
-          if (isJustUnlocked) cardClasses.push("just-unlocked");
+          if (isJustUnlocked) {
+            cardClasses.push("just-unlocked");
+            if (window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[card.id]) {
+              cardClasses.push("is-magic-revealed");
+            }
+          }
 
           const statusIcon = !cardTimeOk
             ? `<span class="lock-icon-target" data-lock-target="${card.id}">🔒</span>`
@@ -929,14 +1027,29 @@
                 <div class="confirm-drawer is-seal-drawer">
                   <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好揭曉驚喜了嗎？")}</p>
                   <button type="button" class="washi-seal-btn ${isPeeling ? "is-peeling" : ""}" data-peel-open="${card.id}" data-day-num="${dayObj.day}">
+                    <span class="magic-fire-bloom" aria-hidden="true"></span>
+                    <span class="magic-ring-wave" aria-hidden="true"></span>
+                    <span class="magic-flame-seam" aria-hidden="true"></span>
+                    <span class="magic-sparks" aria-hidden="true">
+                      <span class="magic-ember e1"></span>
+                      <span class="magic-ember e2"></span>
+                      <span class="magic-ember e3"></span>
+                      <span class="magic-ember e4"></span>
+                      <span class="magic-ember e5"></span>
+                      <span class="magic-ember e6"></span>
+                      <span class="magic-ember e7"></span>
+                      <span class="magic-ember e8"></span>
+                      <span class="magic-spark-star s1">✦</span>
+                      <span class="magic-spark-star s2">✧</span>
+                    </span>
                     <span class="washi-seal-envelope" aria-hidden="true">
                       <span class="washi-seal-strip">${escapeHtml(sealInfo.tapeText)}</span>
                       <span class="washi-seal-wax">🍊</span>
                     </span>
-                    <span class="washi-seal-cta">${escapeHtml(sealInfo.buttonText)}</span>
+                    <span class="washi-seal-cta" data-seal-cta="${card.id}">${escapeHtml(isPeeling ? "✨ 魔法火光解封中⋯" : sealInfo.buttonText)}</span>
                   </button>
                   <div style="margin-top:8px;text-align:center;">
-                    <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">等一下再撕</button>
+                    <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">等一下再拆</button>
                   </div>
                 </div>
               `;
@@ -1136,6 +1249,7 @@
                 </div>`;
               })()
             : `<button type="button" class="polaroid-frame is-countdown-polaroid" id="countdown-polaroid" data-next-banter="1" style="width:100%;text-align:left;border:1px solid rgba(162,132,102,0.18);">
+                <span class="cd-polaroid-hint" aria-hidden="true">點一下橘貓 🐾</span>
                 <img src="${escapeHtml(polaroidImg)}" alt="${escapeHtml(polaroidCaption)}" class="polaroid-photo" />
                 <span class="polaroid-caption-bar">
                   <span class="polaroid-caption">${escapeHtml(polaroidCaption)}</span>
@@ -1542,14 +1656,25 @@
   }
 
   function renderCalculatorSection() {
-    const yenVal = evalCalcExpr(state.calcExpr);
-    const hkdVal = (yenVal * state.calcRatePer100) / 100;
+    const inputVal = evalCalcExpr(state.calcExpr);
+    const isHkdToJpy = state.calcDir === "hkd2jpy";
+    const hkdPerJpy = state.calcRatePer100 / 100;
+    const convertedVal = isHkdToJpy ? Math.round(inputVal / hkdPerJpy) : inputVal * hkdPerJpy;
     const hasOp = /[+-]/.test(state.calcExpr);
     const exprHint = state.calcTaxNote
       ? state.calcTaxNote
       : hasOp
       ? formatCalcExprDisplay(state.calcExpr)
+      : isHkdToJpy
+      ? "點按下方水彩數字鍵輸入港幣金額"
       : "點按下方水彩數字鍵輸入日圓金額";
+
+    const topCurrency = isHkdToJpy ? "HKD" : "JPY";
+    const botCurrency = isHkdToJpy ? "JPY" : "HKD";
+    const topFormatted = isHkdToJpy ? `HK$ ${formatYen(inputVal)}` : `¥ ${formatYen(inputVal)}`;
+    const botFormatted = isHkdToJpy
+      ? `≈ ¥ ${formatYen(convertedVal)}`
+      : `≈ HK$ ${convertedVal.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
 
     return `
       <div class="kit-back-row">
@@ -1557,26 +1682,33 @@
       </div>
 
       <article class="paper-card paper-card-warm calc-card">
-        <span class="section-kicker">JPY ⇄ HKD Calculator</span>
-        <h2 class="section-heading">💴 日圓換算小計算機</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div>
+            <span class="section-kicker">JPY ⇄ HKD Calculator</span>
+            <h2 class="section-heading" style="margin-bottom:4px;">💴 日圓 ⇄ 港幣換算小計算機</h2>
+          </div>
+          <button type="button" class="calc-swap-btn" data-calc-swap="1">
+            ${isHkdToJpy ? "⇅ 切回 JPY → HKD" : "⇅ 切換 HKD → JPY"}
+          </button>
+        </div>
 
         <div class="calc-rate-bar" aria-label="參考匯率調整">
           <span class="calc-rate-label">參考匯率：100 JPY ≈ <strong id="calc-rate-val">HK$ ${state.calcRatePer100.toFixed(2)}</strong></span>
           <span class="calc-rate-btns">
-            <button type="button" class="calc-rate-step" data-rate-delta="-0.05" aria-label="調低匯率">−</button>
-            <button type="button" class="calc-rate-step" data-rate-delta="0.05" aria-label="調高匯率">+</button>
+            <button type="button" class="calc-rate-step" data-rate-delta="-0.01" aria-label="調低匯率">−</button>
+            <button type="button" class="calc-rate-step" data-rate-delta="0.01" aria-label="調高匯率">+</button>
           </span>
         </div>
 
         <div class="calc-screen" role="status" aria-live="polite">
           <div class="calc-expr-line" id="calc-expr-line">${escapeHtml(exprHint)}</div>
           <div class="calc-jpy-line">
-            <span class="calc-currency-tag">JPY</span>
-            <span class="calc-jpy-num" id="calc-jpy-num">¥ ${formatYen(yenVal)}</span>
+            <span class="calc-currency-tag">${topCurrency}</span>
+            <span class="calc-jpy-num" id="calc-jpy-num">${topFormatted}</span>
           </div>
           <div class="calc-hkd-line">
-            <span class="calc-currency-tag is-hkd">HKD</span>
-            <span class="calc-hkd-num" id="calc-hkd-num">≈ HK$ ${hkdVal.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
+            <span class="calc-currency-tag is-hkd">${botCurrency}</span>
+            <span class="calc-hkd-num" id="calc-hkd-num">${botFormatted}</span>
           </div>
         </div>
 
@@ -1585,7 +1717,7 @@
           <button type="button" class="calc-tax-chip" data-calc-tax="free">÷1.1 免稅價</button>
         </div>
 
-        <div class="calc-keypad" role="group" aria-label="自訂日圓數字鍵盤">
+        <div class="calc-keypad" role="group" aria-label="自訂匯率數字鍵盤">
           <button type="button" class="calc-key" data-calc-key="7">7</button>
           <button type="button" class="calc-key" data-calc-key="8">8</button>
           <button type="button" class="calc-key" data-calc-key="9">9</button>
@@ -1608,7 +1740,7 @@
         </div>
 
         <p class="body-copy" style="font-size:12px;color:var(--ink-muted);margin-top:12px;text-align:center;">
-          完全離線可用・支援連加多件戰利品金額；匯率可按上方 − / + 隨時微調並自動記住。
+          完全離線可用・支援日圓⇄港幣雙向換算與連加購物金額；匯率可按 − / + 微調並自動記住。
         </p>
       </article>
     `;
@@ -1856,6 +1988,24 @@
     const target = e.target.closest("button");
     if (!target) return;
 
+    const isMagicTap =
+      target.id === "postmark-whisper-btn" ||
+      target.id === "draw-oracle-btn" ||
+      target.id === "roll-dice-btn" ||
+      Boolean(
+        target.dataset.flipPolaroid ||
+        target.dataset.peelOpen ||
+        target.dataset.confirmOpen ||
+        target.dataset.stampDay ||
+        target.dataset.inspectStamp ||
+        target.dataset.spinRestaurant
+      );
+    if (isMagicTap) {
+      spawnMagicSparkles(e, target, target.dataset.peelOpen ? 10 : 7);
+    } else if (target.dataset.checkId && !state.persisted.checkedItems[target.dataset.checkId]) {
+      spawnMagicSparkles(e, target, 4);
+    }
+
     // 底部導覽列切換
     if (target.dataset.nav) {
       switchTab(target.dataset.nav);
@@ -2046,13 +2196,14 @@
       return;
     }
 
-    // 倒數卡：換一句隨機搞笑對話（並輕彈對話泡泡與橘貓插畫）
+    // 倒數卡：換一句隨機搞笑對話（並輕彈對話泡泡、橘貓插畫與紙飛機魔法加速）
     if (target.dataset.nextBanter) {
       state.banterIndex = pickRandomBanter(state.banterIndex);
       const list = window.COUNTDOWN_BANTER || [];
       const textEl = document.getElementById("banter-text");
       const bubbleEl = document.getElementById("banter-bubble");
       const polaroidEl = document.getElementById("countdown-polaroid");
+      const planeEl = document.getElementById("countdown-plane");
       if (textEl && list.length) {
         textEl.textContent = list[state.banterIndex];
       }
@@ -2066,6 +2217,13 @@
         void polaroidEl.offsetWidth;
         polaroidEl.classList.add("is-bouncing");
       }
+      if (planeEl) {
+        planeEl.classList.remove("is-zooming");
+        void planeEl.offsetWidth;
+        planeEl.classList.add("is-zooming");
+        setTimeout(() => planeEl.classList.remove("is-zooming"), 950);
+      }
+      spawnMagicSparkles(e, target, 8);
       return;
     }
 
@@ -2137,12 +2295,17 @@
       return;
     }
 
-    // 神祕驚喜卡：點撕和紙膠帶封條動畫 → 展開揭曉卡片
+    // 神祕驚喜卡：哈利波特式魔法火光與火星慢速解封動畫 → 優雅展開揭曉卡片
     if (target.dataset.peelOpen) {
       const cardId = target.dataset.peelOpen;
       if (state.peelingCardId === cardId) return;
       state.peelingCardId = cardId;
       target.classList.add("is-peeling");
+      const ctaEl = document.querySelector(`[data-seal-cta="${cardId}"]`);
+      if (ctaEl) ctaEl.textContent = "✨ 魔法火光解封中⋯";
+      const prefersReduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setTimeout(() => {
         state.persisted.openedCards[cardId] = true;
         state.pendingConfirmCardId = null;
@@ -2150,7 +2313,7 @@
         state.justUnlockedCardId = cardId;
         saveState();
         renderQuestsTab();
-      }, 420);
+      }, prefersReduced ? 120 : 1480);
       return;
     }
 
@@ -2396,30 +2559,45 @@
       return;
     }
 
-    // 自訂水彩日圓計算機鍵盤（零 <input>，絕不彈出 iPhone 原生鍵盤）
+    // 自訂水彩日圓⇄港幣計算機鍵盤（零 <input>，絕不彈出 iPhone 原生鍵盤）
     function refreshCalcDisplay() {
-      const yenVal = evalCalcExpr(state.calcExpr);
-      const hkdVal = (yenVal * state.calcRatePer100) / 100;
+      const inputVal = evalCalcExpr(state.calcExpr);
+      const isHkdToJpy = state.calcDir === "hkd2jpy";
+      const hkdPerJpy = state.calcRatePer100 / 100;
+      const convertedVal = isHkdToJpy ? Math.round(inputVal / hkdPerJpy) : inputVal * hkdPerJpy;
       const hasOp = /[+-]/.test(state.calcExpr);
       const exprEl = document.getElementById("calc-expr-line");
-      const jpyEl = document.getElementById("calc-jpy-num");
-      const hkdEl = document.getElementById("calc-hkd-num");
+      const topEl = document.getElementById("calc-jpy-num");
+      const botEl = document.getElementById("calc-hkd-num");
       const rateEl = document.getElementById("calc-rate-val");
       if (exprEl) {
         exprEl.textContent = state.calcTaxNote
           ? state.calcTaxNote
           : hasOp
           ? formatCalcExprDisplay(state.calcExpr)
+          : isHkdToJpy
+          ? "點按下方水彩數字鍵輸入港幣金額"
           : "點按下方水彩數字鍵輸入日圓金額";
       }
-      if (jpyEl) jpyEl.textContent = `¥ ${formatYen(yenVal)}`;
-      if (hkdEl) {
-        hkdEl.textContent = `≈ HK$ ${hkdVal.toLocaleString("en-US", {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1
-        })}`;
+      if (topEl) {
+        topEl.textContent = isHkdToJpy ? `HK$ ${formatYen(inputVal)}` : `¥ ${formatYen(inputVal)}`;
+      }
+      if (botEl) {
+        botEl.textContent = isHkdToJpy
+          ? `≈ ¥ ${formatYen(convertedVal)}`
+          : `≈ HK$ ${convertedVal.toLocaleString("en-US", {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1
+            })}`;
       }
       if (rateEl) rateEl.textContent = `HK$ ${state.calcRatePer100.toFixed(2)}`;
+    }
+
+    if (target.dataset.calcSwap) {
+      state.calcDir = state.calcDir === "jpy2hkd" ? "hkd2jpy" : "jpy2hkd";
+      state.calcTaxNote = "";
+      renderKitTab();
+      return;
     }
 
     if (target.dataset.calcKey) {
@@ -2459,16 +2637,17 @@
     }
 
     if (target.dataset.calcTax) {
-      const currentYen = evalCalcExpr(state.calcExpr);
-      if (currentYen <= 0) return;
+      const currentVal = evalCalcExpr(state.calcExpr);
+      if (currentVal <= 0) return;
+      const unit = state.calcDir === "hkd2jpy" ? "HK$" : "¥";
       if (target.dataset.calcTax === "add") {
-        const taxed = Math.round(currentYen * 1.1);
+        const taxed = Math.round(currentVal * 1.1);
         state.calcExpr = String(taxed);
-        state.calcTaxNote = `已套用 +10% 含稅（原價 ¥${formatYen(currentYen)}）`;
+        state.calcTaxNote = `已套用 +10% 含稅（原價 ${unit}${formatYen(currentVal)}）`;
       } else if (target.dataset.calcTax === "free") {
-        const taxFree = Math.round(currentYen / 1.1);
+        const taxFree = Math.round(currentVal / 1.1);
         state.calcExpr = String(taxFree);
-        state.calcTaxNote = `已套用 ÷1.1 免稅（含稅原價 ¥${formatYen(currentYen)}）`;
+        state.calcTaxNote = `已套用 ÷1.1 免稅（含稅原價 ${unit}${formatYen(currentVal)}）`;
       }
       refreshCalcDisplay();
       return;
@@ -2555,10 +2734,21 @@
     if (e.target.id === "stamp-overlay") e.currentTarget.hidden = true;
   });
 
-  // 鎖定日即時倒數計時器（每秒更新，歸零即自動解鎖）
+  // 鎖定日即時倒數計時器（每秒更新＋翻頁鐘微動畫，歸零即自動解鎖）
   function startCountdownTicker(targetIso) {
     stopCountdownTicker();
     const targetMs = new Date(targetIso).getTime();
+    const updateDigit = (numId, unitId, valStr) => {
+      const el = document.getElementById(numId);
+      if (!el || el.textContent === valStr) return;
+      el.textContent = valStr;
+      const unitEl = document.getElementById(unitId);
+      if (unitEl) {
+        unitEl.classList.remove("is-flipping");
+        void unitEl.offsetWidth;
+        unitEl.classList.add("is-flipping");
+      }
+    };
     state.countdownInterval = setInterval(() => {
       const diff = targetMs - Date.now();
       if (diff <= 0) {
@@ -2571,16 +2761,20 @@
       const mins = Math.floor((diff % 3600000) / 60000);
       const secs = Math.floor((diff % 60000) / 1000);
 
-      const dEl = document.getElementById("cd-days");
-      const hEl = document.getElementById("cd-hours");
-      const mEl = document.getElementById("cd-mins");
-      const sEl = document.getElementById("cd-secs");
+      updateDigit("cd-days", "cd-unit-days", String(days).padStart(2, "0"));
+      updateDigit("cd-hours", "cd-unit-hours", String(hours).padStart(2, "0"));
+      updateDigit("cd-mins", "cd-unit-mins", String(mins).padStart(2, "0"));
+      updateDigit("cd-secs", "cd-unit-secs", String(secs).padStart(2, "0"));
+
       const bigEl = document.getElementById("cd-big-days");
-      if (dEl) dEl.textContent = String(days).padStart(2, "0");
-      if (hEl) hEl.textContent = String(hours).padStart(2, "0");
-      if (mEl) mEl.textContent = String(mins).padStart(2, "0");
-      if (sEl) sEl.textContent = String(secs).padStart(2, "0");
       if (bigEl) bigEl.textContent = days > 0 ? `還有 ${days} 天` : "不到 24 小時！";
+
+      const fillEl = document.getElementById("cd-progress-fill");
+      if (fillEl) {
+        const windowMs = 30 * 86400000;
+        const pct = Math.max(10, Math.min(96, Math.round((1 - Math.min(diff, windowMs) / windowMs) * 100)));
+        fillEl.style.width = `${pct}%`;
+      }
     }, 1000);
   }
 

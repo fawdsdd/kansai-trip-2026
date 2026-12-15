@@ -2154,103 +2154,260 @@ button:focus-visible {
 .toast[hidden] { display: none; }
 
 /* ==========================================================================
-   未解鎖日：可愛水彩倒數計時卡片＋飛行紙飛機動畫＋策劃人搞笑對話泡泡
+   未解鎖日：魔法探索風水彩倒數卡＋紙飛機弧線飛行＋翻頁鐘微動畫＋搞笑傳話泡泡
    ========================================================================== */
 
 .countdown-card {
+  position: relative;
   text-align: center;
   padding: 22px 18px 22px;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 224, 168, 0.34), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(233, 167, 165, 0.22), transparent 46%),
+    linear-gradient(180deg, #FFFDF9 0%, #FBF1E3 100%);
+  border: 1.5px solid rgba(217, 117, 91, 0.28);
+  box-shadow: 0 12px 28px rgba(132, 82, 48, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-.countdown-plane-track {
-  position: relative;
-  height: 30px;
-  margin: -4px 0 8px;
+/* 卡片四角輕柔閃爍星塵 */
+.cd-magic-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   overflow: hidden;
 }
 
-.countdown-plane {
-  display: inline-block;
-  font-size: 20px;
-  animation: planeCruise 5.4s ease-in-out infinite;
+.cd-star {
+  position: absolute;
+  color: #E39A46;
+  font-size: 11px;
+  opacity: 0;
+  text-shadow: 0 0 8px rgba(246, 198, 108, 0.75);
+  animation: cdStarTwinkle 3.8s ease-in-out infinite;
 }
+
+.cd-star-1 { top: 14px; left: 16px; animation-delay: 0s; font-size: 12px; }
+.cd-star-2 { top: 18px; right: 20px; animation-delay: 1.1s; font-size: 10px; }
+.cd-star-3 { bottom: 92px; left: 14px; animation-delay: 2.1s; font-size: 10px; }
+.cd-star-4 { bottom: 106px; right: 16px; animation-delay: 2.9s; font-size: 12px; }
+
+@keyframes cdStarTwinkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 0.88; transform: scale(1.18) rotate(22deg); }
+}
+
+/* 手繪紙飛機弧線航道 */
+.countdown-sky-stage {
+  position: relative;
+  height: 58px;
+  margin: -4px auto 6px;
+  max-width: 290px;
+  overflow: visible;
+}
+
+.countdown-arc-svg {
+  width: 100%;
+  height: 54px;
+  display: block;
+  overflow: visible;
+}
+
+.cd-arc-flow {
+  animation: cdArcDashFlow 4.2s linear infinite;
+}
+
+@keyframes cdArcDashFlow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.cd-dest-beacon {
+  transform-origin: 256px 38px;
+  animation: cdBeaconGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes cdBeaconGlow {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.45); }
+}
+
+.cd-sky-label {
+  position: absolute;
+  bottom: 0;
+  font-family: var(--font-hand);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.cd-sky-from { left: 10px; }
+.cd-sky-to { right: 6px; color: var(--orange-deep); }
 
 .countdown-cloud {
   position: absolute;
-  top: 4px;
-  font-size: 16px;
-  opacity: 0.55;
-  animation: cloudDrift 8s ease-in-out infinite alternate;
+  top: 6px;
+  opacity: 0.75;
+  pointer-events: none;
+  animation: cloudDrift 7.5s ease-in-out infinite alternate;
 }
 
-.countdown-cloud-1 { left: 16%; }
-.countdown-cloud-2 { right: 16%; animation-delay: -3.5s; }
+.countdown-cloud-1 { left: 18%; top: 10px; }
+.countdown-cloud-2 { right: 19%; top: 4px; animation-delay: -3.2s; }
 
-@keyframes planeCruise {
-  0% { transform: translate3d(-44px, 4px, 0) rotate(-6deg); opacity: 0.7; }
-  50% { transform: translate3d(0px, -4px, 0) rotate(3deg); opacity: 1; }
-  100% { transform: translate3d(44px, 3px, 0) rotate(-4deg); opacity: 0.7; }
+.countdown-plane {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  margin-left: -12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 6px rgba(201, 101, 75, 0.24));
+  will-change: transform;
+  animation: planeArcFlight 6.2s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+.countdown-plane.is-zooming {
+  animation: planeZoomBoost 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes planeArcFlight {
+  0% {
+    transform: translate3d(-86px, 16px, 0) rotate(-18deg) scale(0.92);
+    opacity: 0.72;
+  }
+  25% {
+    transform: translate3d(-44px, -2px, 0) rotate(-10deg) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0px, -10px, 0) rotate(2deg) scale(1.06);
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(46px, -1px, 0) rotate(13deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(84px, 14px, 0) rotate(20deg) scale(0.92);
+    opacity: 0.72;
+  }
+}
+
+@keyframes planeZoomBoost {
+  0% { transform: translate3d(-12px, -4px, 0) rotate(-12deg) scale(1); }
+  35% { transform: translate3d(26px, -20px, 0) rotate(-26deg) scale(1.24); }
+  68% { transform: translate3d(62px, -8px, 0) rotate(14deg) scale(1.1); }
+  100% { transform: translate3d(0px, -8px, 0) rotate(2deg) scale(1); }
 }
 
 @keyframes cloudDrift {
-  0% { transform: translateX(-6px); }
-  100% { transform: translateX(8px); }
+  0% { transform: translateX(-7px) translateY(0); }
+  100% { transform: translateX(9px) translateY(-2px); }
 }
 
 .countdown-big-days {
   margin: 2px 0 4px;
   font-family: var(--font-hand);
-  font-size: 38px;
+  font-size: 40px;
   line-height: 1.1;
   color: var(--orange-deep);
   letter-spacing: 0.02em;
+  text-shadow: 0 2px 12px rgba(235, 145, 76, 0.24);
+  animation: cdBigGlow 3.6s ease-in-out infinite;
+}
+
+@keyframes cdBigGlow {
+  0%, 100% { text-shadow: 0 2px 10px rgba(235, 145, 76, 0.18); transform: translateY(0); }
+  50% { text-shadow: 0 4px 18px rgba(242, 166, 78, 0.42); transform: translateY(-1.5px); }
 }
 
 .countdown-unlock-meta {
-  margin: 0 0 14px;
+  margin: 0 0 15px;
   font-size: 12.5px;
   color: var(--ink-muted);
   font-family: var(--font-sans);
+  letter-spacing: 0.03em;
 }
 
+/* 復古機場／車站翻頁鐘風格倒數方格 */
 .countdown-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  perspective: 520px;
 }
 
 .cd-unit {
-  padding: 10px 4px 8px;
+  position: relative;
+  padding: 11px 4px 9px;
   border-radius: 14px;
-  background: var(--paper-card);
-  border: 1px solid rgba(217, 117, 91, 0.24);
-  box-shadow: 0 4px 12px rgba(96, 68, 46, 0.06);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FDF4E7 50%, #F8EBD8 100%);
+  border: 1px solid rgba(217, 117, 91, 0.28);
+  box-shadow:
+    0 5px 12px rgba(96, 68, 46, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+.cd-unit-sec {
+  border-color: rgba(217, 117, 91, 0.48);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FDEFE2 50%, #F9E3CE 100%);
+}
+
+/* 翻頁鐘中線摺痕 */
+.cd-flap-line {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 46%;
+  height: 1px;
+  background: rgba(162, 118, 84, 0.14);
+  pointer-events: none;
+}
+
+.cd-unit.is-flipping {
+  animation: cdFlapFlip 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cdFlapFlip {
+  0% {
+    transform: rotateX(-24deg) scale(0.96);
+    box-shadow: 0 2px 6px rgba(217, 117, 91, 0.12);
+  }
+  52% {
+    transform: rotateX(8deg) scale(1.03);
+    box-shadow: 0 7px 16px rgba(235, 145, 76, 0.24);
+  }
+  100% {
+    transform: rotateX(0deg) scale(1);
+  }
 }
 
 .cd-num {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-hand);
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.05;
   color: var(--ink);
 }
 
 .cd-sec-tick {
-  color: var(--orange);
-  animation: secPulse 1s ease-in-out infinite;
-}
-
-@keyframes secPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.07); }
+  color: var(--orange-deep);
 }
 
 .cd-lbl {
+  position: relative;
+  z-index: 1;
   margin-top: 3px;
   font-size: 10px;
   color: var(--ink-muted);
@@ -2258,6 +2415,71 @@ button:focus-visible {
   font-family: var(--font-sans);
 }
 
+/* 魔法出發進度絲帶 */
+.cd-progress-wrap {
+  margin: 0 2px 15px;
+}
+
+.cd-progress-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(217, 117, 91, 0.14);
+  overflow: visible;
+  box-shadow: inset 0 1px 2px rgba(96, 68, 46, 0.08);
+}
+
+.cd-progress-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #E9A7A5 0%, #D9755B 55%, #F2B55A 100%);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.cd-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 250, 224, 0.72) 48%, transparent 78%);
+  background-size: 200% 100%;
+  animation: cdProgressShimmer 2.8s ease-in-out infinite;
+}
+
+@keyframes cdProgressShimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -80% 0; }
+}
+
+.cd-progress-star {
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  line-height: 1;
+  color: #D9755B;
+  text-shadow: 0 0 8px rgba(246, 192, 92, 0.92), 0 0 2px #FFFDF9;
+  animation: cdMarkerPulse 2s ease-in-out infinite;
+}
+
+@keyframes cdMarkerPulse {
+  0%, 100% { transform: translateY(-50%) scale(1) rotate(0deg); }
+  50% { transform: translateY(-50%) scale(1.28) rotate(18deg); }
+}
+
+.cd-progress-caption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+}
+
+/* 策劃人搞笑傳話泡泡 */
 .banter-bubble {
   position: relative;
   text-align: left;
@@ -2267,6 +2489,7 @@ button:focus-visible {
   border: 1.5px dashed rgba(217, 117, 91, 0.42);
   box-shadow: 0 6px 16px rgba(96, 68, 46, 0.07);
   margin-bottom: 16px;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
 .banter-bubble::before {
@@ -2283,13 +2506,26 @@ button:focus-visible {
 }
 
 .banter-bubble.is-popping {
-  animation: banterPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: banterMagicPop 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes banterPop {
-  0% { transform: scale(0.95) translateY(4px); opacity: 0.6; }
-  65% { transform: scale(1.02) translateY(-2px); opacity: 1; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+@keyframes banterMagicPop {
+  0% {
+    transform: scale(0.93) translateY(6px);
+    opacity: 0.55;
+    border-color: rgba(242, 168, 72, 0.9);
+    box-shadow: 0 0 22px rgba(246, 190, 96, 0.48);
+  }
+  60% {
+    transform: scale(1.025) translateY(-2px);
+    opacity: 1;
+    border-color: rgba(242, 168, 72, 0.72);
+    box-shadow: 0 8px 20px rgba(235, 145, 76, 0.22);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .banter-speaker {
@@ -2312,6 +2548,26 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.cd-banter-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.cd-banter-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 244, 210, 0.42) 50%, transparent 76%);
+  transform: translateX(-120%);
+  animation: cdBtnSheen 4.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cdBtnSheen {
+  0%, 62% { transform: translateX(-120%); }
+  84%, 100% { transform: translateX(130%); }
 }
 
 /* ==========================================================================
@@ -2406,16 +2662,51 @@ button:focus-visible {
 
 .polaroid-frame.is-countdown-polaroid {
   cursor: pointer;
-  animation: catBob 4.8s ease-in-out infinite;
+  animation: catBobMagic 5.2s ease-in-out infinite;
 }
 
-@keyframes catBob {
-  0%, 100% { transform: rotate(-0.8deg) translateY(0); }
-  50% { transform: rotate(0.4deg) translateY(-4px); }
+@keyframes catBobMagic {
+  0%, 100% {
+    transform: rotate(-0.8deg) translateY(0);
+    box-shadow: var(--shadow-polaroid), 0 0 0 0 rgba(242, 178, 92, 0.14);
+  }
+  50% {
+    transform: rotate(0.45deg) translateY(-5px);
+    box-shadow: 0 16px 32px rgba(132, 82, 48, 0.16), 0 0 22px 2px rgba(242, 178, 92, 0.28);
+  }
 }
 
 .polaroid-frame.is-bouncing {
-  animation: banterPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: cdCatBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cdCatBounce {
+  0% { transform: rotate(-1.6deg) scale(0.96); }
+  45% { transform: rotate(1.1deg) scale(1.03) translateY(-5px); box-shadow: 0 18px 34px rgba(235, 145, 76, 0.28); }
+  100% { transform: rotate(-0.8deg) scale(1); }
+}
+
+.cd-polaroid-hint {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(217, 117, 91, 0.32);
+  color: var(--orange-deep);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  box-shadow: 0 4px 10px rgba(96, 68, 46, 0.12);
+  backdrop-filter: blur(4px);
+  animation: cdHintFloat 3s ease-in-out infinite;
+}
+
+@keyframes cdHintFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.92; }
+  50% { transform: translateY(-3px); opacity: 1; }
 }
 
 .stamp-modal {
@@ -2874,6 +3165,10 @@ button:focus-visible {
   animation: cardCascadeIn 0.4s ease both;
 }
 
+.nightowl-banner[hidden] {
+  display: none;
+}
+
 .nightowl-banner-text {
   flex: 1;
 }
@@ -2959,28 +3254,179 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
    新增互動元件：和紙封條撕開、3D 拍立得翻面、隨機抽餐廳轉輪、水彩日圓換算計算機
    ========================================================================== */
 
-/* 1. 拆信封／點撕和紙膠帶封條 */
+/* 1. 哈利波特式魔法火漆與火光解封動畫（慢速儀式感＋金色火星） */
 .confirm-drawer.is-seal-drawer {
-  background: linear-gradient(180deg, #FFFBF3 0%, #F9ECDB 100%);
-  border: 1.5px dashed rgba(217, 117, 91, 0.5);
+  background: radial-gradient(circle at 80% 35%, rgba(255, 223, 160, 0.28), transparent 60%),
+    linear-gradient(180deg, #FFFBF1 0%, #F8E8D2 100%);
+  border: 1.5px dashed rgba(198, 120, 74, 0.56);
 }
 
 .washi-seal-btn {
   position: relative;
   width: 100%;
-  border: 1.5px solid rgba(217, 117, 91, 0.35);
-  border-radius: 15px;
-  background: linear-gradient(135deg, #FFFDF8 0%, #FBF0E1 100%);
-  padding: 16px 14px 13px;
+  border: 1.5px solid rgba(206, 128, 76, 0.45);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFFDF7 0%, #F9ECD7 100%);
+  padding: 20px 14px 15px;
   text-align: center;
   cursor: pointer;
   overflow: hidden;
-  box-shadow: 0 6px 16px rgba(176, 112, 74, 0.12);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 7px 20px rgba(176, 108, 62, 0.14);
+  transition: transform 0.25s ease, box-shadow 0.45s ease, border-color 0.45s ease;
 }
 
 .washi-seal-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
+}
+
+.washi-seal-btn.is-peeling {
+  border-color: rgba(242, 162, 74, 0.9);
+  box-shadow: 0 0 28px rgba(255, 166, 68, 0.5), 0 0 10px rgba(232, 93, 63, 0.35);
+}
+
+/* 魔法火光徑向光暈 */
+.magic-fire-bloom {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    circle at 78% 42%,
+    rgba(255, 245, 198, 0.92) 0%,
+    rgba(255, 184, 77, 0.65) 26%,
+    rgba(232, 93, 63, 0.28) 52%,
+    rgba(232, 93, 63, 0) 74%
+  );
+  opacity: 0;
+  transform: scale(0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.washi-seal-btn.is-peeling .magic-fire-bloom {
+  animation: magicFireBloom 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes magicFireBloom {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 0.95; transform: scale(0.85); }
+  65% { opacity: 0.8; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* 擴散金色咒語光環 */
+.magic-ring-wave {
+  position: absolute;
+  right: 12%;
+  top: 40%;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 196, 86, 0.95);
+  box-shadow: 0 0 14px rgba(255, 152, 56, 0.75);
+  opacity: 0;
+  transform: translate(25%, -50%) scale(0.5);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.washi-seal-btn.is-peeling .magic-ring-wave {
+  animation: magicRingWave 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+@keyframes magicRingWave {
+  0% { opacity: 0.95; transform: translate(25%, -50%) scale(0.55); }
+  55% { opacity: 0.7; transform: translate(25%, -50%) scale(4.2); }
+  100% { opacity: 0; transform: translate(25%, -50%) scale(6.8); }
+}
+
+/* 橫越封條的灼熱金橘火線 */
+.magic-flame-seam {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 42%;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(232, 93, 63, 0), #FF7A38, #FFE28A, #FFF8D6, #FF7A38, rgba(232, 93, 63, 0));
+  box-shadow: 0 0 14px rgba(255, 168, 62, 0.95), 0 0 6px rgba(255, 240, 180, 0.9);
+  opacity: 0;
+  transform: scaleX(0) rotate(-2.2deg);
+  transform-origin: right center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.washi-seal-btn.is-peeling .magic-flame-seam {
+  animation: magicFlameSeam 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+@keyframes magicFlameSeam {
+  0% { opacity: 0; transform: scaleX(0) rotate(-2.2deg); }
+  20% { opacity: 1; transform: scaleX(0.45) rotate(-2.2deg); }
+  65% { opacity: 0.95; transform: scaleX(1.04) rotate(-2.2deg); }
+  100% { opacity: 0; transform: scaleX(1.1) translateY(-10px) rotate(-1deg); }
+}
+
+/* 飄升火星與金色星塵粒子 */
+.magic-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.magic-ember {
+  position: absolute;
+  right: 16%;
+  top: 44%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF8D6 0%, #FFB84D 55%, #E85D3F 100%);
+  box-shadow: 0 0 9px rgba(255, 174, 66, 0.95);
+  opacity: 0;
+}
+
+.magic-spark-star {
+  position: absolute;
+  right: 18%;
+  top: 42%;
+  font-size: 13px;
+  color: #FFDC73;
+  text-shadow: 0 0 10px rgba(255, 152, 56, 0.95);
+  opacity: 0;
+}
+
+.washi-seal-btn.is-peeling .magic-ember {
+  animation: emberFloat 1.35s cubic-bezier(0.16, 1, 0.3, 1) var(--ed, 0.05s) forwards;
+}
+
+.washi-seal-btn.is-peeling .magic-spark-star {
+  animation: starSparkleFloat 1.4s ease-out var(--ed, 0.1s) forwards;
+}
+
+.magic-ember.e1 { --ex: -96px; --ey: -42px; --ed: 0.04s; width: 7px; height: 7px; }
+.magic-ember.e2 { --ex: -54px; --ey: -52px; --ed: 0.12s; width: 5px; height: 5px; }
+.magic-ember.e3 { --ex: -138px; --ey: -28px; --ed: 0.2s; width: 6px; height: 6px; }
+.magic-ember.e4 { --ex: 28px; --ey: -48px; --ed: 0.08s; width: 5px; height: 5px; }
+.magic-ember.e5 { --ex: -182px; --ey: -38px; --ed: 0.28s; width: 6px; height: 6px; }
+.magic-ember.e6 { --ex: -72px; --ey: 24px; --ed: 0.16s; width: 4px; height: 4px; }
+.magic-ember.e7 { --ex: -215px; --ey: -22px; --ed: 0.35s; width: 5px; height: 5px; }
+.magic-ember.e8 { --ex: 16px; --ey: 20px; --ed: 0.22s; width: 4px; height: 4px; }
+
+.magic-spark-star.s1 { --ex: -120px; --ey: -46px; --ed: 0.14s; }
+.magic-spark-star.s2 { --ex: -34px; --ey: -40px; --ed: 0.28s; font-size: 16px; }
+
+@keyframes emberFloat {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  18% { opacity: 1; transform: translate3d(calc(var(--ex) * 0.25), calc(var(--ey) * 0.25), 0) scale(1.15); }
+  70% { opacity: 0.85; transform: translate3d(calc(var(--ex) * 0.82), calc(var(--ey) * 0.82), 0) scale(0.9); }
+  100% { opacity: 0; transform: translate3d(var(--ex), calc(var(--ey) - 14px), 0) scale(0.2); }
+}
+
+@keyframes starSparkleFloat {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg); }
+  25% { opacity: 1; transform: translate3d(calc(var(--ex) * 0.4), calc(var(--ey) * 0.4), 0) scale(1.15) rotate(65deg); }
+  100% { opacity: 0; transform: translate3d(var(--ex), calc(var(--ey) - 10px), 0) scale(0.45) rotate(160deg); }
 }
 
 .washi-seal-envelope {
@@ -2988,8 +3434,9 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  margin-bottom: 10px;
+  height: 48px;
+  margin-bottom: 11px;
+  z-index: 2;
 }
 
 .washi-seal-strip {
@@ -2997,19 +3444,19 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
   align-items: center;
   justify-content: center;
   width: 88%;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 3px;
-  background: linear-gradient(90deg, rgba(233, 167, 165, 0.72), rgba(242, 206, 162, 0.84), rgba(233, 167, 165, 0.72));
-  border-left: 2px dashed rgba(178, 120, 88, 0.45);
-  border-right: 2px dashed rgba(178, 120, 88, 0.45);
-  color: #6E3A28;
+  background: linear-gradient(90deg, rgba(233, 167, 165, 0.74), rgba(244, 210, 164, 0.88), rgba(233, 167, 165, 0.74));
+  border-left: 2px dashed rgba(178, 120, 88, 0.48);
+  border-right: 2px dashed rgba(178, 120, 88, 0.48);
+  color: #6B3624;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   font-family: var(--font-sans);
   transform: rotate(-2.2deg);
-  box-shadow: 0 3px 8px rgba(96, 68, 46, 0.1);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+  box-shadow: 0 3px 9px rgba(96, 68, 46, 0.12);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.18s, opacity 0.95s ease 0.32s, filter 0.8s ease;
 }
 
 .washi-seal-wax {
@@ -3017,33 +3464,88 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
   right: 10%;
   top: 50%;
   transform: translateY(-50%) rotate(8deg);
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #EE9276, #C95B3D);
-  box-shadow: 0 3px 9px rgba(176, 76, 48, 0.34), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  background: radial-gradient(circle at 35% 30%, #F09878, #BE4C30 70%, #8C2F1A 100%);
+  box-shadow: 0 3px 10px rgba(176, 76, 48, 0.38), 0 0 0 0 rgba(255, 190, 92, 0.55), inset 0 1px 2px rgba(255, 240, 210, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  font-size: 17px;
+  animation: waxCandlePulse 3.2s ease-in-out infinite;
+}
+
+@keyframes waxCandlePulse {
+  0%, 100% { box-shadow: 0 3px 10px rgba(176, 76, 48, 0.38), 0 0 0 0 rgba(255, 186, 82, 0.45), inset 0 1px 2px rgba(255, 240, 210, 0.5); }
+  50% { box-shadow: 0 3px 14px rgba(217, 117, 91, 0.5), 0 0 0 6px rgba(255, 186, 82, 0), inset 0 1px 3px rgba(255, 245, 215, 0.7); }
 }
 
 .washi-seal-cta {
+  position: relative;
+  z-index: 2;
   display: block;
   font-size: 14px;
   font-weight: 700;
   color: var(--orange-deep);
+  transition: color 0.35s ease;
+}
+
+.washi-seal-btn.is-peeling .washi-seal-cta {
+  color: #B4521E;
 }
 
 .washi-seal-btn.is-peeling .washi-seal-strip {
-  transform: translate3d(54px, -26px, 0) rotate(14deg) scaleX(0.65);
+  transform: translate3d(44px, -28px, 0) rotate(11deg) scaleX(0.72);
   opacity: 0;
+  filter: brightness(1.35) sepia(0.35);
 }
 
 .washi-seal-btn.is-peeling .washi-seal-wax {
-  transform: translate3d(28px, -36px, 0) rotate(40deg) scale(1.25);
-  opacity: 0;
+  animation: waxIgniteMelt 1.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes waxIgniteMelt {
+  0% { transform: translateY(-50%) rotate(8deg) scale(1); filter: brightness(1); opacity: 1; }
+  28% { transform: translateY(-54%) rotate(2deg) scale(1.24); filter: brightness(1.55); box-shadow: 0 0 26px rgba(255, 184, 72, 0.95), 0 0 10px rgba(255, 245, 198, 0.9); opacity: 1; }
+  70% { transform: translate3d(12px, -78%, 0) rotate(24deg) scale(1.32); filter: brightness(1.7); opacity: 0.65; }
+  100% { transform: translate3d(24px, -110%, 0) rotate(42deg) scale(0.75); filter: brightness(2); opacity: 0; }
+}
+
+/* 解封後卡片慢速優雅滑出＋金色羊皮紙餘光掃過 */
+.quest-card.is-magic-revealed {
+  animation: magicCardUnfurl 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 0 10px 28px rgba(226, 146, 76, 0.22), var(--shadow-soft);
+}
+
+.quest-card.is-magic-revealed .quest-card-body {
+  position: relative;
+  overflow: hidden;
+  animation: magicBodyFadeIn 0.95s ease-out both;
+}
+
+.quest-card.is-magic-revealed .quest-card-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 232, 166, 0.42) 0%, rgba(255, 196, 108, 0.14) 36%, transparent 72%);
+  pointer-events: none;
+  animation: magicSheenFade 1.5s ease-out forwards;
+}
+
+@keyframes magicCardUnfurl {
+  0% { opacity: 0.25; transform: translate3d(0, 18px, 0) scale(0.975); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes magicBodyFadeIn {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes magicSheenFade {
+  0% { opacity: 1; transform: translateY(-24%); }
+  100% { opacity: 0; transform: translateY(38%); }
 }
 
 /* 3. 3D 拍立得翻面（CSS Grid 同格疊層，iOS Safari 穩定零塌陷） */
@@ -3169,6 +3671,10 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
   animation: banterPop 0.25s ease;
 }
 
+.roulette-slot-window[hidden] {
+  display: none;
+}
+
 .roulette-result-card {
   margin: 12px 0 6px;
   padding: 14px 15px;
@@ -3182,6 +3688,23 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
 /* 7. 水彩日圓換算小計算機（自訂鍵盤，絕不彈出系統鍵盤） */
 .kit-icon-calc {
   background: rgba(235, 190, 118, 0.26);
+}
+
+.calc-swap-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(217, 117, 91, 0.36);
+  background: var(--orange-soft);
+  color: var(--orange-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.calc-swap-btn:active {
+  transform: scale(0.95);
 }
 
 .calc-rate-bar {
@@ -3381,6 +3904,166 @@ body.is-xmas-snow .petal-4 { width: 6px; height: 6px; }
   border-color: #C4593E;
   color: #FFFDF8;
   font-size: 22px;
+}
+
+/* ==========================================================================
+   全站魔法與探險微動畫：漂浮金螢微光、羅盤尋北、地圖航點信標、蓋章星芒、木盒施法與觸控星塵
+   ========================================================================== */
+
+/* 1. 背景漂浮暖金色螢火／魔法星塵微光 */
+.magic-mote {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 245, 200, 0.92) 0%, rgba(246, 190, 96, 0.52) 55%, rgba(246, 190, 96, 0) 100%);
+  box-shadow: 0 0 10px rgba(242, 176, 86, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: moteDrift 14s ease-in-out infinite;
+}
+
+.mote-1 { left: 14%; top: 72%; animation-duration: 13s; animation-delay: 0s; }
+.mote-2 { left: 82%; top: 64%; width: 5px; height: 5px; animation-duration: 16s; animation-delay: -4s; }
+.mote-3 { left: 48%; top: 82%; width: 7px; height: 7px; animation-duration: 18s; animation-delay: -8s; }
+.mote-4 { left: 26%; top: 38%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: -11s; }
+.mote-5 { left: 74%; top: 28%; width: 5px; height: 5px; animation-duration: 17s; animation-delay: -6s; }
+
+@keyframes moteDrift {
+  0%, 100% { transform: translate3d(0, 12px, 0) scale(0.75); opacity: 0; }
+  20% { opacity: 0.65; }
+  50% { transform: translate3d(14px, -36px, 0) scale(1.15); opacity: 0.42; }
+  80% { opacity: 0.58; }
+}
+
+/* 2. 大本營探險羅盤：指針緩慢尋北擺動＋溫潤金光 */
+.compass-badge {
+  box-shadow: 0 0 0 0 rgba(217, 117, 91, 0.24);
+  animation: compassHalo 5.2s ease-in-out infinite;
+}
+
+.compass-badge svg {
+  animation: compassSeek 7.5s ease-in-out infinite;
+}
+
+@keyframes compassSeek {
+  0%, 100% { transform: rotate(-10deg); }
+  28% { transform: rotate(18deg); }
+  52% { transform: rotate(4deg); }
+  78% { transform: rotate(24deg); }
+}
+
+@keyframes compassHalo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 176, 86, 0.28); }
+  50% { box-shadow: 0 0 0 6px rgba(242, 176, 86, 0); }
+}
+
+/* 3. 9 日旅程地圖航點：當前日金色探險信標脈動 */
+.day-dot-btn.is-selected .day-dot-circle {
+  animation: beaconPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes beaconPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(217, 117, 91, 0.28), 0 0 10px rgba(246, 184, 92, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(246, 184, 92, 0.06), 0 0 14px rgba(246, 184, 92, 0.5); }
+}
+
+/* 4. 一般卡片拆開時的溫柔羊皮紙金光微暈 */
+.quest-card.just-unlocked:not(.is-magic-revealed) {
+  animation: cardRevealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, cardWarmGlow 1.15s ease-out both;
+}
+
+@keyframes cardWarmGlow {
+  0% { box-shadow: 0 0 0 0 rgba(242, 176, 86, 0.45), var(--shadow-soft); }
+  35% { box-shadow: 0 0 22px 2px rgba(242, 176, 86, 0.32), var(--shadow-soft); }
+  100% { box-shadow: var(--shadow-soft); }
+}
+
+/* 5. 蓋章儀式：金色魔法光環＋閃耀星芒綻放 */
+.stamp-magic-halo {
+  position: absolute;
+  top: 95px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(246, 184, 92, 0.72);
+  box-shadow: 0 0 18px rgba(246, 184, 92, 0.48);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: stampMagicHalo 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+@keyframes stampMagicHalo {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.55); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+}
+
+.burst-star {
+  position: absolute;
+  top: 95px;
+  left: 50%;
+  font-size: 15px;
+  color: #EFA542;
+  text-shadow: 0 0 8px rgba(255, 206, 108, 0.8);
+  opacity: 0;
+  animation: petalBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+}
+
+.burst-star.bs1 { --tx: -66px; --ty: -64px; }
+.burst-star.bs2 { --tx: 70px; --ty: -60px; font-size: 13px; }
+.burst-star.bs3 { --tx: -74px; --ty: 42px; font-size: 13px; }
+.burst-star.bs4 { --tx: 76px; --ty: 38px; }
+
+/* 6. 命運美食卡木盒洗牌金光掃過 ＋ 抽餐廳轉輪火光外框 */
+.woodbox-stage.is-shuffling::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 238, 178, 0.55) 48%, rgba(255, 192, 102, 0.28) 58%, transparent 80%);
+  transform: translateX(-110%);
+  animation: oracleMagicSweep 0.8s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes oracleMagicSweep {
+  0% { transform: translateX(-110%); opacity: 0.9; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+.roulette-slot-window.is-spinning {
+  border-style: solid;
+  border-color: rgba(242, 162, 74, 0.85);
+  box-shadow: 0 0 18px rgba(255, 182, 84, 0.38);
+}
+
+/* 7. 觸控金色星塵綻放（點按探索／解鎖／翻牌／蓋章時觸發） */
+.tap-sparkle-layer {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.tap-sparkle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: #EFA23E;
+  text-shadow: 0 0 8px rgba(255, 214, 122, 0.88);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: tapSparkleBurst 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--sd, 0s) forwards;
+}
+
+@keyframes tapSparkleBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+  22% { opacity: 1; transform: translate(calc(-50% + var(--sx) * 0.45), calc(-50% + var(--sy) * 0.45)) scale(1.1) rotate(45deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy) - 10px)) scale(0.3) rotate(130deg); }
 }
 
 /* 無障礙降動效支援 */
