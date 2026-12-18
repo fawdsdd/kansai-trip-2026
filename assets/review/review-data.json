@@ -1,0 +1,55 @@
+{
+  "unlocked": false,
+  "title": "《橘光關西・九日漫遊畫冊》",
+  "subtitle": "2026.12.22 – 2026.12.30 · 專屬於你的限量繪本",
+  "pages": [
+    {
+      "layout": "center",
+      "image": "",
+      "kicker": "KIX BOARDING GATE · SECRET GIFT",
+      "title": "《橘光關西・九日漫遊回顧》",
+      "quote": "登機前最後一點安靜時光，把九天的真實碎片裝訂成冊。",
+      "body": "等 12/30 策劃人把你的 WhatsApp 對話、食評、感恩碎片與客製插畫放入 assets/review/page-01.webp ～ page-10.webp 並將 unlocked 設為 true 後，這裡就會自動變成專屬於你的不限頁數水彩繪本！",
+      "tags": ["2026.12.22 – 12.30", "9 Days Solo", "動態 N 頁繪本引擎就緒"]
+    },
+    {
+      "layout": "bottom",
+      "image": "",
+      "kicker": "CHAPTER 01 · FOOTPRINTS",
+      "title": "九日關西足跡",
+      "body": "由大阪北濱、天橋立與伊根海灣、神戶聖誕夜，走到嵐山竹林、宇治茶香與清晨清水寺——每一站都按你最舒服的節奏走過。",
+      "showAutoData": "footprints",
+      "tags": ["大阪・北濱", "海之京都", "神戶港灣", "嵐山竹林", "宇治茶香", "清水寺晨光"]
+    },
+    {
+      "layout": "bottom",
+      "image": "",
+      "kicker": "CHAPTER 02 · TASTE MEMORIES",
+      "title": "關西味蕾記憶",
+      "body": "從北堀江和牛壽喜燒、木津市場到獨遊清單裡插旗的好味道，還有神戶街頭那一口交給未知的盲測。",
+      "showAutoData": "taste"
+    },
+    {
+      "layout": "bottom",
+      "image": "",
+      "kicker": "CHAPTER 03 · GRATITUDE STARLIGHT",
+      "title": "九晚感恩星光碎片",
+      "body": "你親手寫下的每一個微笑瞬間，都發著柔柔的橘光。",
+      "showAutoData": "gratitude"
+    },
+    {
+      "layout": "bottom",
+      "image": "",
+      "kicker": "CHAPTER 04 · TRAVELLER PORTRAIT",
+      "title": "你的關西專屬旅人畫像",
+      "showAutoData": "persona"
+    },
+    {
+      "layout": "keepsake",
+      "image": "",
+      "kicker": "2026.12 關西獨旅紀念",
+      "title": "珍藏旅人紀念卡",
+      "showAutoData": "keepsake"
+    }
+  ]
+}

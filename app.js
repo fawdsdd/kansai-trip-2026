@@ -218,30 +218,142 @@
     `;
   }
 
-  // 載入與保存本地狀態（正式模式與 Preview Mode 完全隔離，預覽蓋章絕不污染正式進度！）
+  // =========================================================================
+  // Local-First ＋ Firebase Firestore REST API 雙文件同步（零外部 SDK）
+  // =========================================================================
+  const FIREBASE_PROJECT_ID = "kansai-trip-19402";
+  const FIREBASE_API_KEY = "AIzaSyA2FJBM5yy1q60Z2cyHjf61cBwg-Zpy2ug";
+  const PROGRESS_DOC = "kansai_2026_x7k9_progress";
+  const PLANNER_DOC = "kansai_2026_x7k9_planner";
+  const PLANNER_CACHE_KEY = "kansai_planner_cache_v1";
+  const PENDING_SYNC_KEY = "kansai_pending_sync_v1";
+  const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/trips`;
+
+  function getMockTimeMs() {
+    const raw = new URLSearchParams(window.location.search).get("mockTime");
+    if (!raw) return null;
+    const ms = new Date(raw).getTime();
+    return isNaN(ms) ? null : ms;
+  }
+
+  const MOCK_TIME_MS = getMockTimeMs();
+  function getNowMs() {
+    return MOCK_TIME_MS !== null ? MOCK_TIME_MS : Date.now();
+  }
+
+  function emptyPlannerData() {
+    return {
+      plannerNote: "",
+      forceUnlock: "",
+      reviewTitle: "",
+      reviewKeywords: "",
+      reviewSummary: "",
+      reviewClosing: ""
+    };
+  }
+
+  function loadPlannerCache() {
+    try {
+      const raw = localStorage.getItem(PLANNER_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...emptyPlannerData(), ...(parsed || {}) };
+      }
+    } catch (_) {}
+    return emptyPlannerData();
+  }
+
+  function savePlannerCache(data) {
+    try {
+      localStorage.setItem(PLANNER_CACHE_KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
+  let plannerData = loadPlannerCache();
+
+  function getForceUnlockedSet() {
+    const raw = (plannerData && plannerData.forceUnlock) || "";
+    return new Set(
+      String(raw)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
+  }
+
+  function isCardForceUnlocked(cardId) {
+    if (!cardId) return false;
+    return getForceUnlockedSet().has(cardId);
+  }
+
+  function isDayForceUnlocked(dayObj) {
+    if (!dayObj || !dayObj.cards) return false;
+    const set = getForceUnlockedSet();
+    if (!set.size) return false;
+    return dayObj.cards.some((c) => set.has(c.id));
+  }
+
+  function isDayUnlocked(dayObj) {
+    if (!dayObj) return false;
+    return isTimeUnlocked(dayObj.unlockAt) || isDayForceUnlocked(dayObj);
+  }
+
+  // 載入與保存本地狀態（正式模式與 Preview/mockTime 模式完全隔離，測試絕不污染正式進度！）
   function emptyPersisted() {
     return {
       checkedItems: {},
       openedCards: {},
       stampedDays: {},
       dropoffResults: {},
-      selectedDay: null
+      dropoffSpoilerOpen: {},
+      restWishlist: {},
+      restVisited: {},
+      kobeChallenge: { item: "", rating: 0, review: "" },
+      gratitudeNotes: {},
+      selectedDay: null,
+      updatedAt: ""
+    };
+  }
+
+  function normalizePersistedShape(data) {
+    const base = emptyPersisted();
+    const src = data && typeof data === "object" ? data : {};
+    const kobe = src.kobeChallenge && typeof src.kobeChallenge === "object" ? src.kobeChallenge : {};
+    const grat = {};
+    if (src.gratitudeNotes && typeof src.gratitudeNotes === "object") {
+      Object.keys(src.gratitudeNotes).forEach((k) => {
+        const arr = Array.isArray(src.gratitudeNotes[k]) ? src.gratitudeNotes[k] : ["", "", ""];
+        grat[k] = [String(arr[0] || ""), String(arr[1] || ""), String(arr[2] || "")];
+      });
+    }
+    return {
+      checkedItems: { ...(src.checkedItems || {}) },
+      openedCards: { ...(src.openedCards || {}) },
+      stampedDays: { ...(src.stampedDays || {}) },
+      dropoffResults: { ...(src.dropoffResults || {}) },
+      dropoffSpoilerOpen: { ...(src.dropoffSpoilerOpen || {}) },
+      restWishlist: { ...(src.restWishlist || {}) },
+      restVisited: { ...(src.restVisited || {}) },
+      kobeChallenge: {
+        item: String(kobe.item || ""),
+        rating: Math.max(0, Math.min(5, Number(kobe.rating) || 0)),
+        review: String(kobe.review || "")
+      },
+      gratitudeNotes: grat,
+      selectedDay: src.selectedDay || base.selectedDay,
+      updatedAt: typeof src.updatedAt === "string" ? src.updatedAt : ""
     };
   }
 
   function sanitizeRealState(data) {
-    const cleaned = {
-      checkedItems: { ...(data.checkedItems || {}) },
-      openedCards: { ...(data.openedCards || {}) },
-      stampedDays: { ...(data.stampedDays || {}) },
-      dropoffResults: { ...(data.dropoffResults || {}) },
-      selectedDay: data.selectedDay || null
-    };
+    const cleaned = normalizePersistedShape(data);
     let mutated = false;
-    // 自動清除過去曾在預覽模式誤存入的「尚未解鎖日」郵戳與開卡紀錄
+    const forceSet = getForceUnlockedSet();
+    // 自動清除過去曾在預覽模式誤存入的「尚未解鎖日」郵戳與開卡紀錄（保留遠端 forceUnlock 卡片）
     for (const d of window.DAYS_DATA) {
-      const actuallyUnlocked = Date.now() >= new Date(d.unlockAt).getTime();
-      if (!actuallyUnlocked) {
+      const actuallyUnlocked = getNowMs() >= new Date(d.unlockAt).getTime();
+      const dayForced = d.cards.some((c) => forceSet.has(c.id));
+      if (!actuallyUnlocked && !dayForced) {
         if (cleaned.stampedDays[`day${d.day}`]) {
           delete cleaned.stampedDays[`day${d.day}`];
           mutated = true;
@@ -255,10 +367,14 @@
             delete cleaned.dropoffResults[c.id];
             mutated = true;
           }
+          if (cleaned.dropoffSpoilerOpen[c.id]) {
+            delete cleaned.dropoffSpoilerOpen[c.id];
+            mutated = true;
+          }
         }
       }
     }
-    if (mutated) {
+    if (mutated && MOCK_TIME_MS === null) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
       } catch (_) {}
@@ -272,7 +388,11 @@
   }
 
   function isStrikeLockdown() {
-    return !state.previewMode && !!getMaineCoonStrike();
+    return !state.previewMode && MOCK_TIME_MS === null && !!getMaineCoonStrike();
+  }
+
+  function isWriteProtectedMode() {
+    return state.previewMode || MOCK_TIME_MS !== null;
   }
 
   function loadRealState() {
@@ -283,12 +403,143 @@
     return emptyPersisted();
   }
 
+  function setPendingSync(flag) {
+    try {
+      if (flag) localStorage.setItem(PENDING_SYNC_KEY, "1");
+      else localStorage.removeItem(PENDING_SYNC_KEY);
+    } catch (_) {}
+  }
+
+  function hasPendingSync() {
+    try {
+      return localStorage.getItem(PENDING_SYNC_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  let syncDebounceTimer = null;
+  function scheduleCloudSync() {
+    if (isWriteProtectedMode()) return;
+    setPendingSync(true);
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      pushProgressToFirestore();
+    }, 500);
+  }
+
+  async function pushProgressToFirestore() {
+    if (isWriteProtectedMode()) return;
+    if (typeof fetch === "undefined") return;
+    const payload = state.realPersisted;
+    const updatedAt = payload.updatedAt || new Date().toISOString();
+    payload.updatedAt = updatedAt;
+    const url = `${FIRESTORE_BASE}/${PROGRESS_DOC}?key=${encodeURIComponent(FIREBASE_API_KEY)}&updateMask.fieldPaths=stateJson&updateMask.fieldPaths=updatedAt`;
+    try {
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            stateJson: { stringValue: JSON.stringify(payload) },
+            updatedAt: { stringValue: updatedAt }
+          }
+        })
+      });
+      if (res && res.ok) {
+        setPendingSync(false);
+      } else {
+        setPendingSync(true);
+      }
+    } catch (_) {
+      setPendingSync(true);
+    }
+  }
+
+  function isTypingInFormField() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = (el.tagName || "").toUpperCase();
+    return tag === "INPUT" || tag === "TEXTAREA";
+  }
+
+  async function fetchProgressFromFirestore() {
+    if (isWriteProtectedMode()) return;
+    if (typeof fetch === "undefined") return;
+    const url = `${FIRESTORE_BASE}/${PROGRESS_DOC}?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
+    try {
+      const res = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!res || !res.ok) {
+        if (hasPendingSync()) pushProgressToFirestore();
+        return;
+      }
+      const doc = await res.json();
+      const fields = (doc && doc.fields) || {};
+      const cloudJson = fields.stateJson && fields.stateJson.stringValue;
+      const cloudUpdatedAt = (fields.updatedAt && fields.updatedAt.stringValue) || "";
+      const localUpdatedAt = state.realPersisted.updatedAt || "";
+
+      const cloudMs = cloudUpdatedAt ? new Date(cloudUpdatedAt).getTime() : 0;
+      const localMs = localUpdatedAt ? new Date(localUpdatedAt).getTime() : 0;
+
+      if (cloudJson && cloudMs > localMs) {
+        try {
+          const parsed = JSON.parse(cloudJson);
+          parsed.updatedAt = cloudUpdatedAt;
+          const merged = sanitizeRealState(parsed);
+          state.realPersisted = merged;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          setPendingSync(false);
+          if (!isTypingInFormField()) {
+            renderActiveTab();
+            if (state.wrappedOpen) renderWrappedModal();
+          }
+        } catch (_) {}
+      } else if (hasPendingSync() && localMs >= cloudMs) {
+        pushProgressToFirestore();
+      }
+    } catch (_) {
+      // 離線或網路失敗時靜默保持 Local-First，絕不跳錯誤視窗
+    }
+  }
+
+  async function fetchPlannerFromFirestore() {
+    if (typeof fetch === "undefined") return;
+    const url = `${FIRESTORE_BASE}/${PLANNER_DOC}?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
+    try {
+      const res = await fetch(url, { method: "GET", cache: "no-store" });
+      if (!res || !res.ok) return;
+      const doc = await res.json();
+      const fields = (doc && doc.fields) || {};
+      const readStr = (k) => (fields[k] && typeof fields[k].stringValue === "string" ? fields[k].stringValue : "");
+      const next = {
+        plannerNote: readStr("plannerNote"),
+        forceUnlock: readStr("forceUnlock"),
+        reviewTitle: readStr("reviewTitle"),
+        reviewKeywords: readStr("reviewKeywords"),
+        reviewSummary: readStr("reviewSummary"),
+        reviewClosing: readStr("reviewClosing")
+      };
+      const changed = JSON.stringify(next) !== JSON.stringify(plannerData);
+      plannerData = next;
+      savePlannerCache(next);
+      if (changed && !isTypingInFormField()) {
+        renderActiveTab();
+        if (state.wrappedOpen) renderWrappedModal();
+      }
+    } catch (_) {
+      // 離線時沿用 localStorage 快取的 plannerData
+    }
+  }
+
   function saveState() {
-    // Preview Mode 下絕不寫入正式 localStorage，只在記憶體沙盒中運作
-    if (state.previewMode) return;
+    // Preview Mode 或 mockTime 下絕不寫入正式 localStorage 或 Firestore PROGRESS_DOC
+    if (isWriteProtectedMode()) return;
+    state.realPersisted.updatedAt = new Date().toISOString();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.realPersisted));
     } catch (_) {}
+    scheduleCloudSync();
   }
 
   function isPreviewFromUrl() {
@@ -298,14 +549,14 @@
   function isTimeUnlocked(isoStr) {
     if (state.previewMode) return true;
     if (!isoStr) return true;
-    return Date.now() >= new Date(isoStr).getTime();
+    return getNowMs() >= new Date(isoStr).getTime();
   }
 
   function getInitialDay(savedDay) {
     if (savedDay && savedDay >= 1 && savedDay <= 9) return savedDay;
     let latestUnlocked = 1;
     for (const d of window.DAYS_DATA) {
-      if (Date.now() >= new Date(d.unlockAt).getTime()) {
+      if (getNowMs() >= new Date(d.unlockAt).getTime()) {
         latestUnlocked = d.day;
       }
     }
@@ -322,7 +573,7 @@
 
   // 以日本標準時間（JST = UTC+9）判斷節日飄雪、深夜提醒與回程日（不受手機時區影響）
   function getJstNow() {
-    const nowMs = Date.now();
+    const nowMs = getNowMs();
     const jst = new Date(nowMs + 9 * 3600 * 1000);
     const year = jst.getUTCFullYear();
     const month = jst.getUTCMonth() + 1;
@@ -348,7 +599,7 @@
 
   const realPersisted = loadRealState();
   const initialPreview = isPreviewFromUrl();
-  const tripStarted = Date.now() >= new Date("2026-12-22T00:00:00+09:00").getTime();
+  const tripStarted = getNowMs() >= new Date("2026-12-22T00:00:00+09:00").getTime();
 
   const RATE_STORAGE_KEY = "kansai_calc_rate_v2";
   function loadSavedRate() {
@@ -705,7 +956,7 @@
           <p class="body-copy">每日關卡會依日本時間自動解鎖；尚未到達的日子會先保留一點神秘感，讓驚喜留到當天才拆封。</p>
           <div class="overview-day-list">
             ${window.DAYS_DATA.map((d, idx) => {
-              const unlocked = isTimeUnlocked(d.unlockAt);
+              const unlocked = isDayUnlocked(d);
               const stamped = !!state.persisted.stampedDays[`day${d.day}`];
               const rowClass = ["overview-day-row", "stagger-item"];
               if (!unlocked) rowClass.push("is-locked");
@@ -956,6 +1207,26 @@
         <button type="button" id="postmark-whisper-btn" class="postmark-badge postmark-btn" aria-label="KANSAI 鳥居郵戳">${POSTMARK_SVG}</button>
       </header>
 
+      ${(() => {
+        const rawNote = (plannerData && plannerData.plannerNote ? String(plannerData.plannerNote) : "").trim();
+        if (!rawNote) return "";
+        const collapsed = !!state.plannerNoteCollapsed;
+        return `
+          <aside class="planner-airdrop-card${collapsed ? " is-collapsed" : ""}" role="note" aria-label="來自香港的即時紙條">
+            <span class="planner-airdrop-tape" aria-hidden="true"></span>
+            <button type="button" class="planner-airdrop-head" data-toggle-planner-note="1" aria-expanded="${collapsed ? "false" : "true"}">
+              <span class="planner-airdrop-kicker">💌 來自香港的即時紙條</span>
+              <span class="planner-airdrop-toggle">${collapsed ? "展開紙條 ▾" : "收合 ▴"}</span>
+            </button>
+            ${
+              collapsed
+                ? ""
+                : `<div class="planner-airdrop-body">${escapeHtml(rawNote).replace(/\n/g, "<br>")}</div>`
+            }
+          </aside>
+        `;
+      })()}
+
       ${
         state.whisperMessage
           ? `<div class="whisper-note-card" role="status">
@@ -1047,12 +1318,12 @@
   function renderQuestsTab() {
     const container = document.getElementById("panel-quests");
     const dayObj = window.DAYS_DATA.find((d) => d.day === state.selectedDay) || window.DAYS_DATA[0];
-    const dayUnlocked = isStrikeLockdown() ? false : isTimeUnlocked(dayObj.unlockAt);
+    const dayUnlocked = isStrikeLockdown() ? false : isDayUnlocked(dayObj);
     const dayStamped = !!state.persisted.stampedDays[`day${dayObj.day}`];
 
     // 9 顆圓點旅程進度條
     const dotsHtml = window.DAYS_DATA.map((d) => {
-      const unlocked = isTimeUnlocked(d.unlockAt);
+      const unlocked = isDayUnlocked(d);
       const stamped = !!state.persisted.stampedDays[`day${d.day}`];
       const cls = ["day-dot-btn"];
       if (unlocked) cls.push("is-unlocked");
@@ -1270,7 +1541,7 @@
       let openedCount = 0;
       cardsHtml = dayObj.cards
         .map((card, idx) => {
-          const cardTimeOk = isTimeUnlocked(card.unlockAt);
+          const cardTimeOk = isTimeUnlocked(card.unlockAt) || isCardForceUnlocked(card.id);
           const storedOpen = state.persisted.openedCards[card.id];
           const defaultFirstOpen = idx === 0 && !card.confirmPrompt;
           const hasEverUnsealed = storedOpen !== undefined;
@@ -1412,7 +1683,137 @@
             const dropoff = card.blindDropoff || null;
             const drawnStops = dropoff && state.persisted.dropoffResults ? state.persisted.dropoffResults[card.id] : null;
             const drawnLot = dropoff && drawnStops ? dropoff.lots.find((l) => l.stops === drawnStops) : null;
-            const spoilerOpen = !!(dropoff && state.dropoffSpoilerOpen[card.id]);
+            const spoilerOpen = !!(
+              dropoff &&
+              ((state.persisted.dropoffSpoilerOpen && state.persisted.dropoffSpoilerOpen[card.id]) ||
+                state.dropoffSpoilerOpen[card.id])
+            );
+
+            const kobeData = (state.persisted && state.persisted.kobeChallenge) || { item: "", rating: 0, review: "" };
+            const kobeReviewHtml = card.kobeChallenge
+              ? `<div class="journal-input-box kobe-review-box">
+                  <div class="journal-input-head">
+                    <span class="journal-input-kicker">🍽️ 神戶盲測食評紀錄（選填・自動雲端同步）</span>
+                    <span class="journal-save-hint" id="kobe-save-hint">自動儲存 ✦</span>
+                  </div>
+                  <label class="journal-field-label" for="kobe-item-input">你挑戰了什麼？</label>
+                  <input
+                    type="text"
+                    id="kobe-item-input"
+                    class="journal-text-input"
+                    data-kobe-field="item"
+                    value="${escapeHtml(kobeData.item)}"
+                    placeholder="例如：神戶牛可樂餅、南京町老祥記豬肉包…"
+                    autocomplete="off"
+                  />
+                  <div class="journal-field-label" style="margin-top:10px;">這一口給幾顆星？（可選）</div>
+                  <div class="kobe-star-row" role="radiogroup" aria-label="神戶盲測星級評分">
+                    ${[1, 2, 3, 4, 5]
+                      .map(
+                        (star) => `
+                      <button
+                        type="button"
+                        class="kobe-star-btn ${Number(kobeData.rating) >= star ? "is-lit" : ""}"
+                        data-kobe-star="${star}"
+                        aria-label="${star} 顆星"
+                        aria-pressed="${Number(kobeData.rating) === star ? "true" : "false"}"
+                      >★</button>
+                    `
+                      )
+                      .join("")}
+                    ${
+                      Number(kobeData.rating) > 0
+                        ? `<span class="kobe-star-label">${Number(kobeData.rating)} / 5 顆星</span>`
+                        : `<span class="kobe-star-label is-muted">點一下評分</span>`
+                    }
+                  </div>
+                  <label class="journal-field-label" for="kobe-review-input" style="margin-top:10px;">真實評價／心得</label>
+                  <textarea
+                    id="kobe-review-input"
+                    class="journal-textarea"
+                    data-kobe-field="review"
+                    rows="3"
+                    placeholder="好吃嗎？有沒有挖到寶或小踩雷？記下當下的味道…"
+                  >${escapeHtml(kobeData.review)}</textarea>
+                </div>`
+              : "";
+
+            const gratitudeHtml = card.gratitudeDay
+              ? (() => {
+                  const gKey = `day${card.gratitudeDay}`;
+                  const arr =
+                    (state.persisted.gratitudeNotes && state.persisted.gratitudeNotes[gKey]) || ["", "", ""];
+                  const placeholders = [
+                    "1. 今天一件讓你嘴角上揚的小事…",
+                    "2. 一個想謝謝的人、風景或味道…",
+                    "3. 給今天的自己一個小肯定…"
+                  ];
+                  return `
+                    <div class="journal-input-box gratitude-box">
+                      <div class="journal-input-head">
+                        <span class="journal-input-kicker">✨ 今晚的三個感恩瞬間｜Three Gratitude Moments</span>
+                        <span class="journal-save-hint" id="gratitude-save-hint-${gKey}">選填・自動儲存</span>
+                      </div>
+                      ${
+                        card.gratitudeForeshadow
+                          ? `<p class="gratitude-foreshadow">🍊 ${escapeHtml(card.gratitudeForeshadow)}</p>`
+                          : ""
+                      }
+                      <div class="gratitude-inputs-stack">
+                        ${[0, 1, 2]
+                          .map(
+                            (i) => `
+                          <div class="gratitude-input-row">
+                            <span class="gratitude-num-pill">${i + 1}</span>
+                            <input
+                              type="text"
+                              class="journal-text-input gratitude-line-input"
+                              data-gratitude-day="${gKey}"
+                              data-gratitude-idx="${i}"
+                              value="${escapeHtml(arr[i] || "")}"
+                              placeholder="${placeholders[i]}"
+                              autocomplete="off"
+                            />
+                          </div>
+                        `
+                          )
+                          .join("")}
+                      </div>
+                      <p class="gratitude-notes-hint">📝 如果想寫更長的私密日記，隨時可以打開 iPhone 備忘錄自由記錄。</p>
+                    </div>
+                  `;
+                })()
+              : "";
+
+            const wrappedTriggerHtml = card.showWrappedTrigger
+              ? (() => {
+                  const unlocked = isWrappedReviewUnlocked();
+                  const realUnlocked = isWrappedReviewActuallyUnlocked();
+                  if (!unlocked) {
+                    return `<div class="wrapped-trigger-card is-secret-locked">
+                      <span class="wrapped-trigger-kicker">🔒 神秘登機前驚喜・待解封</span>
+                      <h4 class="wrapped-trigger-title">一份正在秘密封印中的壓軸禮物</h4>
+                      <p class="wrapped-trigger-desc">策劃人還在為你趕工籌備一個只屬於這九天的神秘驚喜。等收到通知或時間到了，回來點一下這裡就會解封 🍊</p>
+                      <button type="button" class="btn-secondary full-width wrapped-locked-btn" data-locked-wrapped="1">
+                        🔒 驚喜尚未解封（先保密！）
+                      </button>
+                    </div>`;
+                  }
+                  return `<div class="wrapped-trigger-card">
+                    <span class="wrapped-trigger-kicker">🎁 關西機場登機前神秘驚喜・已解封</span>
+                    ${
+                      state.previewMode && !realUnlocked
+                        ? `<div class="wrapped-preview-lock-note">🔒 正式模式目前保密鎖定中（修改 <code>assets/review/review-data.json</code> 的 <code>unlocked: true</code> 或於 Firestore <code>forceUnlock</code> 填入 <code>d9-review</code> 即對她開放）</div>`
+                        : ""
+                    }
+                    <h4 class="wrapped-trigger-title">這九天的秘密禮物，已經為你準備好了</h4>
+                    <p class="wrapped-trigger-desc">乘搭 UO689 登機前，點一下拆封這份只屬於你的壓軸驚喜吧（可隨時重播與截圖保存）。</p>
+                    <button type="button" class="btn-primary full-width wrapped-open-btn" data-open-wrapped="1">
+                      ✨ 拆封這份神秘驚喜
+                    </button>
+                  </div>`;
+                })()
+              : "";
 
             const dropoffLotHtml = dropoff
               ? `<div class="dropoff-lot-stage">
@@ -1482,6 +1883,7 @@
                     : ""
                 }
                 ${card.quoteBox ? `<div class="quote-inset">${escapeHtml(card.quoteBox)}</div>` : ""}
+                ${gratitudeHtml}
                 ${(card.paragraphs || []).map((p) => `<p class="card-p">${escapeHtml(p)}</p>`).join("")}
                 ${
                   card.bullets
@@ -1506,6 +1908,8 @@
                       </div>`
                     : ""
                 }
+                ${kobeReviewHtml}
+                ${wrappedTriggerHtml}
                 ${dropoffLotHtml}
                 ${
                   card.jpCards && card.jpCards.length
@@ -1519,7 +1923,7 @@
                 }
                 ${dropoffSpoilerHtml}
                 ${card.extraNote ? `<div class="extra-note">${escapeHtml(card.extraNote)}</div>` : ""}
-                ${card.diaryNote ? `<div class="diary-note">📝 ${escapeHtml(card.diaryNote)}</div>` : ""}
+                ${!card.gratitudeDay && card.diaryNote ? `<div class="diary-note">📝 ${escapeHtml(card.diaryNote)}</div>` : ""}
                 ${
                   card.urgentAlert
                     ? `<div class="urgent-humor-box" role="note">
@@ -1938,10 +2342,22 @@
   // =========================================================================
   // TAB 4：旅途小幫手（Travel Kit — 簡化 5 項＋60 間獨遊餐廳清單）
   // =========================================================================
+  function getRestKey(r) {
+    return (r && (r.id || r.jpName)) || "";
+  }
+
   function getFilteredRestaurants() {
     const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
+    const wishMap = (state.persisted && state.persisted.restWishlist) || {};
+    const visitMap = (state.persisted && state.persisted.restVisited) || {};
     let list = window.RESTAURANTS.slice();
-    // Day 1 解鎖前不提供區域／篩選／排序，僅呈現完整清單以免提前猜出造訪區域
+    if (state.restWishlistOnly) {
+      list = list.filter((r) => !!wishMap[getRestKey(r)]);
+    }
+    if (state.restVisitedOnly) {
+      list = list.filter((r) => !!visitMap[getRestKey(r)]);
+    }
+    // Day 1 解鎖前不提供區域／篩選／排序，僅呈現清單與個人收藏／已插旗過濾
     if (!day1Unlocked) return list;
     if (state.restCity !== "全部") {
       list = list.filter((r) => r.city === state.restCity);
@@ -1966,14 +2382,40 @@
   function renderDiningSection() {
     const all = window.RESTAURANTS;
     const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
+    const wishMap = (state.persisted && state.persisted.restWishlist) || {};
+    const visitMap = (state.persisted && state.persisted.restVisited) || {};
+    const wishCount = all.filter((r) => !!wishMap[getRestKey(r)]).length;
+    const visitCount = all.filter((r) => !!visitMap[getRestKey(r)]).length;
+
     const poolForDistricts = state.restCity === "全部" ? all : all.filter((r) => r.city === state.restCity);
     const districts = ["全部", ...Array.from(new Set(poolForDistricts.map((r) => r.district)))];
     const cuisines = ["全部", ...Array.from(new Set(all.map((r) => r.cuisine)))];
     const filtered = getFilteredRestaurants();
     const showKyotoNotice = day1Unlocked && state.restCity !== "大阪" && filtered.some((r) => r.city === "京都");
 
+    const personalChipsHtml = `
+      <div class="filter-block">
+        <div class="filter-label">我的美食足跡</div>
+        <div class="chip-scroll">
+          <button type="button" class="filter-chip chip-wish ${state.restWishlistOnly ? "is-active" : ""}" data-rest-wishonly="1">
+            ❤️ 已收藏${wishCount > 0 ? ` (${wishCount})` : ""}
+          </button>
+          <button type="button" class="filter-chip chip-visit ${state.restVisitedOnly ? "is-active" : ""}" data-rest-visitonly="1">
+            🥢 已插旗${visitCount > 0 ? ` (${visitCount})` : ""}
+          </button>
+          ${
+            !day1Unlocked && (state.restWishlistOnly || state.restVisitedOnly)
+              ? `<button type="button" class="filter-chip" data-rest-reset="1" style="border-style:dashed;color:var(--orange-deep);">✕ 顯示全部</button>`
+              : ""
+          }
+        </div>
+      </div>
+    `;
+
     const filterPanelHtml = day1Unlocked
       ? `
+        ${personalChipsHtml}
+
         <div class="filter-block">
           <div class="filter-label">城市</div>
           <div class="chip-scroll">
@@ -2027,6 +2469,8 @@
               state.restDistrict !== "全部" ||
               state.restCuisine !== "全部" ||
               state.restWalkInOnly ||
+              state.restWishlistOnly ||
+              state.restVisitedOnly ||
               state.restBudgetSort !== "default"
                 ? `<button type="button" class="filter-chip" data-rest-reset="1" style="border-style:dashed;color:var(--orange-deep);">✕ 重設篩選</button>`
                 : ""
@@ -2034,7 +2478,10 @@
           </div>
         </div>
       `
-      : `<div class="extra-note" style="margin-top:10px;">🔒 區域篩選與排序功能將於 12/22（Day 1）自動開放；出發前先當成關西美食圖鑑隨意瀏覽吧！</div>`;
+      : `
+        ${personalChipsHtml}
+        <div class="extra-note" style="margin-top:6px;">🔒 區域篩選與排序功能將於 12/22（Day 1）自動開放；出發前可以先收藏「❤️ 想去」的愛店！</div>
+      `;
 
     return `
       <div class="kit-back-row">
@@ -2055,7 +2502,7 @@
       ${showKyotoNotice ? `<div class="kyoto-yearend-notice">🍁 ${escapeHtml(window.RESTAURANT_META.kyotoNotice)}</div>` : ""}
 
       <div class="dining-roulette-bar">
-        <div class="restaurant-count" style="margin:0;">${day1Unlocked ? `符合條件：共 <strong>${filtered.length}</strong> 間餐廳` : `全清單預覽：共 <strong>${filtered.length}</strong> 間餐廳`}</div>
+        <div class="restaurant-count" style="margin:0;">${day1Unlocked || state.restWishlistOnly || state.restVisitedOnly ? `符合條件：共 <strong>${filtered.length}</strong> 間餐廳` : `全清單預覽：共 <strong>${filtered.length}</strong> 間餐廳`}</div>
         ${
           filtered.length > 0
             ? `<button type="button" class="btn-soft-orange" data-spin-restaurant="dining">🎰 隨機抽一間</button>`
@@ -2078,12 +2525,15 @@
               </article>`
             : filtered
                 .map((r) => {
+                  const rKey = getRestKey(r);
+                  const isWished = !!wishMap[rKey];
+                  const isVisited = !!visitMap[rKey];
                   const fallbackMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
                     `${r.jpName} ${r.city} ${r.subDistrict}`
                   )}`;
                   const mapHref = r.mapsUrl || fallbackMaps;
                   return `
-                    <article class="rest-card">
+                    <article class="rest-card${isVisited ? " is-visited" : ""}">
                       <div class="rest-top-tags">
                         ${day1Unlocked ? `<span class="rest-tag rest-tag-district">${escapeHtml(r.district)}</span>` : ""}
                         <span class="rest-tag rest-tag-cuisine">${escapeHtml(r.cuisine)}</span>
@@ -2099,6 +2549,14 @@
                       ${r.mustOrder ? `<div class="rest-dish"><strong>推薦必點：</strong>${escapeHtml(r.mustOrder)}</div>` : ""}
                       ${r.review ? `<p class="rest-note">${escapeHtml(r.review)}</p>` : ""}
                       ${r.hours ? `<p class="rest-note" style="font-size:12px;color:var(--ink-muted);margin-top:-4px;">⏰ ${escapeHtml(r.hours)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}</p>` : ""}
+                      <div class="rest-personal-row">
+                        <button type="button" class="rest-mark-btn is-wish-btn${isWished ? " is-on" : ""}" data-toggle-rest-wish="${escapeHtml(rKey)}" aria-pressed="${isWished ? "true" : "false"}">
+                          ${isWished ? "❤️ 已收藏" : "🤍 想去"}
+                        </button>
+                        <button type="button" class="rest-mark-btn is-visit-btn${isVisited ? " is-on" : ""}" data-toggle-rest-visit="${escapeHtml(rKey)}" aria-pressed="${isVisited ? "true" : "false"}">
+                          ${isVisited ? "🥢 已插旗 ✓" : "🥢 標記插旗"}
+                        </button>
+                      </div>
                       <div class="rest-actions">
                         <span class="rest-source">${escapeHtml(r.sourceTag)}</span>
                         <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="btn-soft-orange">📍 Google Maps 開啟 ↗</a>
@@ -2429,15 +2887,38 @@
     pill.classList.add("is-ready");
   }
 
-  // 頂部水彩閱讀進度條（純 GPU transform: scaleX）
+  // 頂部水彩閱讀進度條＋捲動視差深度（純 GPU transform，零版面抖動）
   function updateScrollProgress() {
     const bar = document.getElementById("scroll-progress-bar");
-    if (!bar) return;
     const doc = document.documentElement;
+    const scrollY = window.scrollY || 0;
     const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
-    const ratio = maxScroll > 20 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    bar.style.opacity = ratio > 0.01 ? "1" : "0";
+    const ratio = maxScroll > 20 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
+    if (bar) {
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      bar.style.opacity = ratio > 0.01 ? "1" : "0";
+    }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const shift = Math.max(-8, Math.min(16, scrollY * 0.065));
+    const activePanel = document.querySelector(".tab-panel.is-active");
+    if (activePanel) {
+      const media = activePanel.querySelector(".hero-journal-img, .polaroid-photo");
+      if (media) media.style.setProperty("--parallax-y", `${shift.toFixed(1)}px`);
+      const compass = activePanel.querySelector(".compass-badge svg");
+      if (compass) compass.style.setProperty("--compass-rot", `${(ratio * 45).toFixed(1)}deg`);
+    }
+  }
+
+  // 水彩點擊墨暈漣漪（Touch / Click Ink Wash Ripple）
+  function spawnInkRipple(e) {
+    if (!e || typeof e.clientX !== "number") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dot = document.createElement("span");
+    dot.className = "ink-ripple-dot";
+    dot.style.left = `${e.clientX}px`;
+    dot.style.top = `${e.clientY}px`;
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 600);
   }
 
   // Papercraft 捲動折頁浮現（僅對視窗下方尚未進入的卡片套用，首屏立即可見絕不閃爍）
@@ -2957,7 +3438,7 @@
       const card = cardIdx >= 0 ? dayObj.cards[cardIdx] : null;
       if (!card) return;
 
-      if (!isTimeUnlocked(card.unlockAt)) {
+      if (!isTimeUnlocked(card.unlockAt) && !isCardForceUnlocked(card.id)) {
         const lockEl = document.querySelector(`[data-lock-target="${cardId}"]`);
         if (lockEl) {
           lockEl.classList.remove("lock-wobble");
@@ -3094,10 +3575,14 @@
       return;
     }
 
-    // Day 8 盲盒丟包小挑戰：回到酒店揭曉剛才被丟包在哪一站（折疊彩蛋）
+    // Day 8 盲盒丟包小挑戰：回到酒店揭曉剛才被丟包在哪一站（折疊彩蛋，持久化＋雲端同步）
     if (target.dataset.toggleDropoffSpoiler) {
       const cardId = target.dataset.toggleDropoffSpoiler;
-      state.dropoffSpoilerOpen[cardId] = !state.dropoffSpoilerOpen[cardId];
+      if (!state.persisted.dropoffSpoilerOpen) state.persisted.dropoffSpoilerOpen = {};
+      const nextOpen = !state.persisted.dropoffSpoilerOpen[cardId];
+      state.persisted.dropoffSpoilerOpen[cardId] = nextOpen;
+      state.dropoffSpoilerOpen[cardId] = nextOpen;
+      saveState();
       renderQuestsTab();
       return;
     }
@@ -3494,6 +3979,46 @@
       return;
     }
 
+    if (target.dataset.restWishonly) {
+      state.restWishlistOnly = !state.restWishlistOnly;
+      renderKitTab();
+      return;
+    }
+
+    if (target.dataset.restVisitonly) {
+      state.restVisitedOnly = !state.restVisitedOnly;
+      renderKitTab();
+      return;
+    }
+
+    if (target.dataset.toggleRestWish) {
+      const rKey = target.dataset.toggleRestWish;
+      if (!state.persisted.restWishlist) state.persisted.restWishlist = {};
+      const next = !state.persisted.restWishlist[rKey];
+      if (next) state.persisted.restWishlist[rKey] = true;
+      else delete state.persisted.restWishlist[rKey];
+      spawnInkRipple(e);
+      if (next) spawnMagicSparkles(e, target, 6);
+      saveState();
+      renderKitTab();
+      showToast(next ? "❤️ 已加入想去清單" : "已取消收藏");
+      return;
+    }
+
+    if (target.dataset.toggleRestVisit) {
+      const rKey = target.dataset.toggleRestVisit;
+      if (!state.persisted.restVisited) state.persisted.restVisited = {};
+      const next = !state.persisted.restVisited[rKey];
+      if (next) state.persisted.restVisited[rKey] = true;
+      else delete state.persisted.restVisited[rKey];
+      spawnInkRipple(e);
+      if (next) spawnMagicSparkles(e, target, 8);
+      saveState();
+      renderKitTab();
+      showToast(next ? "🥢 已插旗！味蕾足跡 +1" : "已取消插旗");
+      return;
+    }
+
     if (target.dataset.restSort) {
       state.restBudgetSort = state.restBudgetSort === target.dataset.restSort ? "default" : target.dataset.restSort;
       renderKitTab();
@@ -3505,11 +4030,637 @@
       state.restDistrict = "全部";
       state.restCuisine = "全部";
       state.restWalkInOnly = false;
+      state.restWishlistOnly = false;
+      state.restVisitedOnly = false;
       state.restBudgetSort = "default";
       renderKitTab();
       return;
     }
+
+    // 策劃人空投紙條展開／收合
+    if (target.dataset.togglePlannerNote) {
+      spawnInkRipple(e);
+      state.plannerNoteCollapsed = !state.plannerNoteCollapsed;
+      renderBaseTab();
+      return;
+    }
+
+    // Day 4 神戶盲測星級評分（點擊同顆星可取消）
+    if (target.dataset.kobeStar) {
+      const starVal = Number(target.dataset.kobeStar) || 0;
+      if (!state.persisted.kobeChallenge) {
+        state.persisted.kobeChallenge = { item: "", rating: 0, review: "" };
+      }
+      const prev = Number(state.persisted.kobeChallenge.rating) || 0;
+      const nextRating = prev === starVal ? 0 : starVal;
+      state.persisted.kobeChallenge.rating = nextRating;
+      spawnInkRipple(e);
+      if (nextRating > 0) spawnMagicSparkles(e, target, 5 + nextRating);
+      saveState();
+      renderQuestsTab();
+      return;
+    }
+
+    if (target.dataset.lockedWrapped) {
+      target.classList.remove("lock-wobble");
+      void target.offsetWidth;
+      target.classList.add("lock-wobble");
+      showToast("🔒 策劃人還在秘密趕工這份壓軸驚喜！收到通知後再回來拆封 🍊");
+      return;
+    }
+
+    // Day 9 機場壓軸彩蛋：動態 N 頁水彩插畫繪本總回顧
+    if (target.dataset.openWrapped) {
+      if (!isWrappedReviewUnlocked()) {
+        showToast("🔒 這份神秘驚喜尚未解封，先保密喔！");
+        return;
+      }
+      openWrappedModal(0);
+      return;
+    }
+
+    if (target.dataset.closeWrapped) {
+      closeWrappedModal();
+      return;
+    }
+
+    if (target.dataset.wrappedNav) {
+      const delta = Number(target.dataset.wrappedNav) || 0;
+      stepWrappedPage(delta);
+      return;
+    }
+
+    if (target.dataset.wrappedGoto !== undefined) {
+      const idx = Number(target.dataset.wrappedGoto);
+      const total = getReviewPages().length;
+      if (!isNaN(idx) && total > 0) {
+        state.wrappedPage = Math.max(0, Math.min(total - 1, idx));
+        renderWrappedModal();
+      }
+      return;
+    }
   });
+
+  // 即時防抖輸入儲存（Day 4 神戶盲測食評 ＋ Day 1–9 每晚三個感恩瞬間）
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el || !el.dataset) return;
+
+    if (el.dataset.kobeField) {
+      const field = el.dataset.kobeField;
+      if (!state.persisted.kobeChallenge) {
+        state.persisted.kobeChallenge = { item: "", rating: 0, review: "" };
+      }
+      state.persisted.kobeChallenge[field] = String(el.value || "");
+      saveState();
+      const hint = document.getElementById("kobe-save-hint");
+      if (hint) hint.textContent = isWriteProtectedMode() ? "預覽暫存 ✦" : "已自動儲存 ✦";
+      return;
+    }
+
+    if (el.dataset.gratitudeDay && el.dataset.gratitudeIdx !== undefined) {
+      const dayKey = el.dataset.gratitudeDay;
+      const idx = Number(el.dataset.gratitudeIdx);
+      if (isNaN(idx) || idx < 0 || idx > 2) return;
+      if (!state.persisted.gratitudeNotes) state.persisted.gratitudeNotes = {};
+      if (!Array.isArray(state.persisted.gratitudeNotes[dayKey])) {
+        state.persisted.gratitudeNotes[dayKey] = ["", "", ""];
+      }
+      state.persisted.gratitudeNotes[dayKey][idx] = String(el.value || "");
+      saveState();
+      const hint = document.getElementById(`gratitude-save-hint-${dayKey}`);
+      if (hint) hint.textContent = isWriteProtectedMode() ? "預覽暫存 ✦" : "已自動儲存 ✦";
+    }
+  });
+
+  // =========================================================================
+  // Day 9 機場壓軸彩蛋：動態 N 頁水彩插畫繪本引擎（讀取 ./assets/review/review-data.json）
+  // =========================================================================
+  const REVIEW_BOOK_CACHE_KEY = "kansai_review_book_v1";
+  const FALLBACK_REVIEW_BOOK = {
+    unlocked: false,
+    title: "《橘光關西・九日漫遊畫冊》",
+    subtitle: "2026.12.22 – 2026.12.30",
+    pages: [
+      {
+        layout: "center",
+        image: "",
+        kicker: "KIX BOARDING GATE · TIME CAPSULE",
+        title: "《橘光關西・九日漫遊回顧》",
+        quote: "登機前最後一點安靜時光，我們把你這九天的碎片悄悄裝訂成冊。",
+        body: "點右下角「下一頁」或往左滑動開始翻閱 ✦",
+        tags: ["2026.12.22 – 12.30", "9 Days Solo"]
+      },
+      {
+        layout: "bottom",
+        image: "",
+        kicker: "CHAPTER 01 · FOOTPRINTS",
+        title: "九日關西足跡",
+        showAutoData: "footprints",
+        tags: ["大阪・北濱", "海之京都", "神戶港灣", "嵐山竹林", "宇治茶香", "清水寺晨光"]
+      },
+      {
+        layout: "bottom",
+        image: "",
+        kicker: "CHAPTER 02 · TASTE MEMORIES",
+        title: "關西味蕾記憶",
+        showAutoData: "taste"
+      },
+      {
+        layout: "bottom",
+        image: "",
+        kicker: "CHAPTER 03 · GRATITUDE STARLIGHT",
+        title: "九晚感恩星光碎片",
+        showAutoData: "gratitude"
+      },
+      {
+        layout: "bottom",
+        image: "",
+        kicker: "CHAPTER 04 · YOUR TRAVELLER PORTRAIT",
+        title: "你的關西專屬旅人畫像",
+        showAutoData: "persona"
+      },
+      {
+        layout: "keepsake",
+        image: "",
+        kicker: "2026.12 關西獨旅紀念",
+        title: "珍藏旅人紀念卡",
+        showAutoData: "keepsake"
+      }
+    ]
+  };
+
+  function loadReviewBookCache() {
+    try {
+      const raw = localStorage.getItem(REVIEW_BOOK_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.pages) && parsed.pages.length) return parsed;
+      }
+    } catch (_) {}
+    return FALLBACK_REVIEW_BOOK;
+  }
+
+  let reviewBookData = loadReviewBookCache();
+
+  async function fetchReviewBookJson() {
+    if (typeof fetch === "undefined") return;
+    try {
+      const res = await fetch("./assets/review/review-data.json", { cache: "no-store" });
+      if (!res || !res.ok) return;
+      const parsed = await res.json();
+      if (parsed && Array.isArray(parsed.pages) && parsed.pages.length) {
+        const changed = JSON.stringify(parsed) !== JSON.stringify(reviewBookData);
+        reviewBookData = parsed;
+        try {
+          localStorage.setItem(REVIEW_BOOK_CACHE_KEY, JSON.stringify(parsed));
+        } catch (_) {}
+        if (changed && !isTypingInFormField()) {
+          if (state.activeTab === "quests" && state.selectedDay === 9) renderQuestsTab();
+          if (state.wrappedOpen) renderWrappedModal();
+        }
+      }
+    } catch (_) {
+      // 離線時沿用 localStorage / Service Worker 快取的 reviewBookData
+    }
+  }
+
+  function isWrappedReviewActuallyUnlocked() {
+    const jsonUnlocked = !!(reviewBookData && reviewBookData.unlocked === true);
+    const remoteUnlocked = isCardForceUnlocked("d9-review") || isCardForceUnlocked("d9-wrapped");
+    return jsonUnlocked || remoteUnlocked;
+  }
+
+  function isWrappedReviewUnlocked() {
+    if (state.previewMode) return true;
+    return isWrappedReviewActuallyUnlocked();
+  }
+
+  function getReviewPages() {
+    if (reviewBookData && Array.isArray(reviewBookData.pages) && reviewBookData.pages.length) {
+      return reviewBookData.pages;
+    }
+    return FALLBACK_REVIEW_BOOK.pages;
+  }
+
+  function getWrappedSvgArt(pageIdx) {
+    const idx = pageIdx % 5;
+    if (idx === 0) {
+      return `
+        <svg viewBox="0 0 260 124" class="wrapped-art-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="wrGlow0" cx="50%" cy="62%" r="52%">
+              <stop offset="0%" stop-color="#F6B882" stop-opacity="0.72"/>
+              <stop offset="65%" stop-color="#E9A7A5" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#FBF3E8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="130" cy="70" rx="112" ry="48" fill="url(#wrGlow0)"/>
+          <path d="M26 94 Q85 80 130 88 T234 84" fill="none" stroke="#688FB5" stroke-width="2" stroke-dasharray="4 5" opacity="0.55"/>
+          <circle cx="130" cy="60" r="24" fill="#D9755B" opacity="0.22"/>
+          <circle cx="130" cy="60" r="15" fill="#D9755B" opacity="0.55"/>
+          <path d="M44 78 Q122 26 202 32" fill="none" stroke="#D9755B" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>
+          <path d="M196 26 L216 31 L201 40 L203 32 Z" fill="#D9755B"/>
+        </svg>
+      `;
+    }
+    if (idx === 1) {
+      return `
+        <svg viewBox="0 0 260 112" class="wrapped-art-svg" aria-hidden="true">
+          <ellipse cx="70" cy="64" rx="54" ry="32" fill="#688FB5" opacity="0.14"/>
+          <ellipse cx="192" cy="58" rx="56" ry="32" fill="#8DAA8E" opacity="0.16"/>
+          <path d="M32 80 C74 32, 118 92, 158 50 S212 32, 232 64" fill="none" stroke="#D9755B" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>
+          <circle cx="32" cy="80" r="5" fill="#D9755B"/>
+          <circle cx="96" cy="62" r="5" fill="#688FB5"/>
+          <circle cx="158" cy="50" r="5" fill="#E9A7A5"/>
+          <circle cx="232" cy="64" r="5.5" fill="#8DAA8E"/>
+          <path d="M144 26 Q158 30 172 26 M148 32 H168 M152 28 V42 M164 28 V42" fill="none" stroke="#BE5D44" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+    if (idx === 2) {
+      return `
+        <svg viewBox="0 0 260 110" class="wrapped-art-svg" aria-hidden="true">
+          <ellipse cx="130" cy="66" rx="88" ry="34" fill="#E9A7A5" opacity="0.18"/>
+          <path d="M88 60 H172 Q170 92 130 92 Q90 92 88 60 Z" fill="#FFFDF8" stroke="#D9755B" stroke-width="2.4"/>
+          <path d="M108 92 H152" stroke="#BE5D44" stroke-width="3" stroke-linecap="round"/>
+          <path d="M110 44 Q106 34 112 26 M130 41 Q126 30 132 20 M150 44 Q146 34 152 26" fill="none" stroke="#D9755B" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+          <path d="M74 54 L184 40" stroke="#6C5D52" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+    if (idx === 3) {
+      return `
+        <svg viewBox="0 0 260 104" class="wrapped-art-svg" aria-hidden="true">
+          <ellipse cx="130" cy="52" rx="96" ry="36" fill="#688FB5" opacity="0.14"/>
+          <path d="M138 20 A24 24 0 1 0 156 64 A19 19 0 1 1 138 20 Z" fill="#E8A94F" opacity="0.82"/>
+          <text x="72" y="42" font-size="14" fill="#D9755B">✦</text>
+          <text x="184" y="38" font-size="16" fill="#D9755B">✧</text>
+          <text x="92" y="78" font-size="12" fill="#688FB5">✦</text>
+          <text x="172" y="76" font-size="13" fill="#8DAA8E">✦</text>
+        </svg>
+      `;
+    }
+    return `
+      <svg viewBox="0 0 260 110" class="wrapped-art-svg" aria-hidden="true">
+        <circle cx="130" cy="55" r="42" fill="#D9755B" opacity="0.13"/>
+        <circle cx="130" cy="55" r="30" fill="none" stroke="#D9755B" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <circle cx="130" cy="55" r="20" fill="#FFFDF8" stroke="#688FB5" stroke-width="1.8"/>
+        <polygon points="130,36 136,55 130,74 124,55" fill="#D9755B" opacity="0.82"/>
+        <circle cx="130" cy="55" r="3.5" fill="#FFFDF8"/>
+      </svg>
+    `;
+  }
+
+  function parseWrappedKeywords(rawStr) {
+    const list = String(rawStr || "")
+      .split(/[、,，·\/|\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (list.length >= 3) return list.slice(0, 3);
+    const defaults = ["追著橘光", "自在步調", "溫柔勇敢"];
+    while (list.length < 3) list.push(defaults[list.length]);
+    return list;
+  }
+
+  function buildWrappedReviewProfile() {
+    const title = (plannerData.reviewTitle || "").trim() || "追著冬日橘光的獨行漫遊者";
+    const keywords = parseWrappedKeywords(plannerData.reviewKeywords);
+    const summary =
+      (plannerData.reviewSummary || "").trim() ||
+      "這九天裡，你沒有急著把地圖上的每個景點都打勾，而是學會把時間留給海風、咖啡香、古都清晨與真實的自己。一個人出發需要一點勇氣，而你走得既溫柔又篤定——願這段關西冬日的暖橘色微光，成為往後日子裡隨時能替你充電的底氣。";
+    const closing =
+      (plannerData.reviewClosing || "").trim() ||
+      "九天的故事先收進手帳，下一次想念海風與抹茶時，再隨時打開翻一翻。🍊";
+    return { title, keywords, summary, closing };
+  }
+
+  function renderWrappedAutoBlock(kind, persisted, profile) {
+    if (kind === "footprints") {
+      const openedCardsCount = Object.values(persisted.openedCards || {}).filter(Boolean).length;
+      const totalCardsCount = window.DAYS_DATA.reduce((sum, d) => sum + d.cards.length, 0);
+      const stampedDaysCount = Object.keys(persisted.stampedDays || {}).filter(
+        (k) => k.startsWith("day") && k !== "day0" && persisted.stampedDays[k]
+      ).length;
+      const dropoffCard = (window.DAYS_DATA.find((d) => d.day === 8) || { cards: [] }).cards.find(
+        (c) => c.id === "day8_bonus_dropoff"
+      );
+      const dropoffStops = persisted.dropoffResults && persisted.dropoffResults.day8_bonus_dropoff;
+      const dropoffLot =
+        dropoffCard && dropoffCard.blindDropoff && dropoffStops
+          ? dropoffCard.blindDropoff.lots.find((l) => l.stops === dropoffStops)
+          : null;
+      return `
+        <div class="wrapped-stat-grid">
+          <div class="wrapped-stat-card">
+            <strong>${openedCardsCount}</strong>
+            <span>已展開關卡卡（共 ${totalCardsCount} 張）</span>
+          </div>
+          <div class="wrapped-stat-card">
+            <strong>${stampedDaysCount} / 9</strong>
+            <span>專屬旅程郵戳</span>
+          </div>
+        </div>
+        ${
+          dropoffLot
+            ? `<div class="wrapped-dropoff-badge">
+                <span class="wrapped-mini-kicker">🎲 Day 8 盲盒丟包戰績</span>
+                <p>你勇敢抽中了「伏見稻荷後再過 <strong>${dropoffLot.stops} 站</strong>」→ 落點 <strong>${escapeHtml(dropoffLot.station)}</strong>（${escapeHtml(dropoffLot.distance)}）！</p>
+              </div>`
+            : ""
+        }
+      `;
+    }
+
+    if (kind === "taste") {
+      const visitedRests = window.RESTAURANTS.filter(
+        (r) => !!(persisted.restVisited && persisted.restVisited[getRestKey(r)])
+      );
+      const wishedCount = window.RESTAURANTS.filter(
+        (r) => !!(persisted.restWishlist && persisted.restWishlist[getRestKey(r)])
+      ).length;
+      const kobe = persisted.kobeChallenge || { item: "", rating: 0, review: "" };
+      const hasKobeEntry = Boolean(
+        (kobe.item && kobe.item.trim()) || Number(kobe.rating) > 0 || (kobe.review && kobe.review.trim())
+      );
+      return `
+        ${
+          visitedRests.length > 0
+            ? `<div class="wrapped-food-badges">
+                ${visitedRests
+                  .map((r) => `<span class="wrapped-food-pill">🥢 ${escapeHtml(r.zhName || r.jpName)}</span>`)
+                  .join("")}
+              </div>`
+            : wishedCount > 0
+            ? `<p class="wrapped-copy" style="margin-top:8px;">你在清單裡悄悄收藏了 <strong>❤️ ${wishedCount} 間</strong>想吃的店，留給下次再來關西！</p>`
+            : ""
+        }
+        ${
+          hasKobeEntry
+            ? `<div class="wrapped-kobe-card">
+                <span class="wrapped-kobe-tape" aria-hidden="true"></span>
+                <span class="wrapped-mini-kicker">🎄 Day 4 神戶盲測食評小卡</span>
+                <div class="wrapped-kobe-item">${escapeHtml(kobe.item.trim() || "神戶街頭未知味道挑戰")}</div>
+                ${
+                  Number(kobe.rating) > 0
+                    ? `<div class="wrapped-kobe-stars">${"★".repeat(Number(kobe.rating))}${"☆".repeat(5 - Number(kobe.rating))} <span>${Number(kobe.rating)}/5</span></div>`
+                    : ""
+                }
+                ${
+                  kobe.review && kobe.review.trim()
+                    ? `<p class="wrapped-kobe-review">「${escapeHtml(kobe.review.trim())}」</p>`
+                    : ""
+                }
+              </div>`
+            : ""
+        }
+      `;
+    }
+
+    if (kind === "gratitude") {
+      const gratitudeItems = [];
+      for (let d = 1; d <= 9; d++) {
+        const arr = (persisted.gratitudeNotes && persisted.gratitudeNotes[`day${d}`]) || [];
+        arr.forEach((line) => {
+          const clean = String(line || "").trim();
+          if (clean) gratitudeItems.push({ day: d, text: clean });
+        });
+      }
+      if (!gratitudeItems.length) {
+        return `<div class="wrapped-gratitude-empty"><p>即使沒有把每晚的心事都打成文字，那些在海風、煙花、岩館與茶香裡讓你微笑的片刻，早就悄悄收進心裡最柔軟的角落了。</p></div>`;
+      }
+      return `
+        <div class="wrapped-gratitude-scroll">
+          ${gratitudeItems
+            .map(
+              (item) => `
+            <div class="wrapped-gratitude-strip">
+              <span class="wrapped-gratitude-day">Day ${item.day}</span>
+              <p class="wrapped-gratitude-text">${escapeHtml(item.text)}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    if (kind === "persona") {
+      return `
+        <div class="wrapped-persona-label">你的 2026 關西專屬旅人稱號</div>
+        <h3 class="wrapped-persona-title">「${escapeHtml(profile.title)}」</h3>
+        <div class="wrapped-keyword-row">
+          ${profile.keywords.map((kw, i) => `<span class="wrapped-kw-chip kw-${i}">✦ ${escapeHtml(kw)}</span>`).join("")}
+        </div>
+        <div class="wrapped-summary-paper">
+          <p>${escapeHtml(profile.summary).replace(/\n/g, "<br>")}</p>
+        </div>
+        <p class="wrapped-closing-line">${escapeHtml(profile.closing)}</p>
+      `;
+    }
+
+    return "";
+  }
+
+  function renderWrappedModal() {
+    const overlay = document.getElementById("wrapped-overlay");
+    const shell = document.getElementById("wrapped-shell");
+    if (!overlay || !shell) return;
+    if (!state.wrappedOpen) {
+      overlay.hidden = true;
+      return;
+    }
+    overlay.hidden = false;
+
+    const pages = getReviewPages();
+    const totalPages = pages.length;
+    const p = Math.max(0, Math.min(totalPages - 1, state.wrappedPage));
+    state.wrappedPage = p;
+    const page = pages[p] || {};
+    const persisted = state.persisted || emptyPersisted();
+    const profile = buildWrappedReviewProfile();
+
+    // 預載下一頁客製插圖，翻頁零延遲
+    const nextPage = pages[p + 1];
+    if (nextPage && nextPage.image) {
+      const preload = new Image();
+      preload.src = nextPage.image;
+    }
+
+    const hasImage = Boolean(page.image && String(page.image).trim());
+    const layout = page.layout || "bottom";
+    const autoBlockHtml = page.showAutoData ? renderWrappedAutoBlock(page.showAutoData, persisted, profile) : "";
+
+    const dirClass = state.wrappedDir === "prev" ? " is-book-prev" : state.wrappedDir === "next" ? " is-book-next" : "";
+    let slideHtml = "";
+    if (layout === "keepsake" || page.showAutoData === "keepsake") {
+      const keepsakeTitle = (page.keepsakeTitle || "").trim() || profile.title;
+      const keepsakeKeywords =
+        Array.isArray(page.tags) && page.tags.length ? page.tags.slice(0, 4) : profile.keywords;
+      slideHtml = `
+        <div class="wrapped-slide is-keepsake-slide${dirClass}">
+          <div class="wrapped-keepsake-card">
+            <span class="wrapped-keepsake-tape" aria-hidden="true"></span>
+            <div class="wrapped-keepsake-top">
+              <span class="wrapped-keepsake-year">${escapeHtml(page.kicker || "2026.12 關西獨旅紀念")}</span>
+              <span class="wrapped-keepsake-seal" aria-hidden="true">${POSTMARK_SVG}</span>
+            </div>
+            ${
+              hasImage
+                ? `<div class="wrapped-keepsake-art-wrap"><img src="${escapeHtml(page.image)}" alt="${escapeHtml(page.title || "關西紀念插畫")}" class="wrapped-keepsake-art" onerror="this.parentElement.style.display='none'" /></div>`
+                : ""
+            }
+            <div class="wrapped-keepsake-script">Kansai Glow · 9 Days</div>
+            <h3 class="wrapped-keepsake-title">${escapeHtml(keepsakeTitle)}</h3>
+            <div class="wrapped-keyword-row" style="margin:10px 0 14px;">
+              ${keepsakeKeywords.map((kw, i) => `<span class="wrapped-kw-chip kw-${i % 3}">✦ ${escapeHtml(kw)}</span>`).join("")}
+            </div>
+            <div class="wrapped-keepsake-dots" aria-label="九日旅程圓點">
+              ${window.DAYS_DATA.map((d) => {
+                const lit = !!persisted.stampedDays[`day${d.day}`];
+                return `<span class="wrapped-k-dot ${lit ? "is-lit" : ""}">${d.day}</span>`;
+              }).join("")}
+            </div>
+            ${page.body ? `<p class="wrapped-copy" style="font-size:13.5px;margin-bottom:10px;">${escapeHtml(page.body).replace(/\n/g, "<br>")}</p>` : ""}
+            <p class="wrapped-keepsake-footer">Osaka · Ine & Amanohashidate · Kobe · Kyoto<br>2026.12.22 – 2026.12.30</p>
+          </div>
+          <p class="wrapped-screenshot-tip">可以截圖把這張旅人卡收進相簿 📸</p>
+        </div>
+      `;
+    } else if (hasImage) {
+      // 真插畫繪本模式：純畫面插圖鋪底＋奶油色水彩漸層疊加清晰 HTML/CSS 文字與標籤
+      slideHtml = `
+        <div class="wrapped-slide is-storybook-slide is-layout-${escapeHtml(layout)}${dirClass}">
+          <div class="storybook-frame">
+            <img src="${escapeHtml(page.image)}" alt="${escapeHtml(page.title || `第 ${p + 1} 頁插畫`)}" class="storybook-art-img" onerror="this.style.display='none'" />
+            <div class="storybook-text-scrim is-layout-${escapeHtml(layout)}">
+              ${page.kicker ? `<span class="wrapped-kicker">${escapeHtml(page.kicker)}</span>` : ""}
+              ${page.title ? `<h3 class="storybook-title">${escapeHtml(page.title)}</h3>` : ""}
+              ${page.quote ? `<blockquote class="storybook-quote">「${escapeHtml(page.quote)}」</blockquote>` : ""}
+              ${page.body ? `<p class="storybook-body">${escapeHtml(page.body).replace(/\n/g, "<br>")}</p>` : ""}
+              ${
+                Array.isArray(page.tags) && page.tags.length
+                  ? `<div class="wrapped-coord-cloud">${page.tags
+                      .map((t) => `<span class="wrapped-coord-chip">${escapeHtml(t)}</span>`)
+                      .join("")}</div>`
+                  : ""
+              }
+              ${autoBlockHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      // 無客製圖檔時的離線水彩 SVG 保底繪本頁
+      slideHtml = `
+        <div class="wrapped-slide is-svg-slide${dirClass}">
+          ${getWrappedSvgArt(p)}
+          ${page.kicker ? `<span class="wrapped-kicker">${escapeHtml(page.kicker)}</span>` : ""}
+          ${p === 0 ? `<h2 class="wrapped-cover-script">Kansai Glow</h2>` : ""}
+          ${page.title ? `<h3 class="wrapped-title">${escapeHtml(page.title)}</h3>` : ""}
+          ${page.quote ? `<blockquote class="storybook-quote">「${escapeHtml(page.quote)}」</blockquote>` : ""}
+          ${page.body ? `<p class="wrapped-copy">${escapeHtml(page.body).replace(/\n/g, "<br>")}</p>` : ""}
+          ${
+            Array.isArray(page.tags) && page.tags.length
+              ? `<div class="wrapped-coord-cloud">${page.tags
+                  .map((t) => `<span class="wrapped-coord-chip">${escapeHtml(t)}</span>`)
+                  .join("")}</div>`
+              : ""
+          }
+          ${autoBlockHtml}
+        </div>
+      `;
+    }
+
+    shell.innerHTML = `
+      <div class="wrapped-top-bar">
+        <div class="wrapped-progress-bars" style="grid-template-columns:repeat(${totalPages}, 1fr);" role="tablist" aria-label="繪本進度">
+          ${Array.from({ length: totalPages })
+            .map(
+              (_, idx) => `
+            <button type="button" class="wrapped-seg ${idx < p ? "is-done" : idx === p ? "is-current" : ""}" data-wrapped-goto="${idx}" aria-label="第 ${idx + 1} 頁"></button>
+          `
+            )
+            .join("")}
+        </div>
+        <button type="button" class="wrapped-close-btn" data-close-wrapped="1" aria-label="關閉關西九日回顧">✕</button>
+      </div>
+
+      <div class="wrapped-stage">
+        <button type="button" class="wrapped-tap-zone is-left" data-wrapped-nav="-1" aria-label="上一頁"></button>
+        <button type="button" class="wrapped-tap-zone is-right" data-wrapped-nav="1" aria-label="下一頁"></button>
+        <div class="wrapped-stage-content">${slideHtml}</div>
+      </div>
+
+      <div class="wrapped-bottom-controls">
+        <button type="button" class="btn-secondary wrapped-nav-btn" data-wrapped-nav="-1" ${p === 0 ? "disabled" : ""}>← 上一頁</button>
+        <span class="wrapped-page-counter">${p + 1} / ${totalPages}</span>
+        ${
+          p < totalPages - 1
+            ? `<button type="button" class="btn-primary wrapped-nav-btn" data-wrapped-nav="1">下一頁 →</button>`
+            : `<button type="button" class="btn-primary wrapped-nav-btn" data-close-wrapped="1">收進心裡 🍊</button>`
+        }
+      </div>
+    `;
+  }
+
+  function openWrappedModal(startPage) {
+    const total = getReviewPages().length;
+    state.wrappedOpen = true;
+    state.wrappedDir = "";
+    state.wrappedPage = typeof startPage === "number" ? Math.max(0, Math.min(total - 1, startPage)) : 0;
+    document.body.style.overflow = "hidden";
+    renderWrappedModal();
+  }
+
+  function closeWrappedModal() {
+    state.wrappedOpen = false;
+    state.wrappedDir = "";
+    document.body.style.overflow = "";
+    const overlay = document.getElementById("wrapped-overlay");
+    if (overlay) overlay.hidden = true;
+  }
+
+  function stepWrappedPage(delta) {
+    const total = getReviewPages().length;
+    const next = state.wrappedPage + delta;
+    if (next < 0) return;
+    if (next >= total) {
+      closeWrappedModal();
+      return;
+    }
+    state.wrappedDir = delta < 0 ? "prev" : "next";
+    state.wrappedPage = next;
+    renderWrappedModal();
+  }
+
+  // 繪本全螢幕左右滑動翻頁手勢（支援 iPhone Safari 單手翻頁）
+  let wrappedTouchStartX = 0;
+  let wrappedTouchStartY = 0;
+  const wrappedOverlayEl = document.getElementById("wrapped-overlay");
+  if (wrappedOverlayEl) {
+    wrappedOverlayEl.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!state.wrappedOpen || !e.touches || !e.touches[0]) return;
+        wrappedTouchStartX = e.touches[0].clientX;
+        wrappedTouchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    wrappedOverlayEl.addEventListener(
+      "touchend",
+      (e) => {
+        if (!state.wrappedOpen || !e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - wrappedTouchStartX;
+        const dy = e.changedTouches[0].clientY - wrappedTouchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepWrappedPage(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+  }
 
   // 點擊遮罩空白處關閉彈窗
   document.getElementById("jp-modal").addEventListener("click", (e) => {
@@ -3535,7 +4686,7 @@
       }
     };
     state.countdownInterval = setInterval(() => {
-      const diff = targetMs - Date.now();
+      const diff = targetMs - getNowMs();
       if (diff <= 0) {
         stopCountdownTicker();
         if (state.activeTab === "quests") renderQuestsTab();
@@ -3620,10 +4771,29 @@
     }
   }
 
-  // 初始化
+  // 恢復連線時自動補傳尚未同步的進度並重新拉取策劃人空投檔與繪本清單
+  window.addEventListener("online", () => {
+    fetchPlannerFromFirestore();
+    fetchReviewBookJson();
+    if (!isWriteProtectedMode() && hasPendingSync()) {
+      pushProgressToFirestore();
+    } else {
+      fetchProgressFromFirestore();
+    }
+  });
+
+  // 初始化：先秒速渲染 localStorage，再背景同步 Firestore 雙文件與繪本清單
   detectInAppBrowser();
   registerServiceWorker();
+  document.addEventListener("click", (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest(".btn-primary, .quick-tile, .kit-menu-card")) {
+      spawnInkRipple(ev);
+    }
+  });
   window.addEventListener("scroll", updateScrollProgress, { passive: true });
   window.addEventListener("resize", syncNavPill, { passive: true });
   renderActiveTab();
+  fetchPlannerFromFirestore();
+  fetchProgressFromFirestore();
+  fetchReviewBookJson();
 })();

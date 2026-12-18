@@ -1,6 +1,6 @@
 // 《橘光關西・九日漫遊日誌》Service Worker（Cache-First 機上完全離線方案）
 // ⚠️ 每次修改任何程式碼、資料檔或圖片資產時，務必將下方 CACHE_VERSION 加 1！
-const CACHE_VERSION = "kansai-v17";
+const CACHE_VERSION = "kansai-v20";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -10,6 +10,7 @@ const PRECACHE_ASSETS = [
   "./restaurants.js",
   "./app.js",
   "./manifest.json",
+  "./assets/review/review-data.json",
   "./assets/hero-kansai.jpg",
   "./assets/wood-cardbox.jpg",
   "./assets/travel-kit-banner.jpg",
@@ -58,9 +59,15 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") return;
-
   const url = new URL(request.url);
+
+  // Firebase Firestore REST API 一律走 Network-Only（絕不快取 API 回應）
+  if (url.hostname === "firestore.googleapis.com") {
+    event.respondWith(fetch(request));
+    return;
+  }
+
+  if (request.method !== "GET") return;
 
   if (url.origin === self.location.origin) {
     const isAssetImage = /\.(png|jpe?g|webp|svg|gif|ico)$/i.test(url.pathname);

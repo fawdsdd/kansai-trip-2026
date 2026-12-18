@@ -5692,6 +5692,1256 @@ body.is-strike-lockdown .main-stage {
   margin: 0 auto;
 }
 
+/* ==========================================================================
+   Firestore 雲端同步互動元件：
+   策劃人空投紙條 / 餐廳收藏與插旗 / 神戶食評 / 三個感恩瞬間 / Day 9 6 頁總回顧
+   ========================================================================== */
+
+/* 1. 大本營：來自香港的即時紙條（貼著斜角和紙膠帶） */
+.planner-airdrop-card {
+  position: relative;
+  margin: 4px 0 14px;
+  padding: 14px 15px 13px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #FFFDF8 0%, #FDF1E2 100%);
+  border: 1.5px solid rgba(217, 117, 91, 0.34);
+  box-shadow: 0 10px 24px rgba(132, 82, 48, 0.11);
+}
+
+.planner-airdrop-tape {
+  position: absolute;
+  top: -9px;
+  right: 18px;
+  width: 68px;
+  height: 18px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(233, 167, 165, 0.56),
+    rgba(233, 167, 165, 0.56) 6px,
+    rgba(255, 252, 245, 0.72) 6px,
+    rgba(255, 252, 245, 0.72) 11px
+  );
+  border: 1px solid rgba(217, 117, 91, 0.2);
+  transform: rotate(7deg);
+  pointer-events: none;
+}
+
+.planner-airdrop-head {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.planner-airdrop-kicker {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--orange-deep);
+  letter-spacing: 0.02em;
+}
+
+.planner-airdrop-toggle {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(217, 117, 91, 0.1);
+}
+
+.planner-airdrop-body {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(190, 146, 110, 0.32);
+  font-family: var(--font-hand-zh);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* 2. 獨遊餐廳清單：「❤️ 想去」與「🥢 已插旗」按鈕與篩選標籤 */
+.filter-chip.chip-wish.is-active {
+  background: #D85A68;
+  border-color: #D85A68;
+  color: #FFFDF8;
+}
+
+.filter-chip.chip-visit.is-active {
+  background: #5E8762;
+  border-color: #5E8762;
+  color: #FFFDF8;
+}
+
+.rest-card.is-visited {
+  border-color: rgba(114, 152, 116, 0.45);
+  background: linear-gradient(180deg, #FFFDF9 0%, #F5FAF4 100%);
+}
+
+.rest-personal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.rest-mark-btn {
+  flex: 1 1 118px;
+  padding: 7px 11px;
+  border-radius: var(--radius-pill);
+  border: 1.2px solid rgba(162, 132, 102, 0.28);
+  background: rgba(251, 243, 232, 0.72);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.rest-mark-btn:active {
+  transform: scale(0.96);
+}
+
+.rest-mark-btn.is-wish-btn.is-on {
+  background: rgba(226, 104, 118, 0.14);
+  border-color: rgba(216, 90, 104, 0.48);
+  color: #B43846;
+}
+
+.rest-mark-btn.is-visit-btn.is-on {
+  background: rgba(114, 158, 118, 0.18);
+  border-color: rgba(94, 135, 98, 0.52);
+  color: #3B6640;
+}
+
+/* 3. 水彩手帳風輸入區（Day 4 神戶食評 ＋ Day 1–8 每晚三個感恩瞬間）
+   ⚠️ font-size 嚴格鎖定 16px，防止 iPhone Safari 點擊打字自動縮放！ */
+.journal-input-box {
+  margin-top: 14px;
+  margin-bottom: 14px;
+  padding: 14px 14px 13px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #FAF0E4 100%);
+  border: 1.4px dashed rgba(217, 117, 91, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.gratitude-box {
+  background: linear-gradient(160deg, #FFFDF9 0%, #FBF0E6 56%, #F4F7F3 100%);
+  border-color: rgba(217, 117, 91, 0.36);
+}
+
+.journal-input-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.journal-input-kicker {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-deep);
+}
+
+.journal-save-hint {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.journal-field-label {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.journal-text-input,
+.journal-textarea {
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.5;
+  font-family: var(--font-hand-zh);
+  color: var(--ink);
+  background: rgba(255, 253, 248, 0.94);
+  border: 1.2px solid rgba(162, 132, 102, 0.32);
+  border-radius: 12px;
+  padding: 9px 12px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.journal-text-input:focus,
+.journal-textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(217, 117, 91, 0.16);
+}
+
+.journal-textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+
+.kobe-star-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kobe-star-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.2px solid rgba(217, 117, 91, 0.28);
+  background: #FFFDF8;
+  color: rgba(162, 132, 102, 0.42);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease, color 160ms ease;
+}
+
+.kobe-star-btn.is-lit {
+  background: rgba(217, 117, 91, 0.16);
+  border-color: var(--orange);
+  color: var(--orange);
+  box-shadow: 0 3px 10px rgba(217, 117, 91, 0.24);
+}
+
+.kobe-star-btn:active {
+  transform: scale(0.9);
+}
+
+.kobe-star-label {
+  margin-left: 4px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-deep);
+}
+
+.kobe-star-label.is-muted {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.gratitude-foreshadow {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(217, 117, 91, 0.1);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--orange-deep);
+  font-style: italic;
+}
+
+.gratitude-inputs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gratitude-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gratitude-num-pill {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--orange-soft);
+  color: var(--orange-deep);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.gratitude-line-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.gratitude-notes-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+/* 4. Day 9 機場候機卡：開啟總回顧觸發卡 */
+.wrapped-trigger-card {
+  margin-top: 16px;
+  padding: 16px 15px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 88% 14%, rgba(233, 167, 165, 0.28), transparent 48%),
+    radial-gradient(circle at 14% 88%, rgba(104, 143, 181, 0.18), transparent 50%),
+    linear-gradient(145deg, #FFFDF8 0%, #FBECE0 100%);
+  border: 1.5px solid rgba(217, 117, 91, 0.42);
+  box-shadow: 0 10px 24px rgba(190, 93, 68, 0.14);
+  text-align: center;
+}
+
+.wrapped-trigger-kicker {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(217, 117, 91, 0.14);
+  color: var(--orange-deep);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.wrapped-trigger-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.wrapped-trigger-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.wrapped-open-btn {
+  font-size: 15px;
+  padding: 12px 16px;
+}
+
+/* 5. Day 9 全螢幕《80億分之一》風・6 頁水彩插畫總回顧 */
+.wrapped-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(233, 167, 165, 0.34), transparent 40%),
+    radial-gradient(circle at 84% 18%, rgba(104, 143, 181, 0.24), transparent 40%),
+    radial-gradient(circle at 76% 86%, rgba(141, 170, 142, 0.24), transparent 44%),
+    #FBF3E8;
+  animation: wrappedFadeIn 0.34s ease both;
+}
+
+.wrapped-overlay[hidden] {
+  display: none;
+}
+
+@keyframes wrappedFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.wrapped-shell {
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(14px + var(--safe-bottom));
+  position: relative;
+}
+
+.wrapped-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3;
+}
+
+.wrapped-progress-bars {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+
+.wrapped-seg {
+  height: 5px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: rgba(162, 132, 102, 0.25);
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 220ms ease, transform 180ms ease;
+}
+
+.wrapped-seg.is-done {
+  background: rgba(217, 117, 91, 0.62);
+}
+
+.wrapped-seg.is-current {
+  background: var(--orange);
+  transform: scaleY(1.25);
+}
+
+.wrapped-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(162, 132, 102, 0.3);
+  background: rgba(255, 253, 248, 0.88);
+  color: var(--ink-soft);
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.wrapped-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+}
+
+.wrapped-tap-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24%;
+  border: none;
+  background: transparent;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.wrapped-tap-zone.is-left { left: 0; }
+.wrapped-tap-zone.is-right { right: 0; }
+
+.wrapped-stage-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 6px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wrapped-slide {
+  text-align: center;
+  padding: 14px 12px;
+  animation: wrappedSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes wrappedSlideIn {
+  0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wrapped-art-svg {
+  width: min(240px, 76%);
+  height: auto;
+  display: block;
+  margin: 0 auto 8px;
+}
+
+.wrapped-kicker {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--orange-deep);
+  margin-bottom: 6px;
+}
+
+.wrapped-cover-script {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 38px;
+  line-height: 1.1;
+  color: var(--orange-deep);
+}
+
+.wrapped-cover-zh {
+  margin: 6px 0 12px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.wrapped-date-pill {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(217, 117, 91, 0.34);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.wrapped-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.wrapped-copy {
+  margin: 0 auto;
+  max-width: 340px;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+
+.wrapped-sub-hint {
+  margin-top: 18px;
+  font-family: var(--font-hand-zh);
+  font-size: 14px;
+  color: var(--orange-deep);
+}
+
+.wrapped-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+
+.wrapped-stat-card {
+  padding: 13px 10px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(162, 132, 102, 0.24);
+  box-shadow: var(--shadow-soft);
+}
+
+.wrapped-stat-card strong {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--orange);
+}
+
+.wrapped-stat-card span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.wrapped-coord-cloud,
+.wrapped-food-badges,
+.wrapped-keyword-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.wrapped-coord-chip,
+.wrapped-food-pill {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(104, 143, 181, 0.3);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.wrapped-food-pill {
+  border-color: rgba(141, 170, 142, 0.45);
+  background: rgba(244, 250, 244, 0.94);
+}
+
+.wrapped-dropoff-badge {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: rgba(217, 117, 91, 0.11);
+  border: 1px dashed rgba(217, 117, 91, 0.4);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.wrapped-dropoff-badge p { margin: 4px 0 0; }
+
+.wrapped-mini-kicker {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--orange-deep);
+}
+
+.wrapped-kobe-card {
+  position: relative;
+  margin: 16px auto 0;
+  padding: 15px 14px 13px;
+  border-radius: 16px;
+  background: #FFFDF8;
+  border: 1.2px solid rgba(217, 117, 91, 0.32);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+}
+
+.wrapped-kobe-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 66px;
+  height: 16px;
+  border-radius: 2px;
+  background: rgba(233, 167, 165, 0.62);
+}
+
+.wrapped-kobe-item {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.wrapped-kobe-stars {
+  margin-top: 4px;
+  color: var(--orange);
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.wrapped-kobe-stars span {
+  font-size: 12px;
+  color: var(--ink-muted);
+  letter-spacing: 0;
+}
+
+.wrapped-kobe-review {
+  margin: 6px 0 0;
+  font-family: var(--font-hand-zh);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.wrapped-gratitude-scroll {
+  position: relative;
+  z-index: 3;
+  margin-top: 12px;
+  max-height: 44dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 4px 6px;
+  text-align: left;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wrapped-gratitude-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(162, 132, 102, 0.24);
+  box-shadow: 0 4px 12px rgba(96, 68, 46, 0.06);
+}
+
+.wrapped-gratitude-day {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--orange-soft);
+  color: var(--orange-deep);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.wrapped-gratitude-text {
+  margin: 0;
+  font-family: var(--font-hand-zh);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.wrapped-gratitude-empty {
+  margin-top: 14px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px dashed rgba(217, 117, 91, 0.35);
+  font-family: var(--font-hand-zh);
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+
+.wrapped-persona-label {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.wrapped-persona-title {
+  margin: 6px 0 10px;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.38;
+  color: var(--orange-deep);
+}
+
+.wrapped-kw-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.wrapped-kw-chip.kw-0 {
+  background: rgba(217, 117, 91, 0.16);
+  color: var(--orange-deep);
+}
+
+.wrapped-kw-chip.kw-1 {
+  background: rgba(104, 143, 181, 0.16);
+  color: #416589;
+}
+
+.wrapped-kw-chip.kw-2 {
+  background: rgba(141, 170, 142, 0.2);
+  color: #476A49;
+}
+
+.wrapped-summary-paper {
+  margin-top: 14px;
+  padding: 14px 15px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(162, 132, 102, 0.25);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  font-size: 14.2px;
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+.wrapped-summary-paper p { margin: 0; }
+
+.wrapped-closing-line {
+  margin: 12px 0 0;
+  font-family: var(--font-hand-zh);
+  font-size: 14.5px;
+  color: var(--orange-deep);
+}
+
+/* 第 6 頁：Screenshot-Ready 珍藏紀念卡 */
+.wrapped-keepsake-card {
+  position: relative;
+  margin: 6px auto 10px;
+  padding: 22px 18px 20px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(233, 167, 165, 0.28), transparent 46%),
+    radial-gradient(circle at 88% 88%, rgba(141, 170, 142, 0.22), transparent 48%),
+    linear-gradient(165deg, #FFFDF9 0%, #FBF0E2 100%);
+  border: 1.8px solid rgba(217, 117, 91, 0.42);
+  box-shadow: 0 16px 36px rgba(108, 66, 38, 0.16);
+}
+
+.wrapped-keepsake-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 82px;
+  height: 18px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(217, 117, 91, 0.42),
+    rgba(217, 117, 91, 0.42) 6px,
+    rgba(255, 253, 248, 0.78) 6px,
+    rgba(255, 253, 248, 0.78) 12px
+  );
+}
+
+.wrapped-keepsake-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.wrapped-keepsake-year {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.wrapped-keepsake-seal {
+  width: 56px;
+  height: 56px;
+  color: var(--orange);
+  opacity: 0.9;
+}
+
+.wrapped-keepsake-seal svg {
+  width: 100%;
+  height: 100%;
+}
+
+.wrapped-keepsake-script {
+  font-family: var(--font-hand);
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--orange);
+}
+
+.wrapped-keepsake-title {
+  margin: 6px 0 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.wrapped-keepsake-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 12px;
+}
+
+.wrapped-k-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(162, 132, 102, 0.18);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.wrapped-k-dot.is-lit {
+  background: var(--orange);
+  color: #FFFDF8;
+  box-shadow: 0 3px 8px rgba(217, 117, 91, 0.34);
+}
+
+.wrapped-keepsake-footer {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.wrapped-screenshot-tip {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.wrapped-bottom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 3;
+}
+
+.wrapped-nav-btn {
+  min-width: 96px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+}
+
+.wrapped-nav-btn:disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.wrapped-page-counter {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. Day 9 神秘驚喜鎖定態 ＋ 動態 N 頁真插畫繪本排版（插圖純畫面＋奶油色漸層疊字） */
+.wrapped-trigger-card.is-secret-locked {
+  background: linear-gradient(145deg, #FFFDF8 0%, #F4ECE2 100%);
+  border: 1.5px dashed rgba(162, 132, 102, 0.45);
+  box-shadow: var(--shadow-soft);
+}
+
+.wrapped-locked-btn {
+  font-size: 14px;
+  padding: 11px 14px;
+  opacity: 0.92;
+}
+
+.wrapped-preview-lock-note {
+  margin: 4px 0 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(62, 51, 43, 0.07);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.wrapped-preview-lock-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.wrapped-slide.is-storybook-slide {
+  padding: 2px 0;
+}
+
+.storybook-frame {
+  position: relative;
+  width: 100%;
+  min-height: min(68dvh, 560px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #FBF3E8;
+  border: 1.5px solid rgba(217, 117, 91, 0.3);
+  box-shadow: 0 14px 32px rgba(96, 64, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.wrapped-slide.is-layout-top .storybook-frame {
+  justify-content: flex-start;
+}
+
+.wrapped-slide.is-layout-center .storybook-frame {
+  justify-content: center;
+}
+
+.storybook-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.storybook-text-scrim {
+  position: relative;
+  z-index: 2;
+  padding: 46px 16px 18px;
+  text-align: center;
+  background: linear-gradient(
+    to top,
+    rgba(251, 243, 232, 0.97) 0%,
+    rgba(251, 243, 232, 0.92) 64%,
+    rgba(251, 243, 232, 0.56) 86%,
+    rgba(251, 243, 232, 0) 100%
+  );
+}
+
+.storybook-text-scrim.is-layout-top {
+  padding: 18px 16px 46px;
+  background: linear-gradient(
+    to bottom,
+    rgba(251, 243, 232, 0.97) 0%,
+    rgba(251, 243, 232, 0.9) 66%,
+    rgba(251, 243, 232, 0.52) 86%,
+    rgba(251, 243, 232, 0) 100%
+  );
+}
+
+.storybook-text-scrim.is-layout-center {
+  margin: 16px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: rgba(251, 243, 232, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(217, 117, 91, 0.25);
+}
+
+.storybook-title {
+  margin: 2px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.storybook-quote {
+  margin: 6px auto 10px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--orange);
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 253, 248, 0.85);
+  font-family: var(--font-hand-zh);
+  font-size: 16px;
+  line-height: 1.58;
+  color: var(--orange-deep);
+  text-align: left;
+}
+
+.storybook-body {
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.wrapped-keepsake-art-wrap {
+  margin: 6px auto 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 253, 248, 0.9);
+  box-shadow: 0 6px 16px rgba(96, 68, 46, 0.14);
+  max-height: 180px;
+}
+
+.wrapped-keepsake-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
+   Fancy Web Animation Suite（靈感源自 awesome-ui-motion-skills #task-motion-web-animation）
+   純 CSS GPU 加速：視差層次 / 水彩墨線描繪 / 暖金日光掠影 / 3D 繪本翻頁 / 墨暈漣漪
+   ========================================================================== */
+
+/* 1. 捲動視差（由 app.js 寫入 --parallax-y，純 transform GPU 合成零抖動） */
+.hero-journal-img,
+.polaroid-photo {
+  will-change: transform;
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.03);
+  transition: transform 90ms linear;
+}
+
+.compass-badge svg {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(var(--compass-rot, 0deg));
+}
+
+/* 2. 手繪水彩墨線描繪動畫（SVG Stroke Ink-Draw） */
+.wrapped-art-svg path,
+.wrapped-art-svg circle,
+.wrapped-keepsake-seal svg path,
+.wrapped-keepsake-seal svg circle {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: inkStrokeDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wrapped-art-svg path:nth-of-type(2),
+.wrapped-art-svg circle:nth-of-type(2) {
+  animation-delay: 0.16s;
+}
+
+.wrapped-art-svg path:nth-of-type(3),
+.wrapped-art-svg circle:nth-of-type(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes inkStrokeDraw {
+  0% { stroke-dashoffset: 280; opacity: 0.35; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* 3. 暖橘日光斜角掠影（Sunbeam Sheen） */
+.wrapped-keepsake-card,
+.planner-airdrop-card,
+.wrapped-open-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.wrapped-keepsake-card::before,
+.wrapped-open-btn::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -65%;
+  width: 48%;
+  height: 160%;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 248, 228, 0.45) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: sunbeamSheen 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes sunbeamSheen {
+  0%, 58% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+  66% { opacity: 1; }
+  100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+}
+
+/* 4. 繪本 3D 方向性立體翻頁＋文字波浪交錯浮現 */
+.wrapped-slide.is-book-next {
+  animation: storybookFlipNext 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left center;
+}
+
+.wrapped-slide.is-book-prev {
+  animation: storybookFlipPrev 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: right center;
+}
+
+@keyframes storybookFlipNext {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(26px, 6px, 0) rotateY(14deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes storybookFlipPrev {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(-26px, 6px, 0) rotateY(-14deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+.storybook-text-scrim > *,
+.wrapped-slide.is-svg-slide > * {
+  animation: storybookCascadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.storybook-text-scrim > *:nth-child(2),
+.wrapped-slide.is-svg-slide > *:nth-child(2) { animation-delay: 0.06s; }
+.storybook-text-scrim > *:nth-child(3),
+.wrapped-slide.is-svg-slide > *:nth-child(3) { animation-delay: 0.12s; }
+.storybook-text-scrim > *:nth-child(4),
+.wrapped-slide.is-svg-slide > *:nth-child(4) { animation-delay: 0.18s; }
+.storybook-text-scrim > *:nth-child(5),
+.wrapped-slide.is-svg-slide > *:nth-child(5) { animation-delay: 0.24s; }
+
+@keyframes storybookCascadeUp {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 5. 神戶星級評分＆餐廳收藏插旗微彈跳回饋 */
+.kobe-star-btn.is-lit {
+  animation: starWavePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes starWavePop {
+  0% { transform: scale(0.75) rotate(-14deg); }
+  60% { transform: scale(1.22) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.rest-mark-btn.is-on {
+  animation: markPopSpring 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes markPopSpring {
+  0% { transform: scale(0.88); }
+  55% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+/* 6. 水彩點擊墨暈漣漪（Touch / Click Ink Wash Ripple） */
+.ink-ripple-dot {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 200;
+  background: radial-gradient(
+    circle,
+    rgba(217, 117, 91, 0.36) 0%,
+    rgba(233, 167, 165, 0.22) 55%,
+    rgba(217, 117, 91, 0) 100%
+  );
+  animation: inkRippleExpand 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes inkRippleExpand {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(4.8); }
+}
+
+/* 7. 柔和呼吸浮動裝飾（策劃人紙條和紙膠帶微光＋感恩紙條入場） */
+.wrapped-gratitude-strip {
+  animation: gratitudeStripIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wrapped-gratitude-strip:nth-child(2) { animation-delay: 0.05s; }
+.wrapped-gratitude-strip:nth-child(3) { animation-delay: 0.1s; }
+.wrapped-gratitude-strip:nth-child(4) { animation-delay: 0.15s; }
+.wrapped-gratitude-strip:nth-child(5) { animation-delay: 0.2s; }
+
+@keyframes gratitudeStripIn {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) rotate(-0.6deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
 /* 無障礙降動效支援 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -5703,5 +6953,16 @@ body.is-strike-lockdown .main-stage {
   .paper-reveal-pending {
     opacity: 1 !important;
     transform: none !important;
+  }
+  .hero-journal-img,
+  .polaroid-photo {
+    transform: none !important;
+  }
+  .wrapped-art-svg path,
+  .wrapped-art-svg circle,
+  .wrapped-keepsake-seal svg path,
+  .wrapped-keepsake-seal svg circle {
+    stroke-dashoffset: 0 !important;
+    stroke-dasharray: none !important;
   }
 }

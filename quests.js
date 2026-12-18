@@ -369,12 +369,13 @@ window.DAYS_DATA = [
         timing: "After Your Bath",
         title: "End Today with Gratitude & A Tiny Confession",
         isBedtime: true,
+        gratitudeDay: 1,
+        gratitudeForeshadow:
+          "每晚隨手記下三個讓你感恩的小瞬間，這些碎片會在最後一天候機時，悄悄拼成一份只屬於你的關西回顧彩蛋。",
         confirmPrompt: "洗好澡、換上舒服的衣服，準備進入今晚的睡前儀式了嗎？",
         quoteBox: "A good day doesn't have to be a perfect day.",
         paragraphs: [
-          "01 — Three Things to Be Grateful For",
-          "打開 iPhone 備忘錄，寫下今天值得感恩的三件小事。可以是一頓好吃的飯、一位友善的陌生人、一段漂亮的風景，甚至只是今天順利抵達日本。",
-          "02 — A Tiny Apology & Prepare for Tomorrow",
+          "01 — A Tiny Apology & Prepare for Tomorrow",
           "感受到 P 人要跟住 J 人行程的痛苦了嗎？😂 策劃人先在這裡誠意十足地滑跪道歉一下 🙇🏻‍♀️ 明明知道你正在享受假期，竟然還要你早起……策劃人深知這是一項相當不人道的安排，甚至有可能觸犯《旅遊者人權公約》（如果真有這部法律的話）。",
           "但明天的風景實在太值得，唯有暫時犧牲一下被窩的溫柔。今晚記得早點休息、充好電，還有把明天需要的東西準備好。畢竟，明天有一場小小的冒險在等著你。至於策劃人的歉意……就用明天的美景慢慢補償你吧。🤍"
         ],
@@ -511,12 +512,11 @@ window.DAYS_DATA = [
         timing: "Before Sleep",
         title: "A Quiet Night & A Little Preparation",
         isBedtime: true,
+        gratitudeDay: 2,
         confirmPrompt: "回到酒店了嗎？今晚可以慢慢放鬆，為明天留一點精神。",
         quoteBox: "Some days are full of scenery. Some evenings are simply for yourself.",
         paragraphs: [
-          "01 — A Small Reflection（今日小回顧）",
-          "今天有海灣、有松林、有浮在水面上的古老漁村。睡前打開 iPhone 備忘錄，挑一個最想記住的畫面，或者一個讓你會心微笑的小瞬間記下來。",
-          "02 — Prepare for Tomorrow（明天的平安夜準備）",
+          "Prepare for Tomorrow（明天的平安夜準備）",
           "明天早上已有安排好的午餐時段，午後也有特別的小安排。睡前只需簡單準備好以下幾樣："
         ],
         diaryNote:
@@ -658,14 +658,11 @@ window.DAYS_DATA = [
         timing: "After Your Bath",
         title: "A Little Christmas Reflection",
         isBedtime: true,
+        gratitudeDay: 3,
         confirmPrompt: "回到酒店、洗好熱水澡，準備替平安夜留下一點回憶了嗎？",
         quoteBox: "Some days are remembered not by how much we did, but by how they made us feel.",
         paragraphs: [
-          "01 — Your Christmas Eve Moment（今日最喜歡的瞬間）",
-          "今日由一頓和牛壽喜燒午餐開始，中間有自由探索，也有兩個意想不到的特別體驗，最後在聖誕燈光下結束。打開 iPhone 備忘錄，挑一個你最喜歡的片刻記下來——可以是一個畫面、一種味道，或者一個小細節。",
-          "02 — A Small Message（給今天的自己）",
-          "如果今日有一刻令你覺得「原來這樣也很好」，不妨寫低一句。沒有標準答案，也不用寫得完整。",
-          "03 — Prepare for Tomorrow（明天的聖誕小準備）",
+          "Prepare for Tomorrow（明天的聖誕小準備）",
           "明天可以自然醒，白天完全由你自己安排節奏；但傍晚起會有戶外海風與低溫考驗。睡前簡單準備："
         ],
         diaryNote:
@@ -768,6 +765,7 @@ window.DAYS_DATA = [
         num: "03",
         timing: "Daytime in Kobe",
         title: "The Mystery Bite",
+        kobeChallenge: true,
         confirmPrompt: "已經走在神戶街頭，準備好把今天其中一口味道交給未知了嗎？",
         washiNote:
           "神戶融合了港口貿易歷史、西洋料理文化與中華街頭小食，街角藏著不少光看名字未必猜得到味道的在地美食。偶爾放下評分和攻略，跟著香氣與當下的好奇心走，說不定會遇上旅途中最難忘的一口。",
@@ -815,14 +813,11 @@ window.DAYS_DATA = [
         timing: "After Your Bath",
         title: "A Christmas Hello & Photo Caption",
         isBedtime: true,
+        gratitudeDay: 4,
         confirmPrompt: "洗好熱水澡、把海邊的寒風都沖散，準備好替這個聖誕節畫上溫柔的句點了嗎？",
         quoteBox: "Sometimes one imperfect photo—and one unexpected message—holds the whole warmth of Christmas.",
         paragraphs: [
-          "01 — Send a Little Warmth（聖誕小傳訊）",
-          "找一位很久沒有見面的朋友，傳個訊息跟他說聲「聖誕快樂」。不需要長篇大論，有時候一句突然想起你的問候，就是聖誕夜最溫暖的小禮物。",
-          "02 — Photo Caption（今日照片註解）",
-          "翻開今天的手機相簿，挑一張未必構圖最完美、但最代表你今天聖誕心情的照片，打開 iPhone 備忘錄為它寫下一句只有你懂的標題。",
-          "03 — Prepare for Tomorrow（明天是大阪最後一個完整白天！）",
+          "Prepare for Tomorrow（明天是大阪最後一個完整白天！）",
           "等等……你現在心裡是不是正忍不住吶喊：「又要處決 P 人嗎？！」😂 策劃人先舉雙手投降！明天不用趕旅遊巴集合啦——只需要 07:30 起床就好。而且保證只有早上這一小段需要稍微早一點，過了早上，明天一整天其實超級 Chill！先撐過這一次鬧鐘，用滿滿的新鮮美味來補償你："
         ],
         diaryNote:
@@ -955,12 +950,11 @@ window.DAYS_DATA = [
         timing: "After Your Bath",
         title: "Energy Log & Packing for the Next Chapter",
         isBedtime: true,
-        confirmPrompt: "洗好熱水澡、運動後的身體慢慢鬆弛下來，準備好替大阪的最後一夜寫下備忘，並收拾行裝了嗎？",
+        gratitudeDay: 5,
+        confirmPrompt: "洗好熱水澡、運動後的身體慢慢鬆弛下來，準備好替大阪的最後一夜收好心底碎片，並收拾行裝了嗎？",
         quoteBox: "Some days tire your muscles, yet somehow leave your heart completely full.",
         paragraphs: [
-          "01 — Energy Log（今日能量備忘）",
-          "今天從清晨熱鬧的批發市場、城市散步或單車，到下午在岩壁上專注攀爬、再到晚上慢逛心齋橋——打開 iPhone 備忘錄回想整天下來，哪一個瞬間悄悄幫你充了最多電？把它記下來，留住這份充滿活力的感覺。",
-          "02 — Pack Up & Prepare for Tomorrow（明天要換城囉！）",
+          "Pack Up & Prepare for Tomorrow（明天要換城囉！）",
           "在大阪度過了五個美好的夜晚，明天就要辦理退房、換去這趟旅程的第二座城市了。今晚先把行李整理好，明早就能從容出發："
         ],
         diaryNote:
@@ -1084,14 +1078,11 @@ window.DAYS_DATA = [
         timing: "After Your Bath",
         title: "The Unplanned Moment & Tomorrow's Gentle Adventure",
         isBedtime: true,
+        gratitudeDay: 6,
         confirmPrompt: "在京都的新房間洗好熱水澡、整個人暖呼呼的，準備收起換城日的小記憶了嗎？",
         quoteBox: "Sometimes the quietest parts of a journey are the ones we never thought to plan.",
         paragraphs: [
-          "01 — The Unplanned Moment（今日意料之外的一刻）",
-          "換了一個城市，節奏也跟著慢了下來。打開 iPhone 備忘錄，寫下一件今天原本沒預計會發生、但卻讓你覺得很不錯的小事。",
-          "02 — A Quiet Postcard Session（明信片慢寫時光）",
-          "今晚找一個舒服的位置，泡杯熱飲，慢慢寫一張明信片。可以寫給家人、朋友，或者留給未來的自己；分享旅途中某個喜歡的畫面、一件小事，或此刻的心情就好（沒有買到明信片也完全沒關係，留一段安靜時間給自己就好）。",
-          "03 — Prepare for Tomorrow（明天動靜皆宜！）",
+          "Prepare for Tomorrow（明天動靜皆宜！）",
           "明天白天會交給你自由探索京都極具代表性的自然與竹林風景，晚上還有一場熟悉又過癮的 Bonus 選擇。睡前花兩分鐘準備好這些裝備就好："
         ],
         diaryNote:
@@ -1203,21 +1194,14 @@ window.DAYS_DATA = [
         timing: "After Your Bath",
         title: "Three-Line Postcard from Kyoto",
         isBedtime: true,
-        confirmPrompt: "洗好熱水澡、身體暖呼呼的，準備好替京都的第二天寫張三行明信片了嗎？",
+        gratitudeDay: 7,
+        confirmPrompt: "洗好熱水澡、身體暖呼呼的，準備好替京都的第二天收好今晚的感恩碎片了嗎？",
         quoteBox: "Quiet bamboo in the morning, and perhaps a little chalk on your hands by night—what a lovely day at your own pace.",
-        paragraphs: [
-          "01 — Three-Line Postcard（京都三行明信片）",
-          "打開 iPhone 備忘錄，假裝寫一張不用寄出的明信片給某個人（或此刻的自己），只用三句話總結今天的京都："
-        ],
-        bullets: [
-          "第一行：白天在嵐山最喜歡的一個畫面或聲音",
-          "第二行：如果今晚有去岩館，記下岩壁上最過癮的一刻；如果沒有，就寫下今天另一個喜歡的片刻",
-          "第三行：想到明天已是日本最後一個完整白天，心裡飄過的第一個念頭"
-        ],
+        paragraphs: [],
         diaryNote:
           "小備忘：這裡只是一個輕鬆的小靈感。如果今晚有很多畫面想記下來，隨時可以打開 iPhone 備忘錄自由寫一整篇屬於你的今日日記，完全不必受限於這個小題目。",
         extraNote:
-          "02 — Prepare for Tomorrow（明天是日本最後一個完整白天！）\n明天沒有早起鬧鐘，可以安心睡到自然醒！醒來後有迎風穿梭水岸的愜意單車／散步時光，下午再去一座飄著茶香的古鎮慢慢散步。",
+          "Prepare for Tomorrow（明天是日本最後一個完整白天！）\n明天沒有早起鬧鐘，可以安心睡到自然醒！醒來後有迎風穿梭水岸的愜意單車／散步時光，下午再去一座飄著茶香的古鎮慢慢散步。",
         bedtimeChecklist: [
           { id: "d7-p1", label: "準備明天好走又防風保暖的衣服：保暖外套、圍巾、手套、暖包", icon: "scarf" },
           { id: "d7-p2", label: "整理明天背包：充好電的 Kobo、行動電源、水樽", icon: "book" },
@@ -1393,12 +1377,11 @@ window.DAYS_DATA = [
         timing: "After Your Bath · 回程執篋最終回",
         title: "One Thing to Keep & Packing for the Final Day",
         isBedtime: true,
+        gratitudeDay: 8,
         confirmPrompt: "洗好熱水澡、整個人暖呼呼的，準備好替日本最後一晚收起心底的珍藏，並整理行李箱了嗎？",
         quoteBox: "Some moments don't fit inside a suitcase, yet they are the heaviest and warmest things we carry home.",
         paragraphs: [
-          "01 — One Thing to Keep（想帶走的感覺）",
-          "今晚是日本之旅的最後一個夜晚。打開 iPhone 備忘錄：如果只能把今天的某個片刻或某種感覺裝進行李箱帶回香港——可能是鴨川吹過耳邊的冬風、那枚 ¥10 硬幣對上鳳凰堂的瞬間，或是茶香與書頁交織的安靜——你會選哪一秒？",
-          "02 — Pack Up & Prepare for Tomorrow（明天是最後一天囉！）",
+          "Pack Up & Prepare for Tomorrow（明天是最後一天囉！）",
           "今晚就不賣關子啦——明天早上的目的地，是「清水寺」和周邊的「二年坂（二寧坂）」。",
           "策劃人私心推薦你早一點出發，因為一到 08:00 左右，就會有一車接一車的旅遊巴抵達，整條街很快就會塞滿人潮，少了一份清水寺原本該有的寧靜。我會建議大概 07:00 或再早一點起床出發（偷偷告訴你，我兩年前去的時候就是 06:00 起身的）。我特別喜歡二年坂那一帶，石板路配著木造老建築非常古色古香，趁人少的時候慢慢走，真的舒服很多。",
           "不過，這趟旅程始終是屬於你的假期——明天到底幾點起床，完全交由你自己決定，按今晚的身體狀態設鬧鐘就好！"
@@ -1490,6 +1473,7 @@ window.DAYS_DATA = [
         num: "03",
         timing: "At the Boarding Gate · 關西機場登機前（UO689 20:15→23:55）",
         title: "Full Suitcase, Lighter Heart",
+        showWrappedTrigger: true,
         confirmPrompt: "行李已經順利託運、過完安檢坐在登機閘口前，準備好跟日本說再見了嗎？",
         washiNote:
           "建在大阪灣人工島上的關西國際機場，是許多關西旅程的起點，也是這次故事的終點。站在大片玻璃幕牆前，看著停機坪與遠處海面，九天走過的城市、遇見的人與沿途風景，也許會在這一刻慢慢浮現。",
@@ -1532,6 +1516,7 @@ window.DAYS_DATA = [
         timing: "Epilogue · Welcome Home",
         title: "The Journey Ends, The Glow Stays",
         isBedtime: true,
+        gratitudeDay: 9,
         isLetter: true,
         confirmPrompt: "雙腳已經平安回到香港，準備好替《橘光關西・九日漫遊日誌》畫上溫柔的句點了嗎？",
         quoteBox: "You didn't have to prove anything. You just went, saw, felt, and came back whole.",
