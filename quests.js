@@ -51,6 +51,74 @@ window.CAT_POKE_ROASTS = [
   "收手啦人類！你再篤落去，隻紙飛機都要俾你嚇到飛走喇，俾我靜靜地發陣呆好唔好！✈️😴"
 ];
 
+// 隨行橘貓旅伴對話庫（全九日陪她同行；未解鎖日前只用 preTrip 絕不劇透，12/25 自動換聖誕裝講聖誕祝福！）
+window.CAT_COMPANION_LINES = {
+  preTrip: [
+    "本橘貓已經跳咗上行李箱幫你霸好位！出發前記得去 Day 0 勾齊必需品呀 🧳🍊",
+    "護照同行動電源放手提行李呀～仲有記得帶齊護踝同攀石鞋，本喵幫你睇住清單！🐾",
+    "仲未出發唔好心急啦，呢幾日乖乖返工，本貓咪會一路陪你倒數去關西 ✈️💛"
+  ],
+  base: [
+    "今日想去邊度漫步呀？記住呢九日冇成績表，行到攰就坐低飲杯熱茶 🍵🐾",
+    "本橘貓已就位！有需要搵食或者計匯率，隨時去『命運美食卡』同『旅途小幫手』搵我 🍊",
+    "行多咗路記得錫住隻腳踝呀，搭的士都係合法選項，本喵批准！🚕✨"
+  ],
+  oracle: [
+    "肚餓啦？不如抽一張命運美食卡，睇下今日個天想你食乜好嘢 🍣🐾",
+    "如果揀唔落手，轉下下面個餐廳輪盤都好過癮㗎！記得揀鹹食清爽系～😋",
+    "獨遊最大嘅快樂就係想食咩就食咩，唔使遷就任何人！本喵支持你 🍜✨"
+  ],
+  kit: [
+    "本喵係你嘅隨身小幫手！餐廳清單、地鐵圖、匯率計算機同天氣全部幫你袋好晒 🗺️🐾",
+    "買手信唔使心算啦，直接打開日圓計算機按兩下就知幾多港幣 💴✨",
+    "行街行到唔知食乜？點開『獨遊餐廳清單』揀個區即刻導航！🍜"
+  ],
+  christmas: [
+    "🎄 Merry Christmas！本橘貓今日專登換咗聖誕冷衫同聖誕帽陪你過聖誕呀！🎅🐾",
+    "聖誕快樂呀小旅人！睇下我件綠色雪花冷衫靚唔靚？今日盡情享受屬於你嘅神戶聖誕 ✨🎁",
+    "冬日海邊風大記得包實頸巾同戴手套，暖呼呼咁睇今晚嘅無人機同煙花啦 ❄️🎆",
+    "願你今日收集到最閃亮嘅冬夜燈火，同埋一份只屬於自己嘅浪漫聖誕回憶 🎄💛"
+  ],
+  day1: [
+    "終於出發啦！香港機場記得睇《天使的禮物》飄雪聖誕樹先上機呀 ❄️✈️",
+    "降落關西第一日唔使趕行程，放好行李慢慢感受日本冬日空氣就滿分 🍊🐾",
+    "聽朝早出門，今晚記得順路去超市買定明早輕便早餐呀！🛒"
+  ],
+  day2: [
+    "今日早起辛苦晒！上到旅遊巴放心靠窗恰一陣，本喵幫你睇住窗外海景 🌊🚌",
+    "海風好舒服～影靚相之餘記得保暖，今晚返到大阪想食咩就隨心揀！🐾"
+  ],
+  day3: [
+    "平安夜快樂 🎄 今日有好多小驚喜等住你，跟住卡片時間慢慢揭曉，千祈唔好急！✨",
+    "冬天夜晚逛聖誕市集記得飲杯暖嘢、睇埋黑貓 Noel 光影表演（雖然本橘貓靚仔啲 😼）！"
+  ],
+  day4: [
+    "🎄 Merry Christmas！本貓咪今日換咗聖誕裝陪你由神戶白天行到港邊煙花呀！🎅🎆",
+    "北野異人館散步超有聖誕氣氛，海邊睇無人機同煙花前記得捏熱暖包呀 ❄️🧣",
+    "今日記得搵友善路人幫你影張聖誕紀念照，影完本喵都要睇！📸✨"
+  ],
+  day5: [
+    "大阪壓軸日超級 Chill！去爬牆前一定要徹底熱身同戴好護踝，安全落地最重要 🧗‍♀️🐾",
+    "完攀記得慢慢 down-climb 呀～爬完順路去心齋橋轉返粒大阪紀念扭蛋！🎁"
+  ],
+  day6: [
+    "歡迎來到京都！行千本鳥居唔使勉強登頂，冬日四點半山林會轉暗，行得舒服就夠 ⛩️🐾",
+    "京都夜晚嘅燈籠小巷好有味道，搵間暖呼呼嘅店慶祝古都第一夜啦 🏮🍢"
+  ],
+  day7: [
+    "嵐山自然醒萬歲！竹林晨光同渡月橋河風都好療癒，按自己節奏慢慢行就得 🎋🐾",
+    "今晚去唔去夜爬完全隨你心情，留喺酒店攤抖一樣滿分 🤍"
+  ],
+  day8: [
+    "宇治現刷無糖純抹茶配書本，聽落就超寫意！本喵陪你喺河畔發呆 🍵📖",
+    "今晚記得收好大部分行李呀，明早退房寄放行李會輕鬆好多！🧳"
+  ],
+  day9: [
+    "最後一日啦！清晨無人嘅清水寺同二年坂特別珍貴，慢慢踩住石板路同京都講再見 🌅🐾",
+    "臨空城 12/30 提早 19:00 關門記得預好時間呀～回程機上見，滿載橘光平安返港 ✈️🍊"
+  ]
+};
+
 // Day 0：香港出發前整備站（即時開放，不受 12/22 時間鎖限制）
 window.DAY0_DATA = {
   title: "出發準備 Day 0",
@@ -184,11 +252,29 @@ window.DAYS_DATA = [
           "不用刻意擺姿勢，也不用寫感想。",
           "Keep this photo. 九日後再看看它。"
         ],
-        nextHint: "登機坐定、飛機平穩起飛之後，再翻開下一張。"
+        nextHint: "望完香港、準備在機場大堂走走時，先翻開下一張看看登機前的聖誕小彩蛋！"
+      },
+      {
+        id: "d1-angel",
+        num: "02",
+        timing: "At HKIA · 登機前聖誕小彩蛋",
+        title: "A Gift Before Takeoff · 欣賞《天使的禮物》",
+        confirmPrompt: "辦完登機手續走進機場大堂了嗎？登機前，先停下腳步看一眼今年的聖誕驚喜！",
+        washiNote:
+          "今年香港國際機場的聖誕佈置《天使的禮物》超受好評！遠看是夢幻雪景聖誕樹，走近會發現裡面藏著滿滿細緻的雪地人物小故事，還有從 Bear House 煙囪探出頭來的可愛北極熊和不停迴轉的旋轉木馬。",
+        paragraphs: [
+          "飛去關西展開九日獨遊之前，先留十分鐘給這份出發前的《天使的禮物》吧！"
+        ],
+        bullets: [
+          "❄️ 每 10 分鐘一次浪漫飄雪：不妨稍微等一場飄雪，看看雪花飄落在閃亮聖誕樹與旋轉木馬之間的夢幻畫面。",
+          "🐻‍❄️ 尋找煙囪裡的北極熊：走近一點慢慢欣賞雪地裡的小人物故事，別錯過從 Bear House 煙囪探頭出來的搞笑北極熊！",
+          "📸 出發前的聖誕小紀念：多拍幾張喜歡的照片，帶著這份節日魔法登機飛往大阪。"
+        ],
+        nextHint: "看夠了飄雪與聖誕樹、登機坐定且飛機平穩起飛之後，再翻開下一張。"
       },
       {
         id: "d1-c2",
-        num: "02",
+        num: "03",
         timing: "On the Flight",
         title: "A Letter to the Girl Who Comes Back",
         confirmPrompt: "已經在機艙坐好，準備開啟這段空中獨處時光了嗎？",
@@ -206,7 +292,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d1-c3",
-        num: "03",
+        num: "04",
         timing: "OPEN WHEN：你終於抵達日本",
         title: "TO BE OPENED AFTER ARRIVAL",
         isLetter: true,
@@ -227,7 +313,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d1-c4",
-        num: "04",
+        num: "05",
         timing: "Arriving in Japan",
         title: "Your First Moment & Your Only Destination",
         confirmPrompt: "準備好感受抵達日本的第一刻，並把今天的第一個目的地交給命運了嗎？",
@@ -244,6 +330,12 @@ window.DAYS_DATA = [
           "從收到的推薦中，選擇一個地方，親自去看看。",
           "抵達後拍一張照片，記錄這個由陌生人帶你發現的地方。"
         ],
+        bullets: [
+          "🏮 大阪第一夜晚餐私心靈感（Optional）· Maruju Tenma（炉端 まるじゅう 天満店）：位於天神橋三丁目，從北濱搭堺筋線只需一站即達！主打鹿兒島食材的豪邁炭火爐端燒（地雞、現流地魚、現刨極薄柴魚片與約百種本格芋燒酎），設有適合一人小酌的吧台席，免預約亦可直接前往（週二 17:00–23:30，支援信用卡與交通 IC 卡；店內非全面禁菸，若對菸味敏感可再自行斟酌）。"
+        ],
+        maps: [
+          { label: "Maruju Tenma（炉端 まるじゅう 天満店）", url: "https://www.google.com/maps/search/?api=1&query=%E7%82%89%E7%AB%AF+%E3%81%BE%E3%82%8B%E3%81%98%E3%82%85%E3%81%86+%E5%A4%A9%E6%BA%80%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E5%A4%A9%E7%A5%9E%E6%A9%8B3-9-18" }
+        ],
         extraNote:
           "提前讓你看到這張卡，好讓你決定放好行李後想在房間賴多久、甚麼時候吃飯。這就是今天唯一必須去的地方。之後，整個城市都是你的。Feel free to wander, explore little streets, find a café, enjoy some sushi, or simply follow wherever your curiosity takes you. Today, let someone else choose the destination. Let yourself choose everything that comes after. 🍊",
         jpCards: [
@@ -259,7 +351,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d1-c5",
-        num: "05",
+        num: "06",
         timing: "Before Heading Back",
         title: "A Quiet Supermarket Stop",
         confirmPrompt: "已經決定好今天的路線與安排，準備好看看這個生活感小任務了嗎？",
@@ -273,7 +365,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d1-c6",
-        num: "06",
+        num: "07",
         timing: "After Your Bath",
         title: "End Today with Gratitude & A Tiny Confession",
         isBedtime: true,
@@ -419,6 +511,12 @@ window.DAYS_DATA = [
           "今晚沒有預約餐廳，也沒有指定目的地——想在心齋橋附近找一間合眼緣的店吃晚餐（也可以打開底部「命運美食卡」或「旅途小幫手 → 獨遊餐廳清單」找靈感）、買點小吃，或者直接回酒店休息，都由你決定。",
           "如果一時未有頭緒，就跟著當下的心情走吧。今天已經看過很多風景，晚上不需要再完成任何任務。"
         ],
+        bullets: [
+          "🔥 順路回北濱／天滿晚餐靈感（Optional）· 備長炉端だいやめ 天満店：從心齋橋搭堺筋線往北濱回程再多坐一站就到天滿站旁！主打圍爐裏原始燒與備長炭爐端燒（招牌沙丁魚原始燒、鰹魚稻草燒、鮮魚刺身拼盤與炭烤肉類），設有獨遊吧台席且全場禁菸（週三 16:00–23:30，支援信用卡與 PayPay，不收交通 IC 卡）。"
+        ],
+        maps: [
+          { label: "備長炉端だいやめ 天満店", url: "https://www.google.com/maps/search/?api=1&query=%E5%82%99%E9%95%B7%E7%82%89%E7%AB%AF%E3%81%A0%E3%81%84%E3%82%84%E3%82%81+%E5%A4%A9%E6%BA%80%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E5%A4%A9%E7%A5%9E%E6%A9%8B4-8-6" }
+        ],
         extraNote:
           "小提醒：解散後可以直接由心齋橋開始晚上的安排，不必特意先回酒店。記得留意自己的體力與腳踝狀態，想早點休息也完全沒問題。\n明天早上的小提醒：明天 11:00 已經預約好北堀江的午餐。由酒店出發建議約 10:15 左右離開酒店，從容前往。",
         nextHint: "回到酒店、洗漱完並準備休息時，再翻開今晚最後一張卡。"
@@ -546,17 +644,27 @@ window.DAYS_DATA = [
         bullets: [
           "黑貓 Noel 光影表演（THE STARLIGHT TOWN）：17:00–21:30，每小時整點及半點演出，每場約 6 分鐘。",
           "聖誕市集：營業至 22:00；最後點餐時間約 21:30。",
-          "巨型聖誕樹會持續亮燈至 23:00。"
+          "巨型聖誕樹會持續亮燈至 23:00。",
+          "🥩 梅田順路牛舌晚餐／宵夜提案 ① · 牛たん炭火焼 吉次 バルチカ03店（INOGATE 大阪 4F・營業至 23:00）：大阪在地最強正宗仙台炭烤厚切牛舌，商場開放式吧檯對獨遊零壓力，必試厚切牛舌定食＋半生炙燒牛舌。",
+          "🥩 梅田順路牛舌提案 ② · 味の牛たん喜助 大阪うめきた店（Grand Front Osaka 南館 7F・營業至 22:00）：從藍天大廈走回大阪站剛好順路，50 年仙台老字號免預約安心備案，推薦特切厚烤牛舌定食。",
+          "🥩 梅田順路牛舌提案 ③ · 立食焼肉 一穂 大阪駅前第二ビル店（營業至 23:00）：如果只剩一點胃口想解饞，一人專屬小烤爐可「1 片起單點」厚切蔥鹽牛舌根，零浪費又道地。",
+          "🥩 梅田順路牛舌提案 ④ · 焼味尽 とくちゃん 新梅田食道街店（17:00–23:00）：想感受昭和老街酒場氣氛，設有吧檯席，必點豪邁切塊炭烤牛舌（專攻炭烤類與清爽小菜，避開炸物）。"
         ],
+        extraNote:
+          "小備忘：以上 4 間梅田炭烤牛舌皆屬完全自由選擇——如果剛在館內吃飽了就不用勉強，這幾間也全部已收進「旅途小幫手 › 獨遊餐廳清單」，大阪行程任何一天想吃都能隨時一鍵導航！",
         maps: [
           { label: "梅田藍天大廈 Wonder Square", url: "https://www.google.com/maps/search/?api=1&query=%E6%A2%85%E7%94%B0%E3%82%B9%E3%82%AB%E3%82%A4%E3%83%93%E3%83%AB&query_place_id=ChIJbyd0kIjmAGAR_crecCbjwlc" },
-          { label: "Bandai 扭蛋梅田藍天 3F（順路）", url: "https://www.google.com/maps/search/?api=1&query=%E3%82%AC%E3%82%B7%E3%83%A3%E3%83%9D%E3%83%B3+%E6%A2%85%E7%94%B0%E3%82%B9%E3%82%AB%E3%82%A4%E3%83%93%E3%83%AB&query_place_id=ChIJc8kxAgDnAGARVd-jTP0mTZo" }
+          { label: "Bandai 扭蛋梅田藍天 3F（順路）", url: "https://www.google.com/maps/search/?api=1&query=%E3%82%AC%E3%82%B7%E3%83%A3%E3%83%9D%E3%83%B3+%E6%A2%85%E7%94%B0%E3%82%B9%E3%82%AB%E3%82%A4%E3%83%93%E3%83%AB&query_place_id=ChIJc8kxAgDnAGARVd-jTP0mTZo" },
+          { label: "牛たん炭火焼 吉次 バルチカ03店", url: "https://www.google.com/maps/search/?api=1&query=%E7%89%9B%E3%81%9F%E3%82%93%E7%82%AD%E7%81%AB%E7%84%BC+%E5%90%89%E6%AC%A1+%E3%83%90%E3%83%AB%E3%83%81%E3%82%AB03%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E6%A2%85%E7%94%B03-2-123" },
+          { label: "味の牛たん喜助 大阪うめきた店", url: "https://www.google.com/maps/search/?api=1&query=%E5%91%B3%E3%81%AE%E7%89%9B%E3%81%9F%E3%82%93%E5%96%9C%E5%8A%A9+%E5%A4%A7%E9%98%AA%E3%81%86%E3%82%81%E3%81%8D%E3%81%9F%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E5%A4%A7%E6%B7%B1%E7%94%BA4-20" },
+          { label: "立食焼肉 一穂 大阪駅前第二ビル店", url: "https://www.google.com/maps/search/?api=1&query=%E7%AB%8B%E9%A3%9F%E7%84%BC%E8%82%89+%E4%B8%80%E7%A9%82+%E5%A4%A7%E9%98%AA%E9%A7%85%E5%89%8D%E7%AC%AC%E4%BA%8C%E3%83%93%E3%83%AB%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E6%A2%85%E7%94%B01-2-2" },
+          { label: "焼味尽 とくちゃん 新梅田食道街店", url: "https://www.google.com/maps/search/?api=1&query=%E7%84%BC%E5%91%B3%E5%B0%BD+%E3%81%A8%E3%81%8F%E3%81%A1%E3%82%83%E3%82%93+%E6%96%B0%E6%A2%85%E7%94%B0%E9%A3%9F%E9%81%93%E8%A1%97%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E8%A7%92%E7%94%B0%E7%94%BA9-26" }
         ],
         missionTitle: "沉浸式小任務 — 「留一半給眼睛的平安夜」",
         missionSteps: [
           "找一個舒服的位置欣賞 Noel 的光影表演。拍下喜歡的片段後，試著放下手機，把剩下的時間留給眼睛。",
           "在木屋與燈串之間慢慢逛，看看有沒有想吃的小食或值得帶走的小紀念品。",
-          "如果肚子還餓，可以按自己的喜好在市集或附近找晚餐或小吃。"
+          "如果肚子還餓，可以按自己的喜好在市集吃點暖食，或順路挑上面一間梅田炭烤牛舌當平安夜宵夜！"
         ],
         nextHint: "回到住處、洗漱完並準備休息時，再翻開今晚最後一張卡。"
       },
@@ -641,11 +749,39 @@ window.DAYS_DATA = [
         missionSteps: [
           "出發前，憑直覺幫今天的自己選一個「主打關鍵字」（例如：空中看風景／異國散步／逛吃放空），決定第一站先去哪裡——剩下的，就留給走到街頭時的即興靈感吧。"
         ],
-        nextHint: "抵達神戶、踏出車站開始探索，準備好在路上替自己挑點吃的或小食時，再翻開下一張。"
+        nextHint: "抵達神戶、如果對北野異人館有興趣，可以先看看下一張的隱藏體驗靈感；或直接跳過繼續往下翻。"
+      },
+      {
+        id: "d4-perfume",
+        num: "02",
+        timing: "Daytime Bonus · 北野異人館（Optional・自由選擇）",
+        title: "A Scent of Kobe Christmas · 百年洋館訂製專屬香水",
+        isOptional: true,
+        confirmPrompt: "如果在北野異人館散步，想不想看看一個超冷門又浪漫的神戶聖誕隱藏體驗？（不去也完全沒問題！）",
+        washiNote:
+          "藏在北野異人館街裡的「香りの家 オランダ館（荷蘭館）」，是一棟建於 1920 年代的原荷蘭總領事邸。很多日本女生獨遊神戶都會專程來這裡做一瓶只屬於自己的原創香水——完全不是自己隨便滴幾滴香精，而是由專業調香師替你量身即席調配。",
+        paragraphs: [
+          "如果想替這個神戶聖誕節留下一件獨一無二、能帶回香港慢慢重溫的浪漫紀念品，逛北野異人館時可以順路走進這棟百年木造洋館："
+        ],
+        bullets: [
+          "📝 專屬香氣問卷：填寫一份關於性格、生活節奏、喜歡的花果音樂與季節的問卷，並從試香中選出喜歡與偏好的氣味方向。",
+          "🧪 調香師即席量身調配：由駐館調香師在 1920 年代復古「香りの部屋」裡為你親手調出一瓶專屬原創香水（等待期間剛好可以慢慢參觀百年洋館與花園）。",
+          "🎄 印上聖誕專屬標籤：瓶身標籤可以印上「2026.12.25」日期與你的名字，把神戶聖誕節的空氣封存進 9ml 小玻璃瓶裡。",
+          "🕰️ 獨遊＆實用資訊：1 人完全 OK · 約 30 分鐘 · 10:00–17:00（12/25 照常開館）· 原創香水約 ¥3,500–¥4,500（另計入館費 ¥800；現場以現金付款為主）。"
+        ],
+        maps: [
+          { label: "香りの家 オランダ館（荷蘭館）", url: "https://www.google.com/maps/search/?api=1&query=%E9%A6%99%E3%82%8A%E3%81%AE%E5%AE%B6+%E3%82%AA%E3%83%A9%E3%83%B3%E3%83%80%E9%A4%A8+%E7%A5%9E%E6%88%B8%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%8C%97%E9%87%8E%E7%94%BA2-15-10" }
+        ],
+        missionTitle: "如果決定去訂製 — 「封存 2026.12.25 的味道」（完全可跳過）",
+        missionSteps: [
+          "填寫問卷時完全忠於此刻的自己就好；等待調香師調配的十幾分鐘裡，慢慢逛逛二樓古董洋房與窗外北野街景。",
+          "拿到印著「2026.12.25」的香水時，先噴一下在試香紙或手腕上——日後在香港某個平凡日子再聞到這股味道，就會瞬間回到神戶的冬天。"
+        ],
+        nextHint: "無論有沒有安排荷蘭館調香，走進神戶街頭、準備好替自己挑點吃的或小食時，隨時翻開下一張。"
       },
       {
         id: "d4-c2",
-        num: "02",
+        num: "03",
         timing: "Daytime in Kobe",
         title: "The Mystery Bite",
         confirmPrompt: "已經走在神戶街頭，準備好把今天其中一口味道交給未知了嗎？",
@@ -661,7 +797,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d4-c3",
-        num: "03",
+        num: "04",
         timing: "Sunset to Night · 16:00–20:30",
         title: "Harbour Sunset, Drones & Christmas Fireworks",
         confirmPrompt: "已經來到海邊、看見神戶港塔與聖誕燈飾亮起來，手上的暖包捏熱了嗎？",
@@ -691,7 +827,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d4-c4",
-        num: "04",
+        num: "05",
         timing: "After Your Bath",
         title: "A Christmas Hello & Photo Caption",
         isBedtime: true,
@@ -709,7 +845,7 @@ window.DAYS_DATA = [
           "小備忘：這裡只是一個輕鬆的小靈感。如果今晚有很多畫面想記下來，隨時可以打開 iPhone 備忘錄自由寫一整篇屬於你的今日日記，完全不必受限於這個小題目。",
         bedtimeChecklist: [
           { id: "d4-p1", label: "準備明天方便伸展與迎風活動的衣服：好活動的長褲、保暖防風外套、圍巾、手套", icon: "clothes" },
-          { id: "d4-p2", label: "整理明天背包：攀石鞋（Climbing Shoes）、護踝、水樽、輕便隨身袋，以及適量現金或信用卡（明天岩館不支援交通 IC 卡付款）", icon: "climbing" },
+          { id: "d4-p2", label: "整理明天背包：攀石鞋（Climbing Shoes）、護踝、水樽、輕便隨身袋，以及適量現金或信用卡", icon: "climbing" },
           { id: "d4-p3", label: "檢查手機電量，並確認 Bike Share Service App 保持登入狀態", icon: "bike" },
           { id: "d4-p4", label: "咬咬牙設好明天 07:30 的鬧鐘（這真的是大阪最後一次早起鬧鐘了！）", icon: "moon" }
         ],
@@ -734,7 +870,7 @@ window.DAYS_DATA = [
       "今天是大阪篇的最後一整天。早上走進熱鬧的批發市場，感受城市醒來的聲音；吃過早餐後，如果想迎風探索城市，也可以選擇踩單車回北濱（Optional）。下午再到岩館與岩壁相處一會。傍晚沿著心齋橋慢慢散步，買些喜歡的手信、轉一顆扭蛋，讓大阪的最後一頁在不疾不徐之間寫完。",
     photo: "./assets/days/day5.jpg",
     photoCaption: "大阪 · 早市鮮味、單車晨光與岩館午後",
-    areaTag: "大阪・木津／難波／心齋橋",
+    areaTag: "大阪・木津／森之宮／心齋橋",
     weather: [
       { label: "大阪市中央區", url: "https://tenki.jp/forecast/6/30/6200/27128/" }
     ],
@@ -767,17 +903,17 @@ window.DAYS_DATA = [
       {
         id: "d5-c2",
         num: "02",
-        timing: "Afternoon · 大阪抱石第 1 場",
+        timing: "Afternoon · 大阪抱石場",
         title: "Chalk, Climbing Shop & A Dinner Invitation",
         confirmPrompt: "背好攀石鞋與護踝、手腳已經蠢蠢欲動，準備好解鎖大阪的抱石岩館了嗎？",
         washiNote:
-          "位於難波千日前 Swing Yoshimoto 大廈 3、4 樓的 D.Bouldering PLUS LEAD 難波店，是一間結合抱石與上攀的兩層樓岩館。場地寬敞、路線選擇豐富，館內亦有裝備小店；記住護踝優先，完攀後慢慢爬返落最低石點再落墊！",
+          "位於森之宮 Q's Mall BASE 內的 Climbing Bum Osaka（クライミングバム 大阪店），距離地鐵與 JR 森ノ宮駅步行僅 3 分鐘！二樓藏著寬達 25 公尺的大阪代表級抱石空間（每月邀請客座定線師換線），另外還設有 13 公尺自動確保上攀牆與館內裝備店；記住護踝優先，完攀後慢慢爬返落最低石點再落墊！",
         paragraphs: [
-          "下午輕鬆前往「D.Bouldering PLUS LEAD 難波店」（週六營業 10:00–21:00，留意週末比平日早一點關門；另外場館不支援交通 IC 卡付款，記得使用現金或信用卡）。",
+          "下午輕鬆前往「Climbing Bum Osaka（クライミングバム 大阪店）」（森ノ宮駅 2 號出口步行約 3 分鐘；週六營業 10:00–21:00）。",
           "先充分熱身並戴好護踝，完全按自己身體最舒服的節奏慢慢爬就好——不求硬衝難度，也不要從高處跳落軟墊喔。"
         ],
         maps: [
-          { label: "D.Bouldering PLUS LEAD 難波店", url: "https://www.google.com/maps/search/?api=1&query=D+Bouldering+Namba&query_place_id=ChIJZ659epjnAGARVxgop7QdLeg" }
+          { label: "Climbing Bum Osaka（森ノ宮 Q's Mall）", url: "https://www.google.com/maps/search/?api=1&query=Climbing+Bum+Osaka+%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%A3%AE%E3%83%8E%E5%AE%AE%E4%B8%AD%E5%A4%AE2-1-70" }
         ],
         missionTitle: "沉浸式小任務 — 「岩壁、尋寶與今晚的飯局挑戰（可選）」",
         missionSteps: [
@@ -802,16 +938,16 @@ window.DAYS_DATA = [
             zh: "請問這附近有沒有你推薦的晚餐好店？（我不太吃炸物和甜食）"
           }
         ],
-        nextHint: "下午在岩館的時間告一段落、準備離開前往心齋橋時，就可以翻開下一張。"
+        nextHint: "下午在岩館的時間告一段落、準備從森之宮搭長堀鶴見綠地線直達心齋橋時，就可以翻開下一張。"
       },
       {
         id: "d5-c3",
         num: "03",
         timing: "Late Afternoon to Evening · 心齋橋慢逛",
         title: "Last Stroll in Osaka, Capsule Luck & Final Dinner",
-        confirmPrompt: "從難波一路散步過來，準備好替這五天的大阪時光做一次悠閒的壓軸巡禮了嗎？",
+        confirmPrompt: "從森之宮搭車來到心齋橋，準備好替這五天的大阪時光做一次悠閒的壓軸巡禮了嗎？",
         washiNote:
-          "從難波往北慢慢走，可以接上熱鬧的心齋橋筋商店街。明天就要退房前往下一座城市，今天傍晚不妨留一點空間給自己：補買手信、轉顆扭蛋，或只是沿著街道散步，慢慢向大阪道別。",
+          "從森之宮搭長堀鶴見綠地線幾站就能直達熱鬧的心齋橋筋商店街。明天就要退房前往下一座城市，今天傍晚不妨留一點空間給自己：補買手信、轉顆扭蛋，或只是沿著街道散步，慢慢向大阪道別。",
         paragraphs: [
           "今天剩下的時間都非常 Chill！如果有空檔，可以在心齋橋一帶隨意逛逛。"
         ],
@@ -940,11 +1076,13 @@ window.DAYS_DATA = [
         bullets: [
           "錦市場時間提醒：錦市場大部分店舖都在 17:00–18:00 左右打烊！如果你從伏見稻荷回來得比較早（約 16:30 前），可以先繞去逛一圈。",
           "京都第一頓晚餐：辦理入住後若天色已晚，就在四條通、錦市場周邊巷弄或先斗町隨意漫步，挑一間有緣的店吃頓暖呼呼的晚餐。",
+          "🍢 京都第一夜串燒私心推薦（Optional）· Yakitori Seisakusyo（京都焼鳥製作所）：就在四條烏丸與河原町之間，離酒店散步超近！復古摩登居酒屋氛圍，嚴選京都「京赤地雞」以備長炭高溫直烤（推薦雞尾、雞翅、雞腿、雞心與豬五花番茄捲）。店內有 6 席吧台座與英文菜單，週日營業至 00:00 晚歸也能吃（支援信用卡與 PayPay，入座收每人 ¥380 開胃小菜費お通し，熱門時段建議提早到或先訂位）。",
           "Dinner Roulette（可選趣味玩法）：也可以點下方前往「命運美食卡」擲一次骰，讓骰子決定今晚走奢華餐廳還是便利店自由組合路線！"
         ],
         maps: [
           { label: "錦市場", url: "https://www.google.com/maps/search/?api=1&query=Nishiki+Market+Kyoto&query_place_id=ChIJT8uMzZwIAWARnGzsARCjnrY" },
-          { label: "先斗町", url: "https://www.google.com/maps/search/?api=1&query=Pontocho+Alley+Kyoto&query_place_id=ChIJP2DblBgJAWARAgLlF0vWT6o" }
+          { label: "先斗町", url: "https://www.google.com/maps/search/?api=1&query=Pontocho+Alley+Kyoto&query_place_id=ChIJP2DblBgJAWARAgLlF0vWT6o" },
+          { label: "Yakitori Seisakusyo（京都焼鳥製作所）", url: "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E9%83%BD%E7%84%BC%E9%B3%A5%E8%A3%BD%E4%BD%9C%E6%89%80+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%8B%E4%BA%AC%E5%8C%BA%E8%B6%B3%E8%A2%8B%E5%B1%8B%E7%94%BA324" }
         ],
         actionButton: {
           label: "🎲 打開命運美食卡擲骰決定晚餐",
@@ -1604,8 +1742,8 @@ window.DAILY_STAMPS = {
     date: "2026 · 12.26",
     title: "岩壁與漫步",
     enLabel: "CHALK & STROLL",
-    ceremonySubtitle: "木津市場鮮味、難波岩壁上的粉筆痕與心齋橋晚風，大阪畢業快樂！",
-    memoryNote: "木津市場 · D.Bouldering 難波 · 心齋橋扭蛋散步。",
+    ceremonySubtitle: "木津市場鮮味、森之宮岩壁上的粉筆痕與心齋橋晚風，大阪畢業快樂！",
+    memoryNote: "木津市場 · Climbing Bum 大阪 · 心齋橋扭蛋散步。",
     color: "#CC6A4B"
   },
   day6: {

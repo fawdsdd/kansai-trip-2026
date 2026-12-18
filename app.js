@@ -326,6 +326,7 @@
       minute,
       isLateNight: inTripWindow && totalMins >= 0 && totalMins <= 270, // 旅程期間 00:00–04:30 JST
       isXmasSnowDay: month === 12 && (day === 24 || day === 25),
+      isChristmasDay: month === 12 && day === 25,
       isFinalDay: month === 12 && day === 30
     };
   }
@@ -406,6 +407,7 @@
     catPokeCount: 0,
     catRoastIndex: -1,
     catRoastVisible: false,
+    dayTurnDir: null,
     countdownInterval: null,
     // Food Oracle & Restaurant Roulette state
     oracleDeck: window.FOOD_ORACLE_CARDS.map((c) => c.id),
@@ -431,16 +433,103 @@
     calcExpr: "0",
     calcDir: "jpy2hkd", // 'jpy2hkd' | 'hkd2jpy'
     calcRatePer100: loadSavedRate(),
-    calcTaxNote: ""
+    calcTaxNote: "",
+    // 12/25 Christmas Edition preview & persistent Orange Cat travel companion state
+    previewXmas: false,
+    catBuddyOpen: false,
+    catBuddyLine: "",
+    catBuddyChatCount: 0,
+    catBuddyLastLine: ""
   };
+
+  function isChristmasEditionActive() {
+    const jst = getJstNow();
+    if (jst.isChristmasDay) return true;
+    if (state.previewMode && (state.previewXmas || (state.activeTab === "quests" && state.selectedDay === 4))) {
+      return true;
+    }
+    return false;
+  }
+
+  function pickCatBuddyLine(isXmas, forceRoast) {
+    const bank = window.CAT_COMPANION_LINES || {};
+    const roasts = window.CAT_POKE_ROASTS || [];
+    if (forceRoast && roasts.length) {
+      const idx = Math.floor(Math.random() * roasts.length);
+      return { text: roasts[idx], isRoast: true };
+    }
+    const day1Unlocked = isTimeUnlocked(window.DAYS_DATA[0].unlockAt);
+    let pool = [];
+    if (isXmas) {
+      pool = pool.concat(bank.christmas || []);
+      if (state.activeTab === "quests" && state.selectedDay === 4 && bank.day4) {
+        pool = pool.concat(bank.day4);
+      }
+    } else if (!day1Unlocked) {
+      pool = bank.preTrip || [];
+    } else if (state.activeTab === "quests") {
+      const dayObj = window.DAYS_DATA.find((d) => d.day === state.selectedDay);
+      const dayUnlocked = dayObj && isTimeUnlocked(dayObj.unlockAt);
+      const dayKey = `day${state.selectedDay}`;
+      pool = dayUnlocked && bank[dayKey] ? bank[dayKey] : bank.preTrip || [];
+    } else if (state.activeTab === "oracle") {
+      pool = bank.oracle || [];
+    } else if (state.activeTab === "kit") {
+      pool = bank.kit || [];
+    } else {
+      pool = bank.base || [];
+    }
+    if (!pool.length) pool = ["本橘貓一路陪住你漫遊關西 🍊🐾"];
+    const candidates = pool.length > 1 ? pool.filter((l) => l !== state.catBuddyLastLine) : pool;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+    state.catBuddyLastLine = chosen;
+    return { text: chosen, isRoast: false };
+  }
+
+  function syncCatBuddy(isXmas) {
+    const root = document.getElementById("cat-buddy-root");
+    const img = document.getElementById("cat-buddy-img");
+    const badge = document.getElementById("cat-buddy-badge");
+    const speech = document.getElementById("cat-buddy-speech");
+    const speaker = document.getElementById("cat-buddy-speaker");
+    const textEl = document.getElementById("cat-buddy-text");
+    if (!root || !img) return;
+
+    const targetSrc = isXmas ? "./assets/cat-christmas.jpg" : "./assets/cat-companion.jpg";
+    if (img.getAttribute("src") !== targetSrc) {
+      img.setAttribute("src", targetSrc);
+    }
+    img.setAttribute("alt", isXmas ? "穿上聖誕裝的隨行橘貓旅伴" : "隨行橘貓旅伴");
+    root.classList.toggle("is-xmas-cat", isXmas);
+    if (badge) badge.textContent = isXmas ? "🎄" : "🐾";
+    if (speech) speech.hidden = !state.catBuddyOpen;
+    if (speaker && !speech.classList.contains("is-roast")) {
+      speaker.textContent = isXmas ? "🎅 聖誕橘貓旅伴：" : "🍊 隨行橘貓旅伴：";
+    }
+    if (textEl && state.catBuddyLine) {
+      textEl.textContent = state.catBuddyLine;
+    }
+  }
 
   function syncSeasonalAmbience() {
     const jst = getJstNow();
+    const christmasActive = isChristmasEditionActive();
     const previewSnow = state.previewMode && state.activeTab === "quests" && (state.selectedDay === 3 || state.selectedDay === 4);
-    const snowActive = jst.isXmasSnowDay || previewSnow;
+    const snowActive = jst.isXmasSnowDay || christmasActive || previewSnow;
     if (document.body && document.body.classList) {
       document.body.classList.toggle("is-xmas-snow", snowActive);
+      document.body.classList.toggle("is-christmas-day", christmasActive);
     }
+    const xmasBanner = document.getElementById("xmas-day-banner");
+    if (xmasBanner) {
+      xmasBanner.hidden = !christmasActive;
+    }
+    const xmasBtn = document.getElementById("toggle-xmas-preview-btn");
+    if (xmasBtn) {
+      xmasBtn.textContent = christmasActive ? "🎄 聖誕版預覽中 ✓" : "🎄 試看 12/25 聖誕版";
+      xmasBtn.classList.toggle("is-on", christmasActive);
+    }
+    syncCatBuddy(christmasActive);
     const nightBanner = document.getElementById("nightowl-banner");
     const nightText = document.getElementById("nightowl-banner-text");
     if (nightBanner && nightText && window.EASTER_EGGS) {
@@ -875,6 +964,25 @@
           </div>
         </button>
       </div>
+
+      ${(() => {
+        const xmasOn = isChristmasEditionActive();
+        const catSrc = xmasOn ? "./assets/cat-christmas.jpg" : "./assets/cat-companion.jpg";
+        const catTitle = xmasOn ? "🎅 聖誕橘貓旅伴 · 12/25 聖誕限定裝" : "🍊 隨行橘貓旅伴 · 九日全程陪你出發";
+        const catDesc = xmasOn
+          ? "Merry Christmas！本貓咪今日換咗聖誕冷衫同聖誕帽，由朝到晚陪你逛神戶睇煙花 🎄"
+          : "無論去大阪、神戶定京都，右下角點一下本橘貓隨時陪你傾偈打氣 🐾";
+        return `
+          <button type="button" class="cat-home-strip${xmasOn ? " is-xmas" : ""}" data-toggle-cat-buddy="1">
+            <img src="${catSrc}" alt="隨行橘貓旅伴" class="cat-home-avatar" />
+            <span class="cat-home-copy">
+              <strong class="cat-home-title">${catTitle}</strong>
+              <span class="cat-home-desc">${catDesc}</span>
+            </span>
+            <span class="cat-home-pill">${xmasOn ? "🎄 傾偈" : "🐾 傾偈"}</span>
+          </button>
+        `;
+      })()}
 
       <div class="quick-grid" role="tablist" aria-label="大本營快捷切換">
         <button type="button" class="quick-tile ${state.baseView === "day0" ? "is-selected" : ""}" data-base-view="day0">
@@ -2041,6 +2149,67 @@
   // =========================================================================
   // 分頁切換與整體渲染
   // =========================================================================
+  // 底部導覽列滑動水彩膠囊（Spring Gliding Active Pill）
+  function syncNavPill() {
+    const pill = document.getElementById("nav-active-pill");
+    const activeBtn = document.querySelector(".bottom-nav .nav-item.is-active");
+    if (!pill || !activeBtn) return;
+    const x = activeBtn.offsetLeft + 4;
+    const w = Math.max(48, activeBtn.offsetWidth - 8);
+    pill.style.width = `${w}px`;
+    pill.style.transform = `translate3d(${x}px, 0, 0)`;
+    pill.classList.toggle("is-kit", state.activeTab === "kit");
+    pill.classList.add("is-ready");
+  }
+
+  // 頂部水彩閱讀進度條（純 GPU transform: scaleX）
+  function updateScrollProgress() {
+    const bar = document.getElementById("scroll-progress-bar");
+    if (!bar) return;
+    const doc = document.documentElement;
+    const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+    const ratio = maxScroll > 20 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    bar.style.opacity = ratio > 0.01 ? "1" : "0";
+  }
+
+  // Papercraft 捲動折頁浮現（僅對視窗下方尚未進入的卡片套用，首屏立即可見絕不閃爍）
+  let paperObserver = null;
+  function observePapercraftReveals() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    const activePanel = document.querySelector(".tab-panel.is-active");
+    if (!activePanel) return;
+    if (paperObserver) paperObserver.disconnect();
+
+    const targets = activePanel.querySelectorAll(".paper-card, .quest-card, .restaurant-card");
+    const foldY = window.innerHeight * 0.96;
+    const belowFold = [];
+    targets.forEach((el) => {
+      el.classList.remove("paper-reveal-pending", "is-paper-revealed");
+      const rect = el.getBoundingClientRect();
+      if (rect.top > foldY) {
+        el.classList.add("paper-reveal-pending");
+        belowFold.push(el);
+      }
+    });
+    if (!belowFold.length) return;
+
+    paperObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-paper-revealed");
+            entry.target.classList.remove("paper-reveal-pending");
+            paperObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -24px 0px", threshold: 0.05 }
+    );
+    belowFold.forEach((el) => paperObserver.observe(el));
+  }
+
   function switchTab(tabName) {
     state.activeTab = tabName;
     // 點擊旅途小幫手時，一律先回到旅途小幫手主選單頁
@@ -2060,6 +2229,7 @@
       if (match) btn.setAttribute("aria-current", "page");
       else btn.removeAttribute("aria-current");
     });
+    syncNavPill();
     renderActiveTab();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -2071,6 +2241,11 @@
     else if (state.activeTab === "quests") renderQuestsTab();
     else if (state.activeTab === "oracle") renderOracleTab();
     else if (state.activeTab === "kit") renderKitTab();
+    requestAnimationFrame(() => {
+      syncNavPill();
+      observePapercraftReveals();
+      updateScrollProgress();
+    });
   }
 
   function updatePreviewBar() {
@@ -2165,8 +2340,17 @@
       return;
     }
 
+    if (target.id === "toggle-xmas-preview-btn") {
+      state.previewXmas = !state.previewXmas;
+      syncSeasonalAmbience();
+      if (state.activeTab === "base") renderBaseTab();
+      showToast(state.previewXmas ? "🎄 已開啟 12/25 聖誕限定全站主題預覽！" : "已切回平時暖橘水彩主題");
+      return;
+    }
+
     if (target.id === "exit-preview-btn") {
       state.previewMode = false;
+      state.previewXmas = false;
       state.previewPersisted = emptyPersisted();
       state.selectedDay = getInitialDay(state.realPersisted.selectedDay);
       const url = new URL(window.location.href);
@@ -2174,6 +2358,58 @@
       window.history.replaceState({}, "", url.toString());
       showToast("已回到正式旅程時間鎖模式（預覽測試紀錄不保留）");
       renderActiveTab();
+      return;
+    }
+
+    // 隨行橘貓旅伴浮動小夥伴（點開／換一句／收起，連聊 5 次也會傲嬌吐槽！）
+    if (target.dataset.toggleCatBuddy || target.dataset.nextCatChat) {
+      const isXmas = isChristmasEditionActive();
+      const isNextOnly = Boolean(target.dataset.nextCatChat);
+      const fab = document.getElementById("cat-buddy-fab");
+      const speech = document.getElementById("cat-buddy-speech");
+      const speaker = document.getElementById("cat-buddy-speaker");
+      const textEl = document.getElementById("cat-buddy-text");
+
+      if (!isNextOnly && state.catBuddyOpen && target.id === "cat-buddy-fab") {
+        state.catBuddyOpen = false;
+        if (speech) speech.hidden = true;
+        return;
+      }
+
+      state.catBuddyOpen = true;
+      state.catBuddyChatCount += 1;
+      const triggerRoast = state.catBuddyChatCount % 5 === 0;
+      const picked = pickCatBuddyLine(isXmas, triggerRoast);
+      state.catBuddyLine = picked.text;
+
+      if (speaker) {
+        speaker.textContent = picked.isRoast
+          ? "🐱 橘貓主子傲嬌吐槽："
+          : isXmas
+            ? "🎅 聖誕橘貓旅伴："
+            : "🍊 隨行橘貓旅伴：";
+      }
+      if (textEl) textEl.textContent = picked.text;
+      if (speech) {
+        speech.classList.toggle("is-roast", picked.isRoast);
+        speech.hidden = false;
+        speech.classList.remove("is-popping");
+        void speech.offsetWidth;
+        speech.classList.add("is-popping");
+      }
+      if (fab) {
+        fab.classList.remove("is-hop", "is-wiggle");
+        void fab.offsetWidth;
+        fab.classList.add(picked.isRoast ? "is-wiggle" : "is-hop");
+      }
+      spawnMagicSparkles(e, fab || target, isXmas ? 9 : 6);
+      return;
+    }
+
+    if (target.dataset.closeCatBuddy) {
+      state.catBuddyOpen = false;
+      const speech = document.getElementById("cat-buddy-speech");
+      if (speech) speech.hidden = true;
       return;
     }
 
@@ -2279,10 +2515,11 @@
       return;
     }
 
-    // Tab 2 切換 Day
+    // Tab 2 切換 Day（依方向播放翻頁微動畫）
     if (target.dataset.selectDay) {
       const nextDay = Number(target.dataset.selectDay);
-      if (nextDay >= 1 && nextDay <= 9) {
+      if (nextDay >= 1 && nextDay <= 9 && nextDay !== state.selectedDay) {
+        const turnDir = nextDay > state.selectedDay ? "next" : "prev";
         state.selectedDay = nextDay;
         state.persisted.selectedDay = nextDay;
         state.pendingConfirmCardId = null;
@@ -2293,6 +2530,16 @@
         saveState();
         syncSeasonalAmbience();
         renderQuestsTab();
+        const qPanel = document.getElementById("panel-quests");
+        if (qPanel) {
+          qPanel.classList.remove("is-turn-next", "is-turn-prev");
+          void qPanel.offsetWidth;
+          qPanel.classList.add(turnDir === "next" ? "is-turn-next" : "is-turn-prev");
+        }
+        requestAnimationFrame(() => {
+          observePapercraftReveals();
+          updateScrollProgress();
+        });
       }
       return;
     }
@@ -2973,5 +3220,7 @@
   // 初始化
   detectInAppBrowser();
   registerServiceWorker();
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
+  window.addEventListener("resize", syncNavPill, { passive: true });
   renderActiveTab();
 })();

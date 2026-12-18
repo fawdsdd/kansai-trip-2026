@@ -24,6 +24,9 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <!-- 頂部閱讀進度水彩細線（GPU scaleX，零版面抖動） -->
+  <div class="scroll-progress-bar" id="scroll-progress-bar" aria-hidden="true"></div>
+
   <!-- 柔和浮動水彩紙頁背景裝飾與極微櫻花飄落 -->
   <div class="paper-bg" aria-hidden="true">
     <div class="wc-wash wc-wash-top"></div>
@@ -43,12 +46,30 @@
   <!-- 隱藏 Preview Mode 提示浮動膠囊 -->
   <div id="preview-bar" class="preview-bar" hidden>
     <span class="preview-dot"></span>
-    <span>Preview Mode · 已解鎖全部關卡與天氣</span>
-    <button type="button" id="exit-preview-btn" class="preview-exit-btn">退出預覽</button>
+    <span>Preview Mode</span>
+    <button type="button" id="toggle-xmas-preview-btn" class="preview-xmas-btn">🎄 試看 12/25 聖誕版</button>
+    <button type="button" id="exit-preview-btn" class="preview-exit-btn">退出</button>
   </div>
 
   <!-- 主應用程式殼層（手機優先手帳寬度） -->
   <div class="app-shell">
+    <!-- 12/25 聖誕限定全站燈串橫幅（僅 12/25 JST 或 Preview 聖誕模式顯示） -->
+    <aside id="xmas-day-banner" class="xmas-day-banner" hidden role="note" aria-label="聖誕限定主題">
+      <div class="xmas-fairy-lights" aria-hidden="true">
+        <span class="fairy-bulb fb-red"></span>
+        <span class="fairy-bulb fb-gold"></span>
+        <span class="fairy-bulb fb-green"></span>
+        <span class="fairy-bulb fb-gold"></span>
+        <span class="fairy-bulb fb-red"></span>
+        <span class="fairy-bulb fb-green"></span>
+        <span class="fairy-bulb fb-gold"></span>
+      </div>
+      <div class="xmas-banner-copy">
+        <span class="xmas-banner-script">Merry Christmas · 2026.12.25</span>
+        <span class="xmas-banner-sub">🎄 聖誕限定橘光關西 · 橘貓換上聖誕裝陪你過節 ❄️</span>
+      </div>
+    </aside>
+
     <!-- 偵測 WhatsApp / LINE / IG 內建瀏覽器橫幅 -->
     <aside id="inapp-banner" class="inapp-banner" hidden role="note">
       <div class="inapp-banner-text">
@@ -71,8 +92,27 @@
       <section id="panel-kit" class="tab-panel" data-tab="kit" aria-label="旅途小幫手" hidden></section>
     </main>
 
+    <!-- 隨行橘貓旅伴浮動小夥伴（全九日與四分頁全程陪伴；12/25 自動換聖誕裝！） -->
+    <div id="cat-buddy-root" class="cat-buddy-root">
+      <div id="cat-buddy-speech" class="cat-buddy-speech" role="status" hidden>
+        <div class="cat-buddy-speech-head">
+          <span id="cat-buddy-speaker" class="cat-buddy-speaker">🍊 隨行橘貓旅伴：</span>
+          <button type="button" class="cat-roast-close" data-close-cat-buddy="1" aria-label="收起橘貓對話">✕</button>
+        </div>
+        <p id="cat-buddy-text" class="cat-buddy-text"></p>
+        <div class="cat-buddy-speech-foot">
+          <button type="button" class="cat-buddy-next-btn" data-next-cat-chat="1">再傾多句 🐾</button>
+        </div>
+      </div>
+      <button type="button" id="cat-buddy-fab" class="cat-buddy-fab" data-toggle-cat-buddy="1" aria-label="點一下和隨行橘貓旅伴聊聊天">
+        <img id="cat-buddy-img" src="./assets/cat-companion.jpg" alt="隨行橘貓旅伴" class="cat-buddy-img" />
+        <span id="cat-buddy-badge" class="cat-buddy-badge" aria-hidden="true">🐾</span>
+      </button>
+    </div>
+
     <!-- 底部固定 4 分頁導覽列（無 Open When 分頁） -->
     <nav class="bottom-nav" aria-label="主導覽列">
+      <span class="nav-active-pill" id="nav-active-pill" aria-hidden="true"></span>
       <button type="button" class="nav-item is-active" data-nav="base" aria-current="page">
         <span class="nav-icon-wrap" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
