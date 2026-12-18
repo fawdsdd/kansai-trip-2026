@@ -1,6 +1,6 @@
 // 《橘光關西・九日漫遊日誌》Service Worker（Cache-First 機上完全離線方案）
 // ⚠️ 每次修改任何程式碼、資料檔或圖片資產時，務必將下方 CACHE_VERSION 加 1！
-const CACHE_VERSION = "kansai-v13";
+const CACHE_VERSION = "kansai-v15";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -17,6 +17,7 @@ const PRECACHE_ASSETS = [
   "./assets/countdown-wait.jpg",
   "./assets/cat-companion.jpg",
   "./assets/cat-christmas.jpg",
+  "./assets/countdown-mainecoon.jpg",
   "./assets/sketch-luggage.jpg",
   "./assets/sketch-stamps.jpg",
   "./assets/sketch-food.jpg",
