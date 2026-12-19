@@ -5048,6 +5048,54 @@ body.is-christmas-day .magic-mote {
   background: linear-gradient(155deg, #FFFDF9, #FDEEEB);
 }
 
+.cat-buddy-speech.is-planner-note {
+  width: min(310px, calc(100vw - 28px));
+  border-color: rgba(217, 117, 91, 0.58);
+  background: linear-gradient(158deg, #FFFDF8 0%, #FDF2E6 100%);
+  box-shadow: 0 14px 32px rgba(130, 68, 38, 0.22);
+}
+
+.cat-buddy-speech.is-planner-note::after {
+  background: #FDF3E8;
+  border-right-color: rgba(217, 117, 91, 0.58);
+  border-bottom-color: rgba(217, 117, 91, 0.58);
+}
+
+.cat-buddy-badge.is-unread-mail {
+  background: #D95B43;
+  color: #FFFDF8;
+  border-color: #FFFDF8;
+  animation: catMailPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes catMailPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 91, 67, 0.45); }
+  50% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(217, 91, 67, 0); }
+}
+
+.cat-buddy-sign {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-right: auto;
+}
+
+.cat-buddy-note-btn {
+  border: 1px solid rgba(217, 117, 91, 0.34);
+  background: rgba(255, 250, 244, 0.92);
+  color: var(--orange-deep);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kit-icon-bike {
+  background: rgba(114, 152, 119, 0.16);
+}
+
 .cat-buddy-speech.is-popping {
   animation: catSpeechPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
@@ -5084,7 +5132,10 @@ body.is-christmas-day .magic-mote {
 .cat-buddy-speech-foot {
   margin-top: 8px;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .cat-buddy-next-btn {

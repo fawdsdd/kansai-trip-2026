@@ -706,10 +706,37 @@
     // 12/25 Christmas Edition preview & persistent Orange Cat travel companion state
     previewXmas: false,
     catBuddyOpen: false,
+    catBuddyMode: "chat", // "chat" | "planner-note"
     catBuddyLine: "",
     catBuddyChatCount: 0,
     catBuddyLastLine: ""
   };
+
+  const PLANNER_NOTE_SEEN_KEY = "kansai_planner_note_seen_v1";
+
+  function getPlannerNoteText() {
+    return (plannerData && plannerData.plannerNote ? String(plannerData.plannerNote) : "").trim();
+  }
+
+  function getSeenPlannerNote() {
+    try {
+      return localStorage.getItem(PLANNER_NOTE_SEEN_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function markPlannerNoteSeen(noteText) {
+    if (!noteText) return;
+    try {
+      localStorage.setItem(PLANNER_NOTE_SEEN_KEY, noteText);
+    } catch (_) {}
+  }
+
+  function hasUnreadPlannerNote() {
+    const note = getPlannerNoteText();
+    return Boolean(note) && note !== getSeenPlannerNote();
+  }
 
   function isChristmasEditionActive() {
     const jst = getJstNow();
@@ -762,7 +789,18 @@
     const speech = document.getElementById("cat-buddy-speech");
     const speaker = document.getElementById("cat-buddy-speaker");
     const textEl = document.getElementById("cat-buddy-text");
+    const footEl = document.getElementById("cat-buddy-speech-foot");
     if (!root || !img) return;
+
+    const noteText = getPlannerNoteText();
+    const unreadNote = hasUnreadPlannerNote();
+    if (unreadNote && !isStrikeLockdown()) {
+      state.catBuddyOpen = true;
+      state.catBuddyMode = "planner-note";
+    } else if (state.catBuddyMode === "planner-note" && !noteText) {
+      state.catBuddyMode = "chat";
+      state.catBuddyOpen = false;
+    }
 
     const targetSrc = isXmas ? "./assets/cat-christmas.jpg" : "./assets/cat-companion.jpg";
     if (img.getAttribute("src") !== targetSrc) {
@@ -770,13 +808,41 @@
     }
     img.setAttribute("alt", isXmas ? "穿上聖誕裝的隨行橘貓旅伴" : "隨行橘貓旅伴");
     root.classList.toggle("is-xmas-cat", isXmas);
-    if (badge) badge.textContent = isXmas ? "🎄" : "🐾";
-    if (speech) speech.hidden = !state.catBuddyOpen;
-    if (speaker && !speech.classList.contains("is-roast")) {
-      speaker.textContent = isXmas ? "🎅 聖誕橘貓旅伴：" : "🍊 隨行橘貓旅伴：";
+    if (badge) {
+      badge.classList.toggle("is-unread-mail", unreadNote);
+      badge.textContent = unreadNote ? "💌" : noteText ? "💌" : isXmas ? "🎄" : "🐾";
     }
-    if (textEl && state.catBuddyLine) {
-      textEl.textContent = state.catBuddyLine;
+
+    const isNoteMode = state.catBuddyOpen && state.catBuddyMode === "planner-note" && Boolean(noteText);
+    if (speech) {
+      speech.hidden = !state.catBuddyOpen;
+      speech.classList.toggle("is-planner-note", isNoteMode);
+      if (isNoteMode) speech.classList.remove("is-roast");
+    }
+
+    if (isNoteMode) {
+      if (speaker) speaker.textContent = "💌 橘貓從香港叼來一張紙條：";
+      if (textEl) textEl.innerHTML = escapeHtml(noteText).replace(/\n/g, "<br>");
+      if (footEl) {
+        footEl.innerHTML = `
+          <span class="cat-buddy-sign">── 來自香港的策劃人</span>
+          <button type="button" class="cat-buddy-note-btn" data-next-cat-chat="1">傾下偈 🐾</button>
+          <button type="button" class="cat-buddy-next-btn" data-close-cat-buddy="1">收到喵 🐾</button>
+        `;
+      }
+    } else {
+      if (speaker && speech && !speech.classList.contains("is-roast")) {
+        speaker.textContent = isXmas ? "🎅 聖誕橘貓旅伴：" : "🍊 隨行橘貓旅伴：";
+      }
+      if (textEl && state.catBuddyLine) {
+        textEl.textContent = state.catBuddyLine;
+      }
+      if (footEl) {
+        footEl.innerHTML = `
+          ${noteText ? `<button type="button" class="cat-buddy-note-btn" data-open-cat-planner-note="1">💌 重看香港紙條</button>` : ""}
+          <button type="button" class="cat-buddy-next-btn" data-next-cat-chat="1">再傾多句 🐾</button>
+        `;
+      }
     }
   }
 
@@ -1206,26 +1272,6 @@
         </button>
         <button type="button" id="postmark-whisper-btn" class="postmark-badge postmark-btn" aria-label="KANSAI 鳥居郵戳">${POSTMARK_SVG}</button>
       </header>
-
-      ${(() => {
-        const rawNote = (plannerData && plannerData.plannerNote ? String(plannerData.plannerNote) : "").trim();
-        if (!rawNote) return "";
-        const collapsed = !!state.plannerNoteCollapsed;
-        return `
-          <aside class="planner-airdrop-card${collapsed ? " is-collapsed" : ""}" role="note" aria-label="來自香港的即時紙條">
-            <span class="planner-airdrop-tape" aria-hidden="true"></span>
-            <button type="button" class="planner-airdrop-head" data-toggle-planner-note="1" aria-expanded="${collapsed ? "false" : "true"}">
-              <span class="planner-airdrop-kicker">💌 來自香港的即時紙條</span>
-              <span class="planner-airdrop-toggle">${collapsed ? "展開紙條 ▾" : "收合 ▴"}</span>
-            </button>
-            ${
-              collapsed
-                ? ""
-                : `<div class="planner-airdrop-body">${escapeHtml(rawNote).replace(/\n/g, "<br>")}</div>`
-            }
-          </aside>
-        `;
-      })()}
 
       ${
         state.whisperMessage
@@ -1667,15 +1713,35 @@
       }
     } else {
       stopCountdownTicker();
+      const isCardEverOpened = (c, cIdx) => {
+        const st = state.persisted.openedCards[c.id];
+        const defFirst = cIdx === 0 && !c.confirmPrompt;
+        return st !== undefined || defFirst;
+      };
+
+      const isCardSeqUnlocked = (cIdx) => {
+        if (cIdx === 0) return true;
+        const cur = dayObj.cards[cIdx];
+        if (cur && isCardForceUnlocked(cur.id)) return true;
+        for (let i = cIdx - 1; i >= 0; i -= 1) {
+          const prev = dayObj.cards[i];
+          if (isCardEverOpened(prev, i)) return true;
+          if (!prev.isOptional) return false;
+        }
+        return true;
+      };
+
       let openedCount = 0;
       cardsHtml = dayObj.cards
         .map((card, idx) => {
+          const cardSeqOk = isCardSeqUnlocked(idx);
           const cardTimeOk = isTimeUnlocked(card.unlockAt) || isCardForceUnlocked(card.id);
+          const cardUnlocked = cardSeqOk && cardTimeOk;
           const storedOpen = state.persisted.openedCards[card.id];
           const defaultFirstOpen = idx === 0 && !card.confirmPrompt;
-          const hasEverUnsealed = storedOpen !== undefined;
+          const hasEverUnsealed = isCardEverOpened(card, idx);
           const isOpened =
-            cardTimeOk &&
+            cardUnlocked &&
             (storedOpen === true || (storedOpen === undefined && defaultFirstOpen));
           if (isOpened) openedCount += 1;
           const isPendingConfirm = state.pendingConfirmCardId === card.id;
@@ -1684,7 +1750,7 @@
           const isFireChallengeCard = !!(sealInfo && sealInfo.style === "watercolor-fire");
 
           const cardClasses = ["quest-card", "stagger-item"];
-          if (!cardTimeOk) cardClasses.push("is-locked");
+          if (!cardUnlocked) cardClasses.push("is-locked");
           if (card.isLetter) cardClasses.push("is-letter");
           if (isFireChallengeCard && !hasEverUnsealed) cardClasses.push("is-mystery-challenge");
           if (isJustUnlocked) {
@@ -1694,22 +1760,29 @@
             }
           }
 
-          const displayTiming =
-            !hasEverUnsealed && card.sealedTiming ? card.sealedTiming : card.timing;
-          const displayTitle = !cardTimeOk
+          const displayTiming = !cardSeqOk
+            ? "完成上一關後解鎖"
+            : !hasEverUnsealed && card.sealedTiming
+            ? card.sealedTiming
+            : !hasEverUnsealed
+            ? `第 ${card.num} 張卡片 · 待翻開`
+            : card.timing;
+          const displayTitle = !cardSeqOk
+            ? "先翻開上一張卡片 · 待解鎖"
+            : !cardTimeOk
             ? "尚未到解鎖時間 · 待揭曉"
-            : !hasEverUnsealed && card.sealedTitle
-            ? card.sealedTitle
+            : !hasEverUnsealed
+            ? card.sealedTitle || "神秘卡片 · 點擊翻開揭曉"
             : card.title;
 
-          const statusIcon = !cardTimeOk
+          const statusIcon = !cardUnlocked
             ? `<span class="lock-icon-target" data-lock-target="${card.id}">🔒</span>`
             : isOpened
             ? `<span style="color:var(--orange);font-size:13px;font-weight:700;">已展開 ▾</span>`
             : `<span style="color:var(--orange-deep);font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>${!hasEverUnsealed && card.sealedTitle ? "拆開看看 ▸" : "拆開卡片 ▸"}</span>`;
 
           let drawerHtml = "";
-          if (isPendingConfirm && cardTimeOk && !isOpened) {
+          if (isPendingConfirm && cardUnlocked && !isOpened) {
             if (sealInfo) {
               const isPeeling = state.peelingCardId === card.id;
               drawerHtml = buildBurningEnvelopeDrawerHtml(card, dayObj, sealInfo, isPeeling);
@@ -2768,6 +2841,15 @@
             <span style="color:var(--ink-muted);">›</span>
           </button>
 
+          <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="bike">
+            <span class="kit-icon-pill kit-icon-bike" aria-hidden="true">🚲</span>
+            <span class="kit-menu-text">
+              <span class="kit-menu-title">NOLL 單車 App 註冊教學</span>
+              <span class="kit-menu-desc">大阪＋京都（含 CLEW）香港行前註冊與收費指南</span>
+            </span>
+            <span style="color:var(--ink-muted);">›</span>
+          </button>
+
           <button type="button" class="kit-menu-card stagger-item" style="--stagger-i:${itemIdx++};" data-kit-section="info">
             <span class="kit-icon-pill kit-icon-info" aria-hidden="true">📍</span>
             <span class="kit-menu-text">
@@ -2906,6 +2988,47 @@
         `
           )
           .join("")}
+      `;
+    } else if (state.kitSection === "bike" && kit.nollBikeGuide) {
+      const g = kit.nollBikeGuide;
+      bodyHtml = `
+        <div class="kit-back-row">
+          <button type="button" class="btn-secondary" data-kit-section="">← 返回旅途小幫手</button>
+        </div>
+        <article class="paper-card paper-card-warm stagger-item" style="--stagger-i:0;">
+          <span class="section-kicker">Pre-Flight Bike Guide · Osaka &amp; Kyoto</span>
+          <h2 class="section-heading">${escapeHtml(g.title)}</h2>
+          ${g.intro.map((p) => `<p class="card-p">${escapeHtml(p)}</p>`).join("")}
+          <div class="maps-chip-row" style="margin-top:10px;">
+            <a href="${escapeHtml(g.officialUrl)}" target="_blank" rel="noopener noreferrer" class="map-chip">🌐 ${escapeHtml(g.officialLabel)}</a>
+          </div>
+        </article>
+        ${g.steps
+          .map(
+            (s, idx) => `
+          <article class="paper-card stagger-item" style="--stagger-i:${idx + 1};">
+            <h3 class="section-heading" style="font-size:15.5px;">${escapeHtml(s.step)}</h3>
+            ${s.highlight ? `<div class="quote-inset" style="margin:8px 0 10px;">${escapeHtml(s.highlight)}</div>` : ""}
+            <ul class="card-bullets">
+              ${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+            </ul>
+          </article>
+        `
+          )
+          .join("")}
+        <article class="paper-card stagger-item" style="--stagger-i:${g.steps.length + 1};">
+          <h3 class="section-heading" style="font-size:15.5px;">💰 大阪收費參考</h3>
+          <ul class="card-bullets">
+            ${g.osakaPricing.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}
+          </ul>
+        </article>
+        <article class="paper-card paper-card-warm stagger-item" style="--stagger-i:${g.steps.length + 2};">
+          <h3 class="section-heading" style="font-size:15.5px;">⚠️ 注意事項</h3>
+          <ul class="card-bullets">
+            ${g.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}
+          </ul>
+          <p class="card-p" style="margin-top:10px;font-weight:700;color:var(--orange-deep);">${escapeHtml(g.closing)}</p>
+        </article>
       `;
     }
 
@@ -3189,13 +3312,41 @@
       const speech = document.getElementById("cat-buddy-speech");
       const speaker = document.getElementById("cat-buddy-speaker");
       const textEl = document.getElementById("cat-buddy-text");
+      const noteText = getPlannerNoteText();
 
       if (!isNextOnly && state.catBuddyOpen && target.id === "cat-buddy-fab") {
+        if (state.catBuddyMode === "planner-note" && noteText) {
+          markPlannerNoteSeen(noteText);
+        }
         state.catBuddyOpen = false;
-        if (speech) speech.hidden = true;
+        syncCatBuddy(isXmas);
         return;
       }
 
+      // 若有未讀的香港即時紙條，點一下橘貓優先打開紙條氣泡
+      if (!isNextOnly && hasUnreadPlannerNote()) {
+        state.catBuddyOpen = true;
+        state.catBuddyMode = "planner-note";
+        syncCatBuddy(isXmas);
+        if (speech) {
+          speech.classList.remove("is-popping");
+          void speech.offsetWidth;
+          speech.classList.add("is-popping");
+        }
+        if (fab) {
+          fab.classList.remove("is-hop", "is-wiggle");
+          void fab.offsetWidth;
+          fab.classList.add("is-hop");
+        }
+        spawnMagicSparkles(e, fab || target, 9);
+        return;
+      }
+
+      if (state.catBuddyMode === "planner-note" && noteText) {
+        markPlannerNoteSeen(noteText);
+      }
+
+      state.catBuddyMode = "chat";
       state.catBuddyOpen = true;
       state.catBuddyChatCount += 1;
       const triggerRoast = state.catBuddyChatCount % 5 === 0;
@@ -3211,12 +3362,14 @@
       }
       if (textEl) textEl.textContent = picked.text;
       if (speech) {
+        speech.classList.remove("is-planner-note");
         speech.classList.toggle("is-roast", picked.isRoast);
         speech.hidden = false;
         speech.classList.remove("is-popping");
         void speech.offsetWidth;
         speech.classList.add("is-popping");
       }
+      syncCatBuddy(isXmas);
       if (fab) {
         fab.classList.remove("is-hop", "is-wiggle");
         void fab.offsetWidth;
@@ -3226,10 +3379,37 @@
       return;
     }
 
-    if (target.dataset.closeCatBuddy) {
-      state.catBuddyOpen = false;
+    if (target.dataset.openCatPlannerNote) {
+      const isXmas = isChristmasEditionActive();
       const speech = document.getElementById("cat-buddy-speech");
-      if (speech) speech.hidden = true;
+      const fab = document.getElementById("cat-buddy-fab");
+      if (getPlannerNoteText()) {
+        state.catBuddyOpen = true;
+        state.catBuddyMode = "planner-note";
+        syncCatBuddy(isXmas);
+        if (speech) {
+          speech.classList.remove("is-popping");
+          void speech.offsetWidth;
+          speech.classList.add("is-popping");
+        }
+        if (fab) {
+          fab.classList.remove("is-hop", "is-wiggle");
+          void fab.offsetWidth;
+          fab.classList.add("is-hop");
+        }
+        spawnMagicSparkles(e, fab || target, 8);
+      }
+      return;
+    }
+
+    if (target.dataset.closeCatBuddy) {
+      const noteText = getPlannerNoteText();
+      if (state.catBuddyMode === "planner-note" && noteText) {
+        markPlannerNoteSeen(noteText);
+      }
+      state.catBuddyOpen = false;
+      state.catBuddyMode = "chat";
+      syncCatBuddy(isChristmasEditionActive());
       return;
     }
 
@@ -3488,6 +3668,35 @@
       const card = cardIdx >= 0 ? dayObj.cards[cardIdx] : null;
       if (!card) return;
 
+      const isCardEverOpened = (c, cIdx) => {
+        const st = state.persisted.openedCards[c.id];
+        const defFirst = cIdx === 0 && !c.confirmPrompt;
+        return st !== undefined || defFirst;
+      };
+
+      const isCardSeqUnlocked = (cIdx) => {
+        if (cIdx === 0) return true;
+        const cur = dayObj.cards[cIdx];
+        if (cur && isCardForceUnlocked(cur.id)) return true;
+        for (let i = cIdx - 1; i >= 0; i -= 1) {
+          const prev = dayObj.cards[i];
+          if (isCardEverOpened(prev, i)) return true;
+          if (!prev.isOptional) return false;
+        }
+        return true;
+      };
+
+      if (!isCardSeqUnlocked(cardIdx)) {
+        const lockEl = document.querySelector(`[data-lock-target="${cardId}"]`);
+        if (lockEl) {
+          lockEl.classList.remove("lock-wobble");
+          void lockEl.offsetWidth;
+          lockEl.classList.add("lock-wobble");
+        }
+        showToast("請先翻開上一張卡片，一步步展開今天的旅程喔 🍊");
+        return;
+      }
+
       if (!isTimeUnlocked(card.unlockAt) && !isCardForceUnlocked(card.id)) {
         const lockEl = document.querySelector(`[data-lock-target="${cardId}"]`);
         if (lockEl) {
@@ -3521,8 +3730,8 @@
         return;
       }
 
-      // 若是神秘挑戰書且曾經打破封條開過一次，再次點擊直接平滑展開，不再重複要求拆封
-      if (card.confirmPrompt && !(card.sealedTitle && storedOpen !== undefined)) {
+      // 首次拆開前需按「翻開這張卡」才揭曉標題與內容；已開過一次後再次點擊直接平滑展開
+      if (card.confirmPrompt && storedOpen === undefined) {
         state.pendingConfirmCardId = state.pendingConfirmCardId === cardId ? null : cardId;
         renderQuestsTab();
       } else {
