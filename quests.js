@@ -1057,7 +1057,7 @@ window.DAYS_DATA = [
           { id: "d5-p1", label: "整理行李箱：把這五天的衣物、大阪手信、岩館戰利品、扭蛋和充電線收妥，檢查浴室與床頭不遺漏小物", icon: "bag" },
           { id: "d5-p2", label: "準備明天好走的鞋子與保暖輕便穿搭（明天會在古都街道與台階間散步，雙腳舒服最重要）", icon: "clothes" },
           { id: "d5-p3", label: "把護照、手機與行動電源充飽電，並將明天會背出門的輕便隨身袋單獨放好", icon: "passport" },
-          { id: "d5-p4", label: "確認明早退房時間，建議大概 09:00–09:30 起床就好，從容收拾再出發去京都！", icon: "moon" }
+          { id: "d5-p4", label: "明天中午 11:30 在京都有個神秘小約定！建議明早約 08:15–08:30 起床、09:30 左右從北濱出發搭京阪電車去京都，先寄放行李剛剛好", icon: "moon" }
         ],
         closingMessage:
           "五天前剛踏上這片土地時，一切還很陌生；轉眼間，你已經逛過市場、在岩館留下身影，也看過海風、山谷、金字塔與煙花。謝謝大阪這五晚的溫柔款待。Thank you, Osaka. A quieter, older city awaits tomorrow. 🍊",
@@ -1077,10 +1077,10 @@ window.DAYS_DATA = [
     lockedTitle: "第六頁 · 換城古都",
     quote: "Same sky, slower heartbeat—welcome to your second city.",
     story:
-      "在大阪度過五個熱鬧的夜晚後，今天要帶著行李，慢慢移步到旅程的第二座城市——京都。這一天不必把景點排得密密麻麻；讓車窗外的風景帶你換換心情，再走進朱紅色的鳥居之間，最後在古都亮起暖黃燈籠的夜色裡安頓下來。",
+      "在大阪度過五個熱鬧的夜晚後，今天要帶著行李，移步到旅程的第二座城市——京都。先到新酒店寄放行李，中午在先斗町拆開一份幫你包辦午餐的京都見面禮；午後再走進朱紅色的鳥居之間，最後在古都亮起暖黃燈籠的夜色裡安頓下來。",
     photo: "./assets/days/day6.jpg",
     photoCaption: "伏見稻荷 · 冬日午後斜陽下的千本鳥居",
-    areaTag: "京都・伏見／四條烏丸",
+    areaTag: "京都・先斗町／伏見／四條烏丸",
     weather: [
       { label: "京都市伏見區", url: "https://tenki.jp/forecast/6/29/6110/26109/" },
       { label: "京都市下京區", url: "https://tenki.jp/forecast/6/29/6110/26106/" }
@@ -1089,38 +1089,62 @@ window.DAYS_DATA = [
       {
         id: "d6-c1",
         num: "01",
-        timing: "Morning · 退房與換城",
+        timing: "Morning · 09:30 退房換城 → 京都寄行李",
         title: "Leaving the Neon Behind",
         unlockAt: "2026-12-27T00:00:00+09:00",
         confirmPrompt: "拉好行李箱、告別大阪五晚的小窩，準備好往京都出發了嗎？",
         washiNote:
           "由大阪移動到京都只需約一小時，兩座城市的氣息卻很不一樣。高樓與霓虹漸漸退到身後，取而代之的是低矮的木造町家、靜靜流淌的河水，以及讓人不自覺放慢腳步的古都日常。",
         paragraphs: [
-          "今天是輕鬆的換城日！不慌不忙辦理退房後，從北濱站搭京阪本線往京都（直達祗園四條站非常方便，或按你的路線前往烏丸站一帶）。",
-          "抵達京都四條／烏丸一帶後，先到新住處寄放行李，輕裝在附近吃頓舒服的午餐或喝杯熱飲，替下午的散步充好電。"
+          "今天是充滿期待的換城日！建議大約 09:30 左右辦理退房並從北濱站出發，搭京阪本線往京都（直達祗園四條站約 50–55 分鐘，非常方便；或按你的路線前往烏丸站一帶）。",
+          "抵達京都四條／烏丸一帶後，先到新住處寄放行李——另外不用急著自己找午餐喔！中午 11:30 已經在祗園四條旁的先斗町／木屋町一帶替你預約了一份超好玩的「京都見面禮」（連午餐都幫你包辦好了！），大約 11:15 輕裝散步過去剛剛好。"
         ],
         maps: [
           { label: "北濱站", url: "https://www.google.com/maps/search/?api=1&query=Kitahama+Station+Osaka&query_place_id=ChIJb1Yn-t3mAGARBsXSgWmm3iU" },
           { label: "祗園四條站", url: "https://www.google.com/maps/search/?api=1&query=Gion-Shijo+Station&query_place_id=ChIJqzSFHsAIAWARFpjs0Acf2XY" },
-          { label: "烏丸站", url: "https://www.google.com/maps/search/?api=1&query=Karasuma+Station&query_place_id=ChIJF7FjtZsIAWARqv03I6L2lzs" }
+          { label: "烏丸站", url: "https://www.google.com/maps/search/?api=1&query=Karasuma+Station&query_place_id=ChIJF7FjtZsIAWARqv03I6L2lzs" },
+          { label: "先斗町（11:15 前散步抵達）", url: "https://www.google.com/maps/search/?api=1&query=Pontocho+Alley+Kyoto&query_place_id=ChIJP2DblBgJAWARAgLlF0vWT6o" }
         ],
         missionTitle: "沉浸式小任務 — 「兩個城市的交界線」",
         missionSteps: [
           "搭車移動的路上，留意車窗外哪一個瞬間突然讓你覺得：「啊，這裡已經不是大阪，真的是京都了。」",
           "放好行李、第一次輕裝踏上京都街頭時，先停下來深呼吸三秒，感受一下這座城市冬天的空氣溫度與聲音。"
         ],
-        nextHint: "放好行李、吃過午餐稍作休息，準備搭車往南前往伏見稻荷大社時，再翻開下一張。"
+        nextHint: "放好行李、約 11:15 抵達祗園四條／先斗町一帶準備迎接 11:30 的約定時，再撕開封條揭曉下一張驚喜卡！"
+      },
+      {
+        id: "d6-sushi",
+        num: "02",
+        timing: "11:30–13:00 · 🎁 京都見面禮",
+        title: "Before the Doors Open · 職人手握壽司教室",
+        confirmPrompt: "已經放好行李、走到先斗町一帶，準備好揭曉送給你的京都見面禮了嗎？",
+        washiNote:
+          "先斗町的餐廳大多傍晚才亮燈營業，這堂體驗特別選在壽司店正式開門前的靜謐時段，讓你直接走進真正的江戶前壽司吧台——換上職人法被外套、在專業壽司師傅與英文主持人的帶領下親手捏醋飯、握壽司，再把親手完成的作品當成京都第一頓午餐！",
+        paragraphs: [
+          "驚喜揭曉！送給你的京都見面禮是「Sushi Making Class at Sushi Restaurant Before Open in Kyoto（寿し 喜左衛門 · Sushi Kizaemon）」手握壽司體驗！",
+          "時間：11:30–13:00（約 1.5 小時），地點就在木屋町通四條／先斗町（FORUM 木屋町/先斗町 1F-CD），從祗園四條站走過去只要幾分鐘。預約確認憑證會在 11:00 經 WhatsApp 準時傳給你，到場出示即可。",
+          "新手與獨遊 100% 友善，現場有英文主持人細心引導；如果有任何飲食忌口，開場前隨時告訴工作人員就能彈性調整。放心玩、放心吃飽！"
+        ],
+        maps: [
+          { label: "Sushi Kizaemon（寿し 喜左衛門）", url: "https://www.google.com/maps/search/?api=1&query=Sushi+Kizaemon+%E4%BA%AC%E9%83%BD%E5%B8%82%E4%B8%AD%E4%BA%AC%E5%8C%BA%E6%9C%A8%E5%B1%8B%E7%94%BA%E9%80%9A%E5%9B%9B%E6%9D%A1%E4%B8%8A%E3%82%8B%E9%8D%8B%E5%B1%8B%E7%94%BA220" }
+        ],
+        missionTitle: "沉浸式小任務 — 「京都一日壽司職人」",
+        missionSteps: [
+          "穿上職人法被外套、捧著自己親手握好的一整盤壽司，請工作人員或同場旅人幫你拍一張「一日壽司師傅認證照」，記得傳給我評分！",
+          "一邊細味京都第一頓午餐，一邊挑出你覺得自己握得最滿意的一貫壽司，記下那一口自己動手做的新鮮味道。"
+        ],
+        nextHint: "約 13:00 吃飽下課、心滿意足走出先斗町，準備從祗園四條搭京阪電車南下前往伏見稻荷大社時，再翻開下一張。"
       },
       {
         id: "d6-c2",
-        num: "02",
-        timing: "Afternoon · 伏見稻荷大社",
+        num: "03",
+        timing: "Afternoon（約 13:30 後）· 伏見稻荷大社",
         title: "Into the Vermilion Tunnel",
         confirmPrompt: "已經站在巨大的朱紅色鳥居前，準備走進這片像夢境一樣的山林了嗎？",
         washiNote:
           "建於西元 711 年的伏見稻荷大社，是全日本稻荷神社的總本宮。山坡上綿延的千本鳥居，每一座都承載著祈願者的心意。午後斜陽落在朱紅色木柱上時尤其迷人；若接近傍晚才到，人潮有時會稍為散去，山林也多一份靜謐。",
         paragraphs: [
-          "從祇園四條搭京阪電車南下，只要幾分鐘就抵達伏見稻荷站，下車順著參道散步即達（神社 24 小時開放，完全不用趕時間）。"
+          "剛在先斗町吃飽自己親手握的壽司，散步幾分鐘回到祗園四條站搭京阪電車南下，只要幾分鐘就抵達伏見稻荷站，下車順著參道散步即達（神社 24 小時開放，午後 13:30–16:00 慢慢走時間剛剛好）。"
         ],
         extraNote:
           "溫柔與安全小提醒：整座稻荷山登頂來回需要 2–3 小時，而且山頂本身其實沒有開闊視野；最經典漂亮的風景就在前段的千本鳥居與林間小徑！今天完全不需要勉強登頂，走到覺得剛好、腳踝最舒服的位置就自在折返。另外，京都冬天日落非常早（12 月底約 16:52 天黑，山林樹蔭下約 16:30 便開始轉暗），記得留意天色提早折返，安全第一喔。",
@@ -1139,7 +1163,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d6-c3",
-        num: "03",
+        num: "04",
         timing: "Dusk to Evening · 入住與京都第一夜",
         title: "Lanterns, Alleys & Your First Kyoto Night",
         confirmPrompt: "安頓好京都的新房間，準備出門探索古都的第一個夜晚了嗎？",
@@ -1168,7 +1192,7 @@ window.DAYS_DATA = [
       },
       {
         id: "d6-c4",
-        num: "04",
+        num: "05",
         timing: "After Your Bath",
         title: "The Unplanned Moment & Tomorrow's Gentle Adventure",
         isBedtime: true,
@@ -1187,7 +1211,7 @@ window.DAYS_DATA = [
           { id: "d6-p3", label: "檢查手機電量；明天依然沒有早起鬧鐘，睡飽再從容出門就好", icon: "moon" }
         ],
         closingMessage:
-          "從大阪的霓虹、伏見稻荷的朱紅鳥居，到京都巷弄裡亮起的暖黃燈籠——今天不只是換了一座城市，也像是替旅程翻開了另一個安靜的篇章。Welcome to Kyoto, little traveller. 🍊",
+          "從大阪的霓虹、親手握出京都第一盤壽司、走進伏見稻荷的朱紅鳥居，到京都巷弄裡亮起的暖黃燈籠——今天不只是換了一座城市，也像是替旅程翻開了另一個安靜又好玩的篇章。Welcome to Kyoto, little traveller. 🍊",
         nextHint: "今日卡組已全部完成。明天起床後，隨時回來開啟 Day 7。"
       }
     ]
@@ -1890,9 +1914,9 @@ window.DAILY_STAMPS = {
     code: "DAY 6",
     date: "2026 · 12.27",
     title: "朱紅古都",
-    enLabel: "FUSHIMI INARI",
-    ceremonySubtitle: "跨城來到京都，走過連綿的朱紅千本鳥居與古都燈火。",
-    memoryNote: "京阪轉場京都 · 伏見稻荷大社千本鳥居。",
+    enLabel: "SUSHI & INARI",
+    ceremonySubtitle: "跨城來到京都，親手握出第一盤壽司，再走過連綿的朱紅千本鳥居與古都燈火。",
+    memoryNote: "京阪轉場京都 · 職人手握壽司 · 伏見稻荷千本鳥居。",
     color: "#C84E3B"
   },
   day7: {
@@ -1959,6 +1983,10 @@ window.SURPRISE_SEAL_CARDS = {
   "d2-c1": {
     tapeText: "TAP TO PEEL · 輕點撕開和紙封條",
     buttonText: "✂️ 撕開和紙封條，揭曉神秘目的地"
+  },
+  "d6-sushi": {
+    tapeText: "KYOTO WELCOME GIFT · 11:30",
+    buttonText: "✨ 撕開和紙封條，揭曉京都見面禮"
   },
   "d3-c2": {
     tapeText: "XMAS EVE GIFT 01 · 輕點撕開",
