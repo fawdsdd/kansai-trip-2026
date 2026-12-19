@@ -115,7 +115,7 @@ window.CAT_COMPANION_LINES = {
     "嚴正警告：北堀江間壽喜燒只收現金！唔好食到最後塊和牛先發現銀包得張八達通，我唔會去幫你洗碗㗎 💴😹",
     "¥4,800 唔好喺度心痛啦，喺香港食個普通鐵板燒都唔止呢個價，今日安心做一日貴婦好唔好 💅✨",
     "14:15 一定要準時企喺希爾頓廣場呀！唔好問下午有咩玩，問多句本喵即刻封鎖你三個鐘 🤐🕒",
-    "食完飯去唔去中崎町完全隨緣，唔好為咗打卡行到腳軟，留返啲電俾下午個神秘行程仲實際 🔋🐾",
+    "12:00 食完壽喜燒到 14:15 完全係自由時間，搵間咖啡店歎下或者慢慢散步，留返啲電俾下午個神秘行程仲實際 🔋🐾",
     "平安夜一個人喺大阪過根本係頂級享受——唔使同人逼餐廳食貴價聖誕餐，想行去邊就去邊 🎄👑",
     "今日所有神秘卡片都要到點先好拆呀，本喵幫你守住秘密，打死都唔會漏風聲 😼🔒",
     "平安夜行街小心荷包失守，日本啲冬日限定小物同熱飲好易令人失去理智 🍷💸",
@@ -656,12 +656,11 @@ window.DAYS_DATA = [
           "今日第一個約定是 11:00，已經替你預約好北堀江的「しゃぶ長 北堀江店（Shabucho Kitahorie）」一人禁煙吧台午餐套餐：午市限定頂級 A5 日本黑毛和牛壽喜燒 8 品套餐（含甜品及軟飲，¥4,800 含稅，用餐時間為 1 小時 11:00–12:00）。",
           "⚠️ 記得帶日圓現金並準時入座！這家店只收現金，我建議你預留 ¥7,000，除了支付套餐，也有少少 buffer，不用擔心現金不夠；另因為已確認預約（當日取消會收取全額餐費），建議約 10:15 離開酒店從容前往。我會在 10:45 透過 WhatsApp 傳送訂位編號與預約資料給你，入座時出示即可。",
           "關於這頓午餐：可能第一眼會覺得 ¥4,800 的午餐有點貴，所以我想先替你訂好這個套餐。希望你到時可以放心享受，慢慢品嚐好一點的食材和料理。偶爾對自己好一點，不需要覺得奢侈；我相信你吃完會覺得這頓值得的。🍊",
-          "12:00 午餐結束後至 14:15 是你的自由探索時間：想去中崎町逛逛復古小巷、咖啡店和小店也好（中崎町為 Optional，有興趣才去）；想留在梅田附近慢慢散步、逛街或找地方坐下來休息也好，都可以。",
+          "12:00 午餐結束後至 14:15 是你的完全自由時間，不綁定任何景點：順著自己的節奏散步、找間順眼的咖啡廳坐下來休息，或隨意逛街消磨時間都好，只要抓好回到梅田的車程即可。",
           "📍 下午的固定時間（非常重要！）：請務必於 14:15 準時抵達「希爾頓廣場（大阪市北區梅田 1-8-16）」後，再打開下一張卡！在此之前，你可以自由安排自己的午後，不需要趕著完成任何事情。"
         ],
         maps: [
           { label: "しゃぶ長 北堀江店", url: "https://www.google.com/maps/search/?api=1&query=%E3%81%97%E3%82%83%E3%81%B6%E9%95%B7+%E5%8C%97%E5%A0%80%E6%B1%9F%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E5%8C%BA%E5%8C%97%E5%A0%80%E6%B1%9F1-1-15" },
-          { label: "中崎町（Optional）", url: "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E5%B4%8E%E7%94%BA+%E5%A4%A7%E9%98%AA&query_place_id=ChIJ5-ga8ZXmAGARLN8i60CFOcQ" },
           { label: "希爾頓廣場（14:15 抵達）", url: "https://www.google.com/maps/search/?api=1&query=%E3%83%92%E3%83%AB%E3%83%88%E3%83%B3%E3%83%97%E3%83%A9%E3%82%B6+%E6%A2%85%E7%94%B0&query_place_id=ChIJef0bUI3mAGARnylZGmy9mPA" }
         ],
         nextHint: "請於 14:15 抵達希爾頓廣場後，再打開下一張卡（12/24 14:15 JST 解鎖）。"
@@ -675,7 +674,7 @@ window.DAYS_DATA = [
         confirmPrompt: "已經抵達希爾頓廣場，準備好揭曉今日下午第一個特別安排了嗎？",
         paragraphs: [
           "驚喜時間！請前往 Hilton Plaza East（希爾頓廣場東館）8 樓，參加已為你預約的「Horizon of Khufu（胡夫地平線）」沉浸式 VR 體驗！",
-          "體驗時間：14:30–15:30（入場憑證會經 WhatsApp 傳給你）。請準時上樓報到及準備。",
+          "體驗時間：14:30–15:30（入場憑證將於 14:15 經 WhatsApp 自動傳給你）。請準時上樓報到及準備。",
           "這趟旅程會帶你走進四千五百年前的古埃及世界，暫時離開大阪的冬日街頭。好好享受這一小時的時空旅行吧。"
         ],
         missionTitle: "小任務 — 「記住一個嘩的瞬間」",
@@ -687,12 +686,12 @@ window.DAYS_DATA = [
       {
         id: "d3-c3",
         num: "03",
-        timing: "After VR · 🎁 平安夜驚喜二",
+        timing: "15:30 後（至約 19:00 前）· 🎁 平安夜驚喜二",
         title: "Time to Slow Down & Warm Up",
         confirmPrompt: "剛完成一段穿越時空的體驗嗎？接下來，讓步調徹底慢下來。",
         paragraphs: [
-          "第二個驚喜揭曉——接下來要去的是「Umekita Onsen REN Wellbeing Park（うめきた温泉 蓮）」！",
-          "已經替你安排好溫泉及設施體驗，而且套票包含餐飲（憑證會經 WhatsApp 傳給你），所以不用急著另外找晚餐。",
+          "第二個驚喜揭曉——接下來要去的是「Umekita Onsen REN Wellbeing Park（うめきた温泉 蓮）」（Grand Green Osaka 南館 3・4 樓，24 小時營業）！",
+          "已經替你安排好溫泉及設施體驗，而且套票包含餐飲（憑證將於 15:30 經 WhatsApp 自動傳給你），所以不用急著另外找晚餐。",
           "你可以在館內慢慢浸浴、休息、讓雙腳與腳踝徹底放鬆，再享用套票包含的餐飲。建議留到大約 19:00，之後再出發去梅田藍天大廈的聖誕市集。"
         ],
         maps: [
@@ -957,9 +956,14 @@ window.DAYS_DATA = [
           "今天早上出發去逛「木津卸賣市場」（搭地鐵到大國町站步行即達）。",
           "逛完吃飽後，如果想試試電動單車（Optional），可以打開手機裡的 Bike Share Service App，在附近找一個 NOLL 電動單車停泊站，沿著城市街道輕鬆踩回北濱一帶；如果今天更想散步、搭車或直接回住處休息，也完全沒問題。回到住處放低戰利品、小休一下，接下來一整天都超級 Chill，完全不用趕！"
         ],
+        bullets: [
+          "🛒 單車順路快閃提案（Optional）· LAMU 北津守店（ラ・ムー 北津守店）：如果有租電動單車，從木津市場騎過去只需約 13 分鐘（2.7 公里），完美避開搭地鐵走 20 多分鐘的麻煩！逛完再騎車回北濱酒店（約 29 分鐘、6.3 公里）先放東西休息，下午就能輕鬆去森之宮抱石。",
+          "☀️ 白天快閃更安心＆採買小提醒：分店位於西成區北津守（住宅與商業外圍），白天騎車快閃路線單純又放心；因為剛吃完早餐、明天又要換城去京都，建議主打「體驗日本超低價大型超市＋補貨下午抱石用的無糖飲品與小點心」，不要買大包裝囤貨喔！"
+        ],
         maps: [
           { label: "木津卸賣市場", url: "https://www.google.com/maps/search/?api=1&query=Osaka+Kizu+Wholesale+Market&query_place_id=ChIJMYrDtmXnAGARjXcXn-TA8Sw" },
           { label: "大國町站", url: "https://www.google.com/maps/search/?api=1&query=Daikokucho+Station&query_place_id=ChIJR-20aWXnAGARhT_2fzGG3Hs" },
+          { label: "LAMU 北津守店（Optional）", url: "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BB%E3%83%A0%E3%83%BC+%E5%8C%97%E6%B4%A5%E5%AE%88%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E8%A5%BF%E6%88%90%E5%8C%BA%E5%8C%97%E6%B4%A5%E5%AE%88" },
           { label: "北濱站", url: "https://www.google.com/maps/search/?api=1&query=Kitahama+Station+Osaka&query_place_id=ChIJb1Yn-t3mAGARBsXSgWmm3iU" }
         ],
         missionTitle: "沉浸式小任務 — 「清晨的兩種節奏」",
@@ -1222,12 +1226,14 @@ window.DAYS_DATA = [
         ],
         bullets: [
           "🎋 嵐山竹林小徑：筆直高聳的翠綠竹林步道，起風時竹葉摩擦的沙沙聲非常療癒。",
-          "🌉 渡月橋：嵐山最具代表性的木造長橋，冬天站在河岸望向遠山與平靜水面，視野特別開闊。"
+          "🌉 渡月橋：嵐山最具代表性的木造長橋，冬天站在河岸望向遠山與平靜水面，視野特別開闊。",
+          "🍲 嵐山午餐推薦（Optional）· 湯豆腐 嵯峨野（嵐電嵐山站步行約 10 分鐘）：穿過有錦鯉池的小徑，體驗在日式庭園大宅裡吃飯的富貴感！11:00–17:30 每日營業（售完提早結束），可直接 walk-in；只有一種套餐（人均 ¥4,400 含稅），豆腐滿滿純粹豆香無腥味，強烈推薦把白飯加 ¥400 升級成「湯葉丼」！"
         ],
         maps: [
           { label: "嵐山", url: "https://www.google.com/maps/search/?api=1&query=Arashiyama+Kyoto&query_place_id=ChIJ49PvUVQHAWARTAF7WU_Wqqs" },
           { label: "嵐山竹林小徑", url: "https://www.google.com/maps/search/?api=1&query=Arashiyama+Bamboo+Forest&query_place_id=ChIJrYtcv-urAWAR3XzWvXv8n_s" },
-          { label: "渡月橋", url: "https://www.google.com/maps/search/?api=1&query=Togetsukyo+Bridge+Kyoto&query_place_id=ChIJd2mRAFMHAWARPSiWJOj4FOw" }
+          { label: "渡月橋", url: "https://www.google.com/maps/search/?api=1&query=Togetsukyo+Bridge+Kyoto&query_place_id=ChIJd2mRAFMHAWARPSiWJOj4FOw" },
+          { label: "湯豆腐 嵯峨野（嵐山）", url: "https://www.google.com/maps/search/?api=1&query=%E6%B9%AF%E8%B1%86%E8%85%90+%E5%B5%AF%E5%B3%A8%E9%87%8E+%E4%BA%AC%E9%83%BD+%E5%B5%90%E5%B1%B1" }
         ],
         missionTitle: "✨ 出門前的指定小功課 — 「酒店裡的十分鐘路線企劃」",
         missionSteps: [
