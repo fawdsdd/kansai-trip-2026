@@ -1378,34 +1378,163 @@
       ? mcStrike.tag
       : "倒數等待中";
 
-    // 卡通火焰小火球與漫畫星星 SVG 生成器（用於 Day 8 挑戰書火漆拆封動畫）
-    function buildCartoonFireSparksHtml() {
-      const miniFlame = (w, c1, c2) =>
-        `<svg width="${w}" height="${Math.round(w * 1.25)}" viewBox="0 0 24 30"><path d="M12 2 C17 9, 22 13, 21 20 C20 26, 16 28, 12 28 C8 28, 4 26, 3 20 C2 13, 7 9, 12 2 Z" fill="${c1}" stroke="#6B2414" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 12 C15 16, 17 19, 16 23 C15.5 25.5, 14 26.5, 12 26.5 C10 26.5, 8.5 25.5, 8 23 C7 19, 9 16, 12 12 Z" fill="${c2}"/></svg>`;
-      const comicStar = (w, fill) =>
-        `<svg width="${w}" height="${w}" viewBox="0 0 28 28"><path d="M14 2 L17 10.5 L26 14 L17 17.5 L14 26 L11 17.5 L2 14 L11 10.5 Z" fill="${fill}" stroke="#7A3214" stroke-width="2" stroke-linejoin="round"/></svg>`;
-      const puffs = [
-        { type: "flame", w: 22, tx: -124, ty: -64, rot: "-24deg", d: "0.08s", c1: "#FF6B2B", c2: "#FFF07C" },
-        { type: "flame", w: 22, tx: 124, ty: -64, rot: "24deg", d: "0.10s", c1: "#FF6B2B", c2: "#FFF07C" },
-        { type: "flame", w: 18, tx: -76, ty: -82, rot: "-14deg", d: "0.14s", c1: "#F04E2A", c2: "#FFD166" },
-        { type: "flame", w: 18, tx: 78, ty: -80, rot: "16deg", d: "0.16s", c1: "#F04E2A", c2: "#FFD166" },
-        { type: "flame", w: 16, tx: -152, ty: -36, rot: "-32deg", d: "0.22s", c1: "#FF9829", c2: "#FFF4A3" },
-        { type: "flame", w: 16, tx: 152, ty: -36, rot: "32deg", d: "0.24s", c1: "#FF9829", c2: "#FFF4A3" },
-        { type: "flame", w: 20, tx: -18, ty: -92, rot: "-8deg", d: "0.06s", c1: "#FF8524", c2: "#FFF07C" },
-        { type: "flame", w: 19, tx: 22, ty: -94, rot: "10deg", d: "0.12s", c1: "#FF6B2B", c2: "#FFF07C" },
-        { type: "star", w: 22, tx: -102, ty: -82, rot: "-40deg", d: "0.12s", fill: "#FFE66D" },
-        { type: "star", w: 24, tx: 104, ty: -78, rot: "45deg", d: "0.14s", fill: "#FFE66D" },
-        { type: "star", w: 18, tx: -48, ty: -86, rot: "-25deg", d: "0.20s", fill: "#FFF5B8" },
-        { type: "star", w: 18, tx: 52, ty: -88, rot: "30deg", d: "0.22s", fill: "#FFF5B8" },
-        { type: "star", w: 16, tx: -136, ty: 14, rot: "-20deg", d: "0.26s", fill: "#FFB703" },
-        { type: "star", w: 16, tx: 136, ty: 12, rot: "20deg", d: "0.28s", fill: "#FFB703" }
+    // 水彩燃燒火漆信封：漂浮餘燼火花與灰燼粒子生成器
+    function buildBurningEnvelopeEmbersHtml() {
+      const embers = [
+        { x: 26, y: 58, dx: 24, dy: -66, sz: 5, kind: "glow", d: "0.06s", dur: "1.25s" },
+        { x: 32, y: 44, dx: 34, dy: -78, sz: 4, kind: "gold", d: "0.14s", dur: "1.35s" },
+        { x: 38, y: 66, dx: 28, dy: -72, sz: 6, kind: "glow", d: "0.22s", dur: "1.28s" },
+        { x: 44, y: 50, dx: 42, dy: -84, sz: 3.5, kind: "ash", d: "0.28s", dur: "1.42s" },
+        { x: 49, y: 62, dx: 36, dy: -74, sz: 5, kind: "gold", d: "0.36s", dur: "1.26s" },
+        { x: 54, y: 46, dx: 48, dy: -88, sz: 4.5, kind: "glow", d: "0.44s", dur: "1.34s" },
+        { x: 58, y: 68, dx: 32, dy: -68, sz: 4, kind: "ash", d: "0.52s", dur: "1.38s" },
+        { x: 63, y: 52, dx: 44, dy: -82, sz: 5.5, kind: "gold", d: "0.60s", dur: "1.24s" },
+        { x: 68, y: 60, dx: 38, dy: -76, sz: 4, kind: "glow", d: "0.68s", dur: "1.32s" },
+        { x: 72, y: 48, dx: 50, dy: -84, sz: 3.5, kind: "ash", d: "0.76s", dur: "1.36s" },
+        { x: 40, y: 38, dx: 22, dy: -64, sz: 3, kind: "gold", d: "0.18s", dur: "1.18s" },
+        { x: 56, y: 40, dx: 30, dy: -70, sz: 3.5, kind: "glow", d: "0.48s", dur: "1.22s" }
       ];
-      return puffs
-        .map((p) => {
-          const inner = p.type === "flame" ? miniFlame(p.w, p.c1, p.c2) : comicStar(p.w, p.fill);
-          return `<span class="c-puff" style="--tx:${p.tx}px;--ty:${p.ty}px;--rot:${p.rot};--d:${p.d};">${inner}</span>`;
-        })
+      return embers
+        .map(
+          (e) =>
+            `<span class="burn-ember is-${e.kind}" style="left:${e.x}%;top:${e.y}%;width:${e.sz}px;height:${e.sz}px;--dx:${e.dx}px;--dy:${e.dy}px;--d:${e.d};--dur:${e.dur};"></span>`
+        )
         .join("");
+    }
+
+    // 水彩羊皮紙燃燒火漆信封（非卡通、對角線水彩火焰＋焦灰邊＋深紅火漆印）
+    function buildBurningEnvelopeDrawerHtml(card, dayObj, sealInfo, isPeeling) {
+      const uid = String(card.id || "seal").replace(/[^a-zA-Z0-9_-]/g, "");
+      const peelingLabel = sealInfo.peelingText || "🔥 火焰正沿著羊皮紙緩緩燃開⋯";
+      return `
+        <div class="confirm-drawer is-seal-drawer is-watercolor-fire-drawer">
+          ${sealInfo.kicker ? `<div class="burn-seal-kicker">${escapeHtml(sealInfo.kicker)}</div>` : ""}
+          <p class="confirm-drawer-q" style="white-space:pre-line;">${escapeHtml(card.confirmPrompt || "準備好揭曉驚喜了嗎？")}</p>
+          <button type="button" class="burn-letter-btn ${isPeeling ? "is-burning" : ""}" data-peel-open="${card.id}" data-day-num="${dayObj.day}">
+            <span class="burn-fire-aura" aria-hidden="true"></span>
+            <span class="burn-stage" aria-hidden="true">
+              <svg class="burn-svg" viewBox="0 0 320 198" role="presentation">
+                <defs>
+                  <linearGradient id="envPaper-${uid}" x1="10%" y1="5%" x2="92%" y2="96%">
+                    <stop offset="0%" stop-color="#FCF6EA" />
+                    <stop offset="52%" stop-color="#F2E4CC" />
+                    <stop offset="100%" stop-color="#E4CEAD" />
+                  </linearGradient>
+                  <linearGradient id="envFlap-${uid}" x1="20%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFBF2" />
+                    <stop offset="100%" stop-color="#EEDDC1" />
+                  </linearGradient>
+                  <radialGradient id="waxGrad-${uid}" cx="36%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#E15442" />
+                    <stop offset="54%" stop-color="#B82C22" />
+                    <stop offset="100%" stop-color="#7B1813" />
+                  </radialGradient>
+                  <linearGradient id="flameOuter-${uid}" x1="18%" y1="100%" x2="62%" y2="0%">
+                    <stop offset="0%" stop-color="#B82B18" stop-opacity="0.92" />
+                    <stop offset="42%" stop-color="#E65D26" stop-opacity="0.88" />
+                    <stop offset="78%" stop-color="#F59B38" stop-opacity="0.72" />
+                    <stop offset="100%" stop-color="#FFD479" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="flameMid-${uid}" x1="25%" y1="100%" x2="65%" y2="5%">
+                    <stop offset="0%" stop-color="#E04E22" stop-opacity="0.9" />
+                    <stop offset="48%" stop-color="#F99D33" stop-opacity="0.86" />
+                    <stop offset="86%" stop-color="#FFE082" stop-opacity="0.58" />
+                    <stop offset="100%" stop-color="#FFF5CC" stop-opacity="0" />
+                  </linearGradient>
+                  <radialGradient id="flameCore-${uid}" cx="50%" cy="68%" r="54%">
+                    <stop offset="0%" stop-color="#FFF9DC" stop-opacity="0.95" />
+                    <stop offset="52%" stop-color="#FFD46B" stop-opacity="0.78" />
+                    <stop offset="100%" stop-color="#F58529" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="charEdge-${uid}" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#3A2F2A" stop-opacity="0.92" />
+                    <stop offset="55%" stop-color="#5B483D" stop-opacity="0.86" />
+                    <stop offset="100%" stop-color="#7B5D47" stop-opacity="0.74" />
+                  </linearGradient>
+                  <linearGradient id="emberLine-${uid}" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FF6B24" />
+                    <stop offset="50%" stop-color="#FFC857" />
+                    <stop offset="100%" stop-color="#FF7F32" />
+                  </linearGradient>
+                  <filter id="flameSoft-${uid}" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="2.6" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="emberGlow-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+                    <feGaussianBlur stdDeviation="3.2" result="g" />
+                    <feMerge>
+                      <feMergeNode in="g" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="paperShadow-${uid}" x="-15%" y="-15%" width="135%" height="140%">
+                    <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#5E3C24" flood-opacity="0.18" />
+                  </filter>
+                </defs>
+
+                <!-- 羊皮紙火漆信封本體（微斜構圖，點燃時沿對角線由左上往右下燃盡） -->
+                <g class="burn-envelope-body" transform="rotate(-7.5 178 112)">
+                  <g class="burn-env-clip" filter="url(#paperShadow-${uid})">
+                    <!-- 信封底紙 -->
+                    <rect x="92" y="54" width="176" height="114" rx="5" fill="url(#envPaper-${uid})" stroke="#C8AE8C" stroke-width="1.2" stroke-opacity="0.7" />
+                    <!-- 細膩水彩紙暈 -->
+                    <ellipse cx="222" cy="138" rx="44" ry="22" fill="#DFC39D" opacity="0.22" />
+                    <ellipse cx="132" cy="84" rx="34" ry="18" fill="#FFFDF8" opacity="0.34" />
+                    <!-- 信封下折線 -->
+                    <path d="M94 166 L158 113 M266 166 L202 113" stroke="#B69470" stroke-width="2.1" stroke-linecap="round" opacity="0.52" fill="none" />
+                    <path d="M158 113 Q180 124 202 113" stroke="#B69470" stroke-width="1.5" opacity="0.38" fill="none" />
+                    <!-- 上三角封口折翼（帶柔和折影） -->
+                    <path d="M94 58 L180 121 L266 58 Z" fill="#9E7B56" opacity="0.14" />
+                    <path d="M93 55 L180 117 L267 55 Z" fill="url(#envFlap-${uid})" stroke="#C5A985" stroke-width="1.2" stroke-linejoin="round" stroke-opacity="0.72" />
+                    <path d="M104 59 L180 110 L256 59" stroke="#D1B590" stroke-width="1" stroke-dasharray="4 4" fill="none" opacity="0.48" />
+                    <!-- 中央深紅火漆印章 -->
+                    <g class="burn-wax-group">
+                      <ellipse cx="181" cy="119" rx="22" ry="19" fill="#5D2218" opacity="0.2" />
+                      <path d="M180 94 C187 93, 193 96, 197 101 C202 104, 205 110, 203 116 C205 122, 201 128, 196 131 C192 136, 185 138, 179 136 C173 138, 166 135, 163 130 C158 126, 155 120, 158 114 C156 108, 160 102, 165 99 C169 95, 174 93, 180 94 Z" fill="url(#waxGrad-${uid})" />
+                      <circle cx="180" cy="115" r="14.2" fill="none" stroke="#8C1E17" stroke-width="1.8" opacity="0.65" />
+                      <circle cx="180" cy="115" r="12.2" fill="none" stroke="#F0A188" stroke-width="0.9" opacity="0.48" />
+                      <!-- 火漆立體高光與星芒壓紋 -->
+                      <path d="M168 106 Q174 100 183 102" fill="none" stroke="#FFD6BE" stroke-width="2" stroke-linecap="round" opacity="0.52" />
+                      <path d="M180 107 L182.2 112.8 L188 115 L182.2 117.2 L180 123 L177.8 117.2 L172 115 L177.8 112.8 Z" fill="#F8C8A4" opacity="0.72" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 對角線水彩燃燒火線與焦灰邊緣（貼合左上角斜切，點燃後沿對角掃過整封信） -->
+                <g class="burn-front-group">
+                  <!-- 外層水彩紅橘火舌 -->
+                  <g class="burn-flame-outer" filter="url(#flameSoft-${uid})">
+                    <path d="M84 156 C62 138, 52 114, 58 88 C62 74, 72 64, 70 46 C82 58, 86 40, 96 24 C104 42, 114 48, 118 32 C128 46, 134 52, 144 38 C152 52, 164 56, 174 48 C178 60, 174 72, 162 82 C142 98, 120 126, 98 158 Z" fill="url(#flameOuter-${uid})" />
+                  </g>
+                  <!-- 中層暖琥珀水彩火舌 -->
+                  <g class="burn-flame-mid" filter="url(#flameSoft-${uid})">
+                    <path d="M88 152 C72 134, 68 112, 76 92 C82 78, 92 66, 96 44 C106 60, 118 58, 126 42 C134 58, 148 62, 162 56 C158 72, 144 90, 126 112 C112 128, 102 142, 94 156 Z" fill="url(#flameMid-${uid})" />
+                  </g>
+                  <!-- 內層柔亮金白火芯 -->
+                  <g class="burn-flame-core">
+                    <path d="M94 146 C84 130, 86 112, 98 96 C108 82, 122 72, 138 66 C134 82, 122 100, 110 118 C103 128, 99 138, 96 148 Z" fill="url(#flameCore-${uid})" />
+                  </g>
+                  <!-- 焦褐炭灰紙緣（不規則手繪焦邊） -->
+                  <path class="burn-char-ash" d="M84 156 C90 144, 96 134, 102 124 C108 114, 106 105, 114 96 C122 87, 132 84, 140 76 C149 67, 160 64, 173 57 C163 68, 152 74, 144 83 C136 92, 128 96, 120 106 C112 116, 113 124, 106 135 C100 144, 94 152, 89 161 Z" fill="url(#charEdge-${uid})" />
+                  <!-- 熾熱金橘熔火細線 -->
+                  <path class="burn-ember-seam" d="M86 156 C92 145, 98 135, 104 125 C110 115, 108 106, 116 97 C124 88, 134 85, 142 77 C150 68, 161 65, 172 58" fill="none" stroke="url(#emberLine-${uid})" stroke-width="2.4" stroke-linecap="round" filter="url(#emberGlow-${uid})" />
+                </g>
+              </svg>
+              <span class="burn-embers-layer">${buildBurningEnvelopeEmbersHtml()}</span>
+              ${sealInfo.tapeText ? `<span class="burn-tape-label">${escapeHtml(sealInfo.tapeText)}</span>` : ""}
+            </span>
+            <span class="burn-letter-footer">
+              <span class="burn-letter-cta" data-seal-cta="${card.id}">${escapeHtml(isPeeling ? peelingLabel : sealInfo.buttonText)}</span>
+            </span>
+          </button>
+          <div style="margin-top:10px;text-align:center;">
+            <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">${escapeHtml(sealInfo.declineText || "等一下再拆")}</button>
+          </div>
+        </div>
+      `;
     }
 
     // 該日卡片流
@@ -1552,17 +1681,15 @@
           const isPendingConfirm = state.pendingConfirmCardId === card.id;
           const isJustUnlocked = state.justUnlockedCardId === card.id;
           const sealInfo = window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[card.id];
-          const isCartoonFireCard = !!(sealInfo && sealInfo.style === "cartoon-fire");
+          const isFireChallengeCard = !!(sealInfo && sealInfo.style === "watercolor-fire");
 
           const cardClasses = ["quest-card", "stagger-item"];
           if (!cardTimeOk) cardClasses.push("is-locked");
           if (card.isLetter) cardClasses.push("is-letter");
-          if (isCartoonFireCard && !hasEverUnsealed) cardClasses.push("is-mystery-challenge");
+          if (isFireChallengeCard && !hasEverUnsealed) cardClasses.push("is-mystery-challenge");
           if (isJustUnlocked) {
             cardClasses.push("just-unlocked");
-            if (isCartoonFireCard) {
-              cardClasses.push("is-cartoon-revealed");
-            } else if (sealInfo) {
+            if (sealInfo) {
               cardClasses.push("is-magic-revealed");
             }
           }
@@ -1583,86 +1710,9 @@
 
           let drawerHtml = "";
           if (isPendingConfirm && cardTimeOk && !isOpened) {
-            if (sealInfo && sealInfo.style === "cartoon-fire") {
+            if (sealInfo) {
               const isPeeling = state.peelingCardId === card.id;
-              drawerHtml = `
-                <div class="confirm-drawer is-seal-drawer is-cartoon-fire-drawer">
-                  ${sealInfo.kicker ? `<div class="cartoon-seal-kicker">${escapeHtml(sealInfo.kicker)}</div>` : ""}
-                  <p class="confirm-drawer-q" style="white-space:pre-line;">${escapeHtml(card.confirmPrompt || "準備好揭曉驚喜了嗎？")}</p>
-                  <button type="button" class="cartoon-letter-btn ${isPeeling ? "is-igniting" : ""}" data-peel-open="${card.id}" data-day-num="${dayObj.day}">
-                    <span class="cartoon-env-stage" aria-hidden="true">
-                      <svg class="cartoon-env-svg" viewBox="0 0 360 168" preserveAspectRatio="none">
-                        <path d="M0,168 L142,96 M360,168 L218,96" stroke="#B6845E" stroke-width="2" stroke-dasharray="6 5" fill="none" opacity="0.55" />
-                        <g class="c-env-flap">
-                          <polygon points="0,0 360,0 180,100" fill="#FDE9C4" stroke="#6B3A26" stroke-width="2.6" stroke-linejoin="round" />
-                          <polygon points="14,5 346,5 180,91" fill="none" stroke="#E08B55" stroke-width="1.6" stroke-dasharray="6 5" />
-                        </g>
-                        <path class="c-fire-fuse" d="M180,98 L4,2" fill="none" />
-                        <path class="c-fire-fuse" d="M180,98 L356,2" fill="none" />
-                        <path class="c-fire-fuse-core" d="M180,98 L4,2" fill="none" />
-                        <path class="c-fire-fuse-core" d="M180,98 L356,2" fill="none" />
-                      </svg>
-                      <span class="c-burst-ring c-burst-ring-1"></span>
-                      <span class="c-burst-ring c-burst-ring-2"></span>
-                      <svg class="cartoon-flame-plume" viewBox="0 0 120 130">
-                        <path d="M60 10 C75 34, 102 48, 100 82 C98 108, 82 122, 60 122 C38 122, 22 108, 20 82 C18 52, 42 38, 44 20 C51 28, 54 22, 60 10 Z" fill="#F04E2A" stroke="#6B2414" stroke-width="4" stroke-linejoin="round" />
-                        <path d="M60 32 C72 52, 88 64, 86 88 C84 106, 74 116, 60 116 C46 116, 36 106, 34 88 C32 66, 48 54, 52 40 C56 46, 58 40, 60 32 Z" fill="#FF9829" stroke="#8A3214" stroke-width="2.5" stroke-linejoin="round" />
-                        <path d="M60 58 C68 72, 76 80, 74 96 C73 106, 67 112, 60 112 C53 112, 47 106, 46 96 C44 80, 52 72, 60 58 Z" fill="#FFF07C" />
-                      </svg>
-                      <span class="cartoon-wax-wrap">
-                        <svg width="64" height="64" viewBox="0 0 70 70">
-                          <path d="M35 4 C42 3, 48 7, 53 11 C59 14, 65 20, 65 28 C67 35, 65 43, 60 49 C57 56, 50 63, 42 64 C35 67, 27 65, 21 60 C14 58, 7 51, 6 43 C3 36, 5 28, 10 22 C12 14, 19 8, 27 7 C30 5, 32 4, 35 4 Z" fill="#DE4B39" stroke="#6B2016" stroke-width="3.2" stroke-linejoin="round" />
-                          <circle cx="35" cy="35" r="21" fill="#C83728" stroke="#F8A978" stroke-width="2" stroke-dasharray="4 3" />
-                          <path d="M21 21 Q27 14 36 16" fill="none" stroke="#FFD6A5" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-                          <path d="M35 20 C40 27, 46 31, 45 40 C44 46, 40 50, 35 50 C30 50, 26 46, 25 40 C24 33, 30 28, 35 20 Z" fill="#FFE66D" stroke="#6B2016" stroke-width="2.2" stroke-linejoin="round" />
-                          <circle cx="32.2" cy="39" r="1.7" fill="#5A1E12" />
-                          <circle cx="37.8" cy="39" r="1.7" fill="#5A1E12" />
-                          <path d="M33.5 42.5 Q35 44.3 36.5 42.5" fill="none" stroke="#5A1E12" stroke-width="1.5" stroke-linecap="round" />
-                        </svg>
-                      </span>
-                      <span class="cartoon-sparks-layer">${buildCartoonFireSparksHtml()}</span>
-                    </span>
-                    <span class="cartoon-letter-footer">
-                      <span class="cartoon-letter-cta" data-seal-cta="${card.id}">${escapeHtml(isPeeling ? sealInfo.peelingText : sealInfo.buttonText)}</span>
-                    </span>
-                  </button>
-                  <div style="margin-top:10px;text-align:center;">
-                    <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">${escapeHtml(sealInfo.declineText || "等一下再拆")}</button>
-                  </div>
-                </div>
-              `;
-            } else if (sealInfo) {
-              const isPeeling = state.peelingCardId === card.id;
-              drawerHtml = `
-                <div class="confirm-drawer is-seal-drawer">
-                  <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好揭曉驚喜了嗎？")}</p>
-                  <button type="button" class="washi-seal-btn ${isPeeling ? "is-peeling" : ""}" data-peel-open="${card.id}" data-day-num="${dayObj.day}">
-                    <span class="magic-fire-bloom" aria-hidden="true"></span>
-                    <span class="magic-ring-wave" aria-hidden="true"></span>
-                    <span class="magic-flame-seam" aria-hidden="true"></span>
-                    <span class="magic-sparks" aria-hidden="true">
-                      <span class="magic-ember e1"></span>
-                      <span class="magic-ember e2"></span>
-                      <span class="magic-ember e3"></span>
-                      <span class="magic-ember e4"></span>
-                      <span class="magic-ember e5"></span>
-                      <span class="magic-ember e6"></span>
-                      <span class="magic-ember e7"></span>
-                      <span class="magic-ember e8"></span>
-                      <span class="magic-spark-star s1">✦</span>
-                      <span class="magic-spark-star s2">✧</span>
-                    </span>
-                    <span class="washi-seal-envelope" aria-hidden="true">
-                      <span class="washi-seal-strip">${escapeHtml(sealInfo.tapeText)}</span>
-                      <span class="washi-seal-wax">🍊</span>
-                    </span>
-                    <span class="washi-seal-cta" data-seal-cta="${card.id}">${escapeHtml(isPeeling ? "✨ 魔法火光解封中⋯" : sealInfo.buttonText)}</span>
-                  </button>
-                  <div style="margin-top:8px;text-align:center;">
-                    <button type="button" class="btn-secondary" style="font-size:12.5px;padding:6px 14px;" data-cancel-confirm="1">等一下再拆</button>
-                  </div>
-                </div>
-              `;
+              drawerHtml = buildBurningEnvelopeDrawerHtml(card, dayObj, sealInfo, isPeeling);
             } else {
               drawerHtml = `
                 <div class="confirm-drawer">
@@ -1987,7 +2037,7 @@
 
           return `
             <article class="${cardClasses.join(" ")}" style="--stagger-i:${idx};" data-card-article="${card.id}">
-              <div class="quest-card-tape ${isCartoonFireCard ? "is-fire-tape" : ""}" aria-hidden="true"></div>
+              <div class="quest-card-tape ${isFireChallengeCard ? "is-fire-tape" : ""}" aria-hidden="true"></div>
               <button type="button" class="quest-card-header" data-toggle-card="${card.id}" data-day-num="${dayObj.day}">
                 <span class="quest-card-num">${escapeHtml(card.num)}</span>
                 <span class="quest-card-head-text">
@@ -3491,18 +3541,17 @@
       return;
     }
 
-    // 神祕驚喜卡：哈利波特式魔法火光／卡通火焰火漆解封動畫 → 優雅展開揭曉卡片
+    // 神祕驚喜卡：水彩羊皮紙對角燃燒火漆信封動畫 → 優雅展開揭曉卡片
     if (target.dataset.peelOpen) {
       const cardId = target.dataset.peelOpen;
       if (state.peelingCardId === cardId) return;
       state.peelingCardId = cardId;
       const sealInfo = window.SURPRISE_SEAL_CARDS && window.SURPRISE_SEAL_CARDS[cardId];
-      const isCartoonFire = !!(sealInfo && sealInfo.style === "cartoon-fire");
-      target.classList.add(isCartoonFire ? "is-igniting" : "is-peeling");
+      target.classList.add("is-burning");
       const ctaEl = document.querySelector(`[data-seal-cta="${cardId}"]`);
       if (ctaEl) {
         ctaEl.textContent =
-          (sealInfo && sealInfo.peelingText) || "✨ 魔法火光解封中⋯";
+          (sealInfo && sealInfo.peelingText) || "🔥 火焰正沿著羊皮紙緩緩燃開⋯";
       }
       const prefersReduced =
         typeof window.matchMedia === "function" &&
@@ -3514,7 +3563,7 @@
         state.justUnlockedCardId = cardId;
         saveState();
         renderQuestsTab();
-      }, prefersReduced ? 120 : isCartoonFire ? 1350 : 1480);
+      }, prefersReduced ? 120 : 1620);
       return;
     }
 

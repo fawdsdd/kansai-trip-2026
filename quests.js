@@ -1981,27 +1981,31 @@ window.EASTER_EGGS = {
 // =========================================================================
 window.SURPRISE_SEAL_CARDS = {
   "d2-c1": {
-    tapeText: "TAP TO PEEL · 輕點撕開和紙封條",
-    buttonText: "✂️ 撕開和紙封條，揭曉神秘目的地"
+    tapeText: "MYSTERY DESTINATION · 輕點點燃火漆",
+    buttonText: "🔥 點燃火漆信封，揭曉神秘目的地",
+    peelingText: "🔥 火焰正沿著羊皮紙緩緩燃開⋯"
   },
   "d6-sushi": {
     tapeText: "KYOTO WELCOME GIFT · 11:30",
-    buttonText: "✨ 撕開和紙封條，揭曉京都見面禮"
+    buttonText: "🔥 點燃火漆信封，揭曉京都見面禮",
+    peelingText: "🔥 火焰正沿著羊皮紙緩緩燃開⋯"
   },
   "d3-c2": {
-    tapeText: "XMAS EVE GIFT 01 · 輕點撕開",
-    buttonText: "🎁 撕開和紙封條，揭曉平安夜驚喜一"
+    tapeText: "XMAS EVE GIFT 01 · 輕點點燃火漆",
+    buttonText: "🔥 點燃火漆信封，揭曉平安夜驚喜一",
+    peelingText: "🔥 火焰正沿著羊皮紙緩緩燃開⋯"
   },
   "d3-c3": {
-    tapeText: "XMAS EVE GIFT 02 · 輕點撕開",
-    buttonText: "✨ 撕開和紙封條，揭曉平安夜驚喜二"
+    tapeText: "XMAS EVE GIFT 02 · 輕點點燃火漆",
+    buttonText: "🔥 點燃火漆信封，揭曉平安夜驚喜二",
+    peelingText: "🔥 火焰正沿著羊皮紙緩緩燃開⋯"
   },
   "day8_bonus_dropoff": {
-    style: "cartoon-fire",
+    style: "watercolor-fire",
     kicker: "🔥 SEALED WITH FIRE · 打破火漆前請先看清楚",
-    tapeText: "SEALED CHALLENGE · 輕點點燃卡通火漆",
-    buttonText: "🔥 點擊點燃卡通火漆・我接受挑戰！",
-    peelingText: "🔥 噗呼——！卡通火焰火漆爆開解封中⋯",
+    tapeText: "SEALED CHALLENGE · 輕點點燃火漆信封",
+    buttonText: "🔥 點擊點燃火漆信封・我接受挑戰！",
+    peelingText: "🔥 火焰正沿著羊皮紙緩緩燃開解封中⋯",
     declineText: "先忍住不開，保留神秘感（跳去 05）"
   }
 };

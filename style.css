@@ -6942,6 +6942,328 @@ body.is-strike-lockdown .main-stage {
   100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
 }
 
+/* =========================================================================
+   8. 水彩羊皮紙對角燃燒火漆信封（非卡通・手繪水彩火舌＋焦灰邊＋深紅火漆印）
+   ========================================================================= */
+.confirm-drawer.is-watercolor-fire-drawer {
+  background: radial-gradient(circle at 24% 32%, rgba(246, 168, 92, 0.2), transparent 58%),
+    linear-gradient(180deg, #FFFBF3 0%, #F7E8D4 100%);
+  border: 1.5px dashed rgba(196, 114, 70, 0.52);
+}
+
+.burn-seal-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--orange-deep);
+  margin-bottom: 6px;
+  font-family: var(--font-sans);
+}
+
+.burn-letter-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1.5px solid rgba(186, 128, 86, 0.44);
+  border-radius: 18px;
+  background: radial-gradient(circle at 30% 42%, rgba(255, 244, 224, 0.96), rgba(247, 232, 208, 0.96));
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(145, 86, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.burn-letter-btn:active {
+  transform: scale(0.985);
+}
+
+.burn-letter-btn.is-burning {
+  border-color: rgba(226, 118, 56, 0.85);
+  box-shadow: 0 0 0 3px rgba(255, 198, 96, 0.32), 0 10px 28px rgba(217, 102, 48, 0.32);
+}
+
+.burn-fire-aura {
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(
+    circle at 32% 46%,
+    rgba(255, 236, 178, 0.65) 0%,
+    rgba(244, 146, 62, 0.34) 30%,
+    rgba(214, 84, 46, 0.14) 56%,
+    rgba(214, 84, 46, 0) 76%
+  );
+  opacity: 0.38;
+  transform: scale(0.88);
+  pointer-events: none;
+  z-index: 0;
+  animation: burnAuraIdle 3.2s ease-in-out infinite;
+}
+
+@keyframes burnAuraIdle {
+  0%, 100% { opacity: 0.32; transform: scale(0.86); }
+  50% { opacity: 0.5; transform: scale(0.96); }
+}
+
+.burn-letter-btn.is-burning .burn-fire-aura {
+  animation: burnAuraFlare 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes burnAuraFlare {
+  0% { opacity: 0.45; transform: translate3d(0, 0, 0) scale(0.92); }
+  45% { opacity: 0.92; transform: translate3d(28px, 6px, 0) scale(1.24); }
+  85% { opacity: 0.72; transform: translate3d(56px, 12px, 0) scale(1.36); }
+  100% { opacity: 0; transform: translate3d(70px, 14px, 0) scale(1.45); }
+}
+
+.burn-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 176px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.burn-svg {
+  width: 100%;
+  max-width: 310px;
+  height: 176px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 微幅呼吸漂浮的羊皮紙信封 */
+.burn-envelope-body {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 對角線裁切：待機時左上角已微微起火焦邊，點擊後沿對角線將整封信燃盡 */
+.burn-env-clip {
+  clip-path: polygon(2% 100%, 44% 0%, 100% 0%, 100% 100%);
+  will-change: clip-path, opacity;
+}
+
+.burn-letter-btn.is-burning .burn-env-clip {
+  animation: burnParchmentConsume 1.48s cubic-bezier(0.32, 0.04, 0.58, 1) forwards;
+}
+
+@keyframes burnParchmentConsume {
+  0% {
+    clip-path: polygon(2% 100%, 44% 0%, 100% 0%, 100% 100%);
+    opacity: 1;
+  }
+  42% {
+    clip-path: polygon(36% 100%, 78% 0%, 100% 0%, 100% 100%);
+    opacity: 1;
+  }
+  78% {
+    clip-path: polygon(82% 100%, 100% 18%, 100% 100%, 100% 100%);
+    opacity: 0.92;
+  }
+  100% {
+    clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%);
+    opacity: 0;
+  }
+}
+
+/* 深紅火漆印：火焰掃過中央時微亮金光再優雅消散 */
+.burn-wax-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: filter 0.35s ease;
+}
+
+.burn-letter-btn.is-burning .burn-wax-group {
+  animation: burnWaxMelt 1.35s ease-in-out forwards;
+}
+
+@keyframes burnWaxMelt {
+  0% { transform: scale(1); filter: brightness(1); opacity: 1; }
+  36% { transform: scale(1.06); filter: brightness(1.25) drop-shadow(0 0 8px rgba(255, 192, 82, 0.72)); opacity: 1; }
+  66% { transform: scale(1.12); filter: brightness(1.55) drop-shadow(0 0 14px rgba(255, 224, 128, 0.9)); opacity: 0.78; }
+  100% { transform: scale(0.84); filter: brightness(1.8); opacity: 0; }
+}
+
+/* 水彩火焰前緣（外層紅橘＋中層琥珀＋內層金白＋焦灰紙緣＋熔火細線） */
+.burn-front-group {
+  transform-origin: 120px 108px;
+  will-change: transform, opacity;
+}
+
+.burn-letter-btn.is-burning .burn-front-group {
+  animation: burnFrontSweep 1.52s cubic-bezier(0.32, 0.04, 0.58, 1) forwards;
+}
+
+@keyframes burnFrontSweep {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  20% {
+    transform: translate3d(18px, 3px, 0) scale(1.1);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(96px, 16px, 0) scale(1.18);
+    opacity: 1;
+  }
+  86% {
+    transform: translate3d(156px, 28px, 0) scale(1.02);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate3d(188px, 36px, 0) scale(0.82);
+    opacity: 0;
+  }
+}
+
+/* 有機水彩火舌柔緩搖曳（非生硬閃爍） */
+.burn-flame-outer {
+  transform-box: fill-box;
+  transform-origin: 48% 82%;
+  animation: burnFlameOuterSway 2.3s ease-in-out infinite;
+}
+
+.burn-flame-mid {
+  transform-box: fill-box;
+  transform-origin: 48% 84%;
+  animation: burnFlameMidSway 1.85s ease-in-out infinite;
+}
+
+.burn-flame-core {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: burnFlameCorePulse 1.45s ease-in-out infinite;
+}
+
+.burn-ember-seam {
+  animation: burnEmberSeamPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes burnFlameOuterSway {
+  0%, 100% { transform: scaleY(1) skewX(0deg); opacity: 0.92; }
+  35% { transform: scaleY(1.07) skewX(-2.2deg); opacity: 0.98; }
+  70% { transform: scaleY(0.96) skewX(1.8deg); opacity: 0.88; }
+}
+
+@keyframes burnFlameMidSway {
+  0%, 100% { transform: scaleY(1) skewX(0deg); opacity: 0.9; }
+  42% { transform: scaleY(1.09) skewX(2.4deg); opacity: 0.98; }
+  76% { transform: scaleY(0.95) skewX(-1.8deg); opacity: 0.86; }
+}
+
+@keyframes burnFlameCorePulse {
+  0%, 100% { transform: scale(1); opacity: 0.88; }
+  50% { transform: scale(1.08, 1.12); opacity: 1; }
+}
+
+@keyframes burnEmberSeamPulse {
+  0%, 100% { opacity: 0.84; }
+  50% { opacity: 1; }
+}
+
+.burn-letter-btn.is-burning .burn-flame-outer {
+  animation-duration: 0.55s;
+}
+
+.burn-letter-btn.is-burning .burn-flame-mid {
+  animation-duration: 0.44s;
+}
+
+/* 飄散的金色餘燼與細灰粒子 */
+.burn-embers-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.burn-ember {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.burn-ember.is-glow {
+  background: radial-gradient(circle, #FFF5C2 0%, #FF9633 60%, rgba(232, 82, 42, 0) 100%);
+  box-shadow: 0 0 7px rgba(255, 160, 62, 0.85);
+}
+
+.burn-ember.is-gold {
+  background: radial-gradient(circle, #FFFBE0 0%, #FFD266 65%, rgba(255, 190, 70, 0) 100%);
+  box-shadow: 0 0 5px rgba(255, 214, 108, 0.8);
+}
+
+.burn-ember.is-ash {
+  background: radial-gradient(circle, rgba(96, 78, 66, 0.72) 0%, rgba(62, 50, 44, 0.25) 70%, transparent 100%);
+}
+
+.burn-letter-btn.is-burning .burn-ember {
+  animation: burnEmberRise var(--dur, 1.3s) cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) forwards;
+}
+
+@keyframes burnEmberRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  18% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--dx) * 0.22), calc(var(--dy) * 0.22), 0) scale(1.12);
+  }
+  75% {
+    opacity: 0.7;
+    transform: translate3d(calc(var(--dx) * 0.82), calc(var(--dy) * 0.82), 0) scale(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.35);
+  }
+}
+
+.burn-tape-label {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: rgba(122, 84, 58, 0.84);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.burn-letter-btn.is-burning .burn-tape-label {
+  opacity: 0;
+}
+
+.burn-letter-footer {
+  display: block;
+  padding: 11px 14px 12px;
+  background: linear-gradient(180deg, rgba(252, 241, 224, 0.82) 0%, rgba(245, 226, 198, 0.94) 100%);
+  border-top: 1px solid rgba(196, 138, 94, 0.26);
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.burn-letter-cta {
+  display: inline-block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--orange-deep);
+  letter-spacing: 0.03em;
+  font-family: var(--font-serif);
+}
+
 /* 無障礙降動效支援 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
