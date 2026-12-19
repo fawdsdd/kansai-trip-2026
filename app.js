@@ -520,9 +520,27 @@
         reviewSummary: readStr("reviewSummary"),
         reviewClosing: readStr("reviewClosing")
       };
+      const prevNote = (plannerData && plannerData.plannerNote ? String(plannerData.plannerNote) : "").trim();
+      const nextNote = (next.plannerNote || "").trim();
+      const noteChanged = nextNote !== prevNote;
       const changed = JSON.stringify(next) !== JSON.stringify(plannerData);
       plannerData = next;
       savePlannerCache(next);
+      if (noteChanged && nextNote && !isStrikeLockdown()) {
+        syncCatBuddy(isChristmasEditionActive());
+        const speech = document.getElementById("cat-buddy-speech");
+        const fab = document.getElementById("cat-buddy-fab");
+        if (speech) {
+          speech.classList.remove("is-popping");
+          void speech.offsetWidth;
+          speech.classList.add("is-popping");
+        }
+        if (fab) {
+          fab.classList.remove("is-hop", "is-wiggle");
+          void fab.offsetWidth;
+          fab.classList.add("is-hop");
+        }
+      }
       if (changed && !isTypingInFormField()) {
         renderActiveTab();
         if (state.wrappedOpen) renderWrappedModal();
@@ -5050,6 +5068,20 @@
   });
   window.addEventListener("scroll", updateScrollProgress, { passive: true });
   window.addEventListener("resize", syncNavPill, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      fetchPlannerFromFirestore();
+    }
+  });
+  window.addEventListener("focus", () => {
+    fetchPlannerFromFirestore();
+  });
+  setInterval(() => {
+    if (document.visibilityState === "visible" && navigator.onLine !== false) {
+      fetchPlannerFromFirestore();
+    }
+  }, 20000);
+
   renderActiveTab();
   fetchPlannerFromFirestore();
   fetchProgressFromFirestore();
