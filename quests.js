@@ -2024,7 +2024,7 @@ window.SURPRISE_SEAL_CARDS = {
 
 // 臨時罷工開關（Option A 手動開關：設為 false 即可 1 秒無痛恢復原本橘貓與正常倒數）
 window.TEMP_MAINE_COON_STRIKE = {
-  enabled: true,
+  enabled: false,
   image: "./assets/countdown-mainecoon.jpg",
   cornerHint: "點一下緬因貓 💤",
   cornerHintTouched: "罷工瞓覺中 💤",
