@@ -206,6 +206,28 @@
     </div>
   </div>
 
+  <!-- Day 1 首次開啟彈出：橘貓代讀策劃人的《序》 -->
+  <div id="preface-modal" class="sheet-overlay" hidden>
+    <div class="sheet-card preface-sheet" role="dialog" aria-modal="true" aria-labelledby="preface-modal-title">
+      <div class="sheet-header">
+        <span id="preface-modal-kicker" class="sheet-kicker">PROLOGUE · 橘貓代策劃人傳話</span>
+        <button type="button" id="preface-modal-close" class="icon-close-btn" aria-label="關閉序言">✕</button>
+      </div>
+      <div class="preface-cat-hero">
+        <div class="preface-cat-avatar-wrap">
+          <img src="./assets/cat-companion.jpg" alt="隨行橘貓旅伴" class="preface-cat-avatar" />
+          <span class="preface-cat-paw" aria-hidden="true">🐾</span>
+        </div>
+        <div class="preface-cat-meta">
+          <h3 id="preface-modal-title" class="preface-title">序</h3>
+          <p id="preface-cat-intro" class="preface-cat-intro"></p>
+        </div>
+      </div>
+      <div id="preface-modal-body" class="preface-bubble"></div>
+      <button type="button" id="preface-modal-done" class="btn-primary full-width">收到喵！正式展開 Day 1 🍊</button>
+    </div>
+  </div>
+
   <!-- Day 9 機場壓軸彩蛋：《80億分之一》風・全螢幕水彩插畫 6 頁總回顧 -->
   <div id="wrapped-overlay" class="wrapped-overlay" hidden role="dialog" aria-modal="true" aria-label="橘光關西・九日漫遊回顧">
     <div class="wrapped-shell" id="wrapped-shell"></div>

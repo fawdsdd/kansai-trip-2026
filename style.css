@@ -5155,6 +5155,130 @@ body.is-christmas-day .magic-mote {
   transform: scale(0.95);
 }
 
+/* Day 1 首次開啟：橘貓代讀《序》彈窗 */
+.preface-sheet {
+  max-height: 86vh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #FFFDF8 0%, #FDF4EA 100%);
+  border: 1.5px solid rgba(217, 117, 91, 0.34);
+}
+
+.preface-cat-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 14px;
+}
+
+.preface-cat-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #F3B36A, #D9755B);
+  box-shadow: 0 8px 18px rgba(217, 117, 91, 0.24);
+}
+
+.preface-cat-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  background: #FFFDF8;
+}
+
+.preface-cat-paw {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFDF8;
+  border: 1.5px solid rgba(217, 117, 91, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.preface-cat-meta {
+  min-width: 0;
+}
+
+.preface-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+}
+
+.preface-cat-intro {
+  margin: 0;
+  font-family: var(--font-hand-zh);
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--orange-deep);
+}
+
+.preface-bubble {
+  position: relative;
+  margin: 4px 0 16px;
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.94);
+  border: 1.5px dashed rgba(217, 117, 91, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.preface-bubble::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 26px;
+  width: 13px;
+  height: 13px;
+  background: #FFFDF9;
+  border-left: 1.5px dashed rgba(217, 117, 91, 0.36);
+  border-top: 1.5px dashed rgba(217, 117, 91, 0.36);
+  transform: rotate(45deg);
+}
+
+.preface-bubble p {
+  margin: 0 0 12px;
+  font-family: var(--font-sans);
+  font-size: 14.8px;
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+.preface-bubble p:last-child {
+  margin-bottom: 0;
+  font-weight: 600;
+  color: var(--orange-deep);
+}
+
+.preface-reread-btn {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(217, 117, 91, 0.36);
+  background: rgba(255, 248, 240, 0.92);
+  color: var(--orange-deep);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .cat-buddy-fab:hover {
     transform: translateY(-2px) scale(1.05);

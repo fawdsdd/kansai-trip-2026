@@ -756,6 +756,54 @@
     return Boolean(note) && note !== getSeenPlannerNote();
   }
 
+  const DAY1_PREFACE_SEEN_KEY = "kansai_day1_preface_seen_v1";
+  let previewPrefaceSeen = false;
+
+  function hasSeenDay1Preface() {
+    if (isWriteProtectedMode()) return previewPrefaceSeen;
+    try {
+      return localStorage.getItem(DAY1_PREFACE_SEEN_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markDay1PrefaceSeen() {
+    if (isWriteProtectedMode()) {
+      previewPrefaceSeen = true;
+      return;
+    }
+    try {
+      localStorage.setItem(DAY1_PREFACE_SEEN_KEY, "1");
+    } catch (_) {}
+  }
+
+  function openPrefaceModal() {
+    const data = window.DAY1_PREFACE;
+    const modal = document.getElementById("preface-modal");
+    if (!data || !modal) return;
+    const kickerEl = document.getElementById("preface-modal-kicker");
+    const titleEl = document.getElementById("preface-modal-title");
+    const introEl = document.getElementById("preface-cat-intro");
+    const bodyEl = document.getElementById("preface-modal-body");
+    const doneBtn = document.getElementById("preface-modal-done");
+    if (kickerEl && data.kicker) kickerEl.textContent = data.kicker;
+    if (titleEl && data.title) titleEl.textContent = data.title;
+    if (introEl && data.catIntro) introEl.textContent = data.catIntro;
+    if (bodyEl) {
+      bodyEl.innerHTML = (data.paragraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+    }
+    if (doneBtn && data.ctaText) doneBtn.textContent = data.ctaText;
+    markDay1PrefaceSeen();
+    modal.hidden = false;
+  }
+
+  function closePrefaceModal() {
+    const modal = document.getElementById("preface-modal");
+    if (modal) modal.hidden = true;
+    markDay1PrefaceSeen();
+  }
+
   function isChristmasEditionActive() {
     const jst = getJstNow();
     if (jst.isChristmasDay) return true;
@@ -2267,12 +2315,28 @@
               <p class="day-quote">${escapeHtml(dayObj.quote)}</p>
               <h2 class="day-story-title">${escapeHtml(dayObj.title)}</h2>
               <p class="day-story-text">${escapeHtml(dayObj.story)}</p>
+              ${
+                dayObj.day === 1 && window.DAY1_PREFACE
+                  ? `<button type="button" class="preface-reread-btn" data-open-preface="1">🐱 橘貓代讀・重看策劃人的《序》</button>`
+                  : ""
+              }
             </div>`
           : ""
       }
 
       <div class="quest-cards-stream">${cardsHtml}</div>
     `;
+
+    if (
+      state.activeTab === "quests" &&
+      dayObj.day === 1 &&
+      dayUnlocked &&
+      !isStrikeLockdown() &&
+      window.DAY1_PREFACE &&
+      !hasSeenDay1Preface()
+    ) {
+      openPrefaceModal();
+    }
   }
 
   // =========================================================================
@@ -3450,6 +3514,18 @@
     }
     if (target.id === "jp-modal-close" || target.id === "jp-modal-done") {
       document.getElementById("jp-modal").hidden = true;
+      return;
+    }
+    if (target.dataset.openPreface) {
+      openPrefaceModal();
+      return;
+    }
+    if (
+      target.id === "preface-modal-close" ||
+      target.id === "preface-modal-done" ||
+      target.id === "preface-modal"
+    ) {
+      closePrefaceModal();
       return;
     }
 
