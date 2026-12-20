@@ -1461,9 +1461,23 @@
           .join("")
       : `<span class="weather-chip is-locked">🔒 當日天氣預報將於 ${escapeHtml(dayObj.lockedHint)} 後顯示地區</span>`;
 
-    // 計算距離解鎖剩餘時間（JST）
+    // 倒數顯示改用香港時間（HKT +08:00）；實際解鎖判斷與卡片時間鎖維持日本時間（JST +09:00）
+    function toHktCountdownIso(isoStr) {
+      return String(isoStr || "").replace(/\+09:00$/, "+08:00");
+    }
+
+    function formatHktCountdownLabel(isoStr, fallbackHint) {
+      const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return fallbackHint || "";
+      const month = Number(m[2]);
+      const day = Number(m[3]);
+      return `${month}/${day} ${m[4]}:${m[5]} HKT（香港時間）`;
+    }
+
+    // 計算距離倒數目標剩餘時間（香港時區 HKT）
     function getCountdownParts(isoStr) {
-      const diff = Math.max(0, new Date(isoStr).getTime() - Date.now());
+      const hktIso = toHktCountdownIso(isoStr);
+      const diff = Math.max(0, new Date(hktIso).getTime() - getNowMs());
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
       const mins = Math.floor((diff % 3600000) / 60000);
@@ -1731,9 +1745,9 @@
               </span>
             </div>
 
-            <span class="section-kicker">Countdown to Day ${dayObj.day}</span>
+            <span class="section-kicker">Countdown to Day ${dayObj.day} · HKT</span>
             <h3 class="countdown-big-days" id="cd-big-days">${escapeHtml(dayHeadline)}</h3>
-            <p class="countdown-unlock-meta">✦ 將於 ${escapeHtml(dayObj.lockedHint)} 自動拆封 ✦</p>
+            <p class="countdown-unlock-meta">✦ 倒數目標：${escapeHtml(formatHktCountdownLabel(dayObj.unlockAt, dayObj.lockedHint))} ✦</p>
 
             <div class="countdown-grid" aria-label="倒數計時">
               <div class="cd-unit" id="cd-unit-days">
@@ -1765,7 +1779,7 @@
                 </div>
               </div>
               <div class="cd-progress-caption">
-                <span>✨ 魔法解封倒數中</span>
+                <span>✨ 香港時間倒數中</span>
                 <span>距離啟程愈來愈近</span>
               </div>
             </div>
@@ -1775,7 +1789,7 @@
             </div>
           </article>
         `;
-        startCountdownTicker(dayObj.unlockAt);
+        startCountdownTicker(toHktCountdownIso(dayObj.unlockAt), dayObj.unlockAt);
       }
     } else {
       stopCountdownTicker();
@@ -2325,6 +2339,20 @@
       }
 
       <div class="quest-cards-stream">${cardsHtml}</div>
+
+      <nav class="day-bottom-nav" aria-label="切換上／下一日行程">
+        ${
+          dayObj.day > 1
+            ? `<button type="button" class="day-bottom-btn" data-select-day="${dayObj.day - 1}" data-scroll-top="1">← Day ${dayObj.day - 1}</button>`
+            : `<span class="day-bottom-spacer" aria-hidden="true"></span>`
+        }
+        <span class="day-bottom-indicator">Day ${dayObj.day} / 9</span>
+        ${
+          dayObj.day < 9
+            ? `<button type="button" class="day-bottom-btn is-next" data-select-day="${dayObj.day + 1}" data-scroll-top="1">前往 Day ${dayObj.day + 1} →</button>`
+            : `<button type="button" class="day-bottom-btn is-next" data-go-tab="base">回到大本營 🍊</button>`
+        }
+      </nav>
     `;
 
     if (
@@ -3624,6 +3652,9 @@
         saveState();
         syncSeasonalAmbience();
         renderQuestsTab();
+        if (target.dataset.scrollTop) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         const qPanel = document.getElementById("panel-quests");
         if (qPanel) {
           qPanel.classList.remove("is-turn-next", "is-turn-prev");
@@ -5023,9 +5054,10 @@
   });
 
   // 鎖定日即時倒數計時器（每秒更新＋翻頁鐘微動畫，歸零即自動解鎖）
-  function startCountdownTicker(targetIso) {
+  function startCountdownTicker(targetIso, unlockIso) {
     stopCountdownTicker();
     const targetMs = new Date(targetIso).getTime();
+    const unlockMs = new Date(unlockIso || targetIso).getTime();
     const updateDigit = (numId, unitId, valStr) => {
       const el = document.getElementById(numId);
       if (!el || el.textContent === valStr) return;
@@ -5038,12 +5070,13 @@
       }
     };
     state.countdownInterval = setInterval(() => {
-      const diff = targetMs - getNowMs();
-      if (diff <= 0) {
+      const nowMs = getNowMs();
+      if (nowMs >= unlockMs) {
         stopCountdownTicker();
         if (state.activeTab === "quests") renderQuestsTab();
         return;
       }
+      const diff = Math.max(0, targetMs - nowMs);
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
       const mins = Math.floor((diff % 3600000) / 60000);

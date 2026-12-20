@@ -7439,6 +7439,198 @@ body.is-strike-lockdown .main-stage {
   font-family: var(--font-serif);
 }
 
+/* =========================================================================
+ * 每日關卡底部換日導覽列（Page Turn Bar）
+ * ========================================================================= */
+.day-bottom-nav {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 252, 246, 0.92);
+  border: 1.2px solid rgba(217, 117, 91, 0.24);
+  box-shadow: 0 6px 18px rgba(82, 54, 34, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.day-bottom-btn {
+  border: 1px solid rgba(217, 117, 91, 0.36);
+  background: rgba(255, 248, 240, 0.95);
+  color: var(--orange-deep);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.day-bottom-btn.is-next {
+  background: linear-gradient(135deg, #E88B68, #D9755B);
+  color: #FFFDF8;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(217, 117, 91, 0.28);
+}
+
+.day-bottom-btn:active {
+  transform: scale(0.94);
+}
+
+.day-bottom-indicator {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.05em;
+}
+
+.day-bottom-spacer {
+  min-width: 82px;
+}
+
+/* =========================================================================
+ * 日系和紙金箔・暖燈籠微光 & 聖誕限定飄雪・串燈動效升級
+ * ========================================================================= */
+.jp-lantern-glow {
+  position: fixed;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(26px);
+  opacity: 0.34;
+  animation: jpLanternBreath 7.5s ease-in-out infinite;
+}
+
+.jp-lantern-glow.lantern-left {
+  top: 14%;
+  left: -70px;
+  background: radial-gradient(circle, rgba(242, 166, 102, 0.42), rgba(217, 117, 91, 0));
+}
+
+.jp-lantern-glow.lantern-right {
+  bottom: 22%;
+  right: -70px;
+  background: radial-gradient(circle, rgba(233, 152, 134, 0.38), rgba(217, 117, 91, 0));
+  animation-delay: -3.6s;
+}
+
+@keyframes jpLanternBreath {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.28; }
+  50% { transform: translateY(-14px) scale(1.12); opacity: 0.48; }
+}
+
+.jp-goldleaf {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px 5px 2px 5px;
+  background: linear-gradient(135deg, rgba(246, 206, 116, 0.82), rgba(226, 164, 72, 0.38));
+  pointer-events: none;
+  opacity: 0;
+  animation: jpGoldleafDrift 15s ease-in-out infinite;
+}
+
+.jp-goldleaf.gl-1 { left: 14%; top: -16px; animation-delay: 0.8s; animation-duration: 14s; }
+.jp-goldleaf.gl-2 { left: 42%; top: -16px; animation-delay: 4.5s; animation-duration: 17s; width: 6px; height: 6px; }
+.jp-goldleaf.gl-3 { left: 73%; top: -16px; animation-delay: 2.2s; animation-duration: 15.5s; }
+.jp-goldleaf.gl-4 { left: 89%; top: -16px; animation-delay: 7.4s; animation-duration: 16.5s; width: 5px; height: 5px; }
+
+@keyframes jpGoldleafDrift {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.62; }
+  50% { transform: translate3d(18px, 46vh, 0) rotate(140deg); opacity: 0.48; }
+  88% { opacity: 0.36; }
+  100% { transform: translate3d(-12px, 98vh, 0) rotate(290deg); opacity: 0; }
+}
+
+.postmark-btn {
+  animation: jpPostmarkSway 6.5s ease-in-out infinite;
+}
+
+@keyframes jpPostmarkSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(2deg); }
+}
+
+.day-story-box {
+  position: relative;
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.map-chip {
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.map-chip:active {
+  transform: scale(0.95);
+}
+
+/* 聖誕飄雪與星光粒子（僅在 12/24、12/25 或聖誕預覽開啟時顯示） */
+.xmas-snow-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+body.is-xmas-snow .xmas-snow-overlay,
+body.is-christmas-day .xmas-snow-overlay {
+  opacity: 1;
+}
+
+.xmas-flake {
+  position: absolute;
+  top: -28px;
+  font-size: 13px;
+  color: rgba(255, 250, 240, 0.88);
+  text-shadow: 0 0 8px rgba(242, 184, 87, 0.55);
+  animation: xmasSnowFall 12s linear infinite;
+}
+
+.xmas-flake.xf-1 { left: 7%; font-size: 14px; animation-duration: 11.5s; animation-delay: 0s; }
+.xmas-flake.xf-2 { left: 21%; font-size: 11px; color: rgba(247, 210, 122, 0.86); animation-duration: 13.5s; animation-delay: -3.2s; }
+.xmas-flake.xf-3 { left: 36%; font-size: 15px; animation-duration: 12.2s; animation-delay: -6.1s; }
+.xmas-flake.xf-4 { left: 49%; font-size: 12px; color: rgba(247, 210, 122, 0.8); animation-duration: 14.5s; animation-delay: -1.8s; }
+.xmas-flake.xf-5 { left: 62%; font-size: 13px; animation-duration: 10.8s; animation-delay: -4.9s; }
+.xmas-flake.xf-6 { left: 74%; font-size: 11px; color: rgba(247, 210, 122, 0.86); animation-duration: 13s; animation-delay: -7.4s; }
+.xmas-flake.xf-7 { left: 86%; font-size: 15px; animation-duration: 11.8s; animation-delay: -2.6s; }
+.xmas-flake.xf-8 { left: 94%; font-size: 12px; animation-duration: 14s; animation-delay: -8.5s; }
+
+@keyframes xmasSnowFall {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate3d(18px, 50vh, 0) rotate(180deg); opacity: 0.78; }
+  90% { opacity: 0.65; }
+  100% { transform: translate3d(-14px, 104vh, 0) rotate(360deg); opacity: 0; }
+}
+
+.fairy-bulb {
+  animation: xmasBulbTwinkle 2.4s ease-in-out infinite;
+}
+
+.fairy-bulb:nth-child(2n) { animation-delay: 0.65s; }
+.fairy-bulb:nth-child(3n) { animation-delay: 1.25s; }
+
+@keyframes xmasBulbTwinkle {
+  0%, 100% { transform: scale(0.92); filter: brightness(0.9); box-shadow: 0 0 4px rgba(246, 206, 116, 0.35); }
+  50% { transform: scale(1.18); filter: brightness(1.25); box-shadow: 0 0 12px rgba(246, 206, 116, 0.85); }
+}
+
+.cat-buddy-root.is-xmas-cat .cat-buddy-fab {
+  animation: xmasCatGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes xmasCatGlow {
+  0%, 100% { box-shadow: 0 8px 20px rgba(178, 62, 58, 0.24), 0 0 0 0 rgba(242, 184, 87, 0.35); }
+  50% { box-shadow: 0 10px 24px rgba(178, 62, 58, 0.34), 0 0 0 6px rgba(242, 184, 87, 0); }
+}
+
 /* 無障礙降動效支援 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
