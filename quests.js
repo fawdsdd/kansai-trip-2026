@@ -436,9 +436,16 @@ window.DAYS_DATA = [
           "抵達後拍一張照片，記錄這個由陌生人帶你發現的地方。"
         ],
         bullets: [
+          "📓 Day 1 專屬小任務 · 挑選你的九日旅遊日記本／手帳：抵達住處放好行李後，趁傍晚先幫這趟旅程挑一本陪你九天的筆記本吧！以下三間都是北濱／淀屋橋一帶超方便的現代簡約文具選物店：",
+          "✏️ ① 無印良品 天滿橋京阪シティモール（每日 10:00–21:00｜京阪 City Mall 4F）：離住處最近的無印良品分店，不必轉乘大站就能買齊極簡風 A5／B6 方格或點陣筆記本、護照尺寸便條本、凝膠墨水筆與纖薄筆袋。由北濱站搭京阪本線 1 站到「天滿橋站」約 8 分鐘（或散步約 18 分鐘）。",
+          "✏️ ② Delfonics 大阪（每日 11:00–20:00｜中之島 Festival Tower 1F）：步行約 17 分鐘即達的畫廊感旗艦文具選物店！主打原創「Rollbahn」螺旋筆記本，厚實奶油色方格紙配彈性束帶，書末還附有透明夾袋可收納車票、印章與收據，超受旅遊手帳控喜愛。",
+          "✏️ ③ 伊東屋 梅田阪急店 Ito-ya（每日 10:00–20:00｜阪急梅田本店 10F）：東京銀座百年文具品牌百坪門市，品項最齊全！可找到 Midori MD、Traveler's Notebook 替換內頁、質感書寫筆與旅遊貼紙，更有關西首見的卡片燙金服務。由淀屋橋站搭地鐵御堂筋線 1 站至梅田站步行約 4 分鐘（全程約 14 分鐘）。",
           "🏮 大阪第一夜晚餐私心靈感（Optional）· Maruju Tenma（炉端 まるじゅう 天満店）：位於天神橋三丁目，從北濱搭堺筋線只需一站即達！主打鹿兒島食材的豪邁炭火爐端燒（地雞、現流地魚、現刨極薄柴魚片與約百種本格芋燒酎），設有適合一人小酌的吧台席，免預約亦可直接前往（週二 17:00–23:30，支援信用卡與交通 IC 卡；店內非全面禁菸，若對菸味敏感可再自行斟酌）。"
         ],
         maps: [
+          { label: "無印良品 天滿橋京阪シティモール（4F）", url: "https://www.google.com/maps/search/?api=1&query=%E7%84%A1%E5%8D%B0%E8%89%AF%E5%93%81+%E5%A4%A9%E6%BA%80%E6%A9%8B%E4%BA%AC%E9%98%AA%E3%82%B7%E3%83%86%E3%82%A3%E3%83%A2%E3%83%BC%E3%83%AB" },
+          { label: "Delfonics 大阪（中之島 Festival Tower 1F）", url: "https://www.google.com/maps/search/?api=1&query=Delfonics+Osaka+Nakanoshima+Festival+Tower" },
+          { label: "伊東屋 梅田阪急店（阪急梅田本店 10F）", url: "https://www.google.com/maps/search/?api=1&query=Ito-ya+Umeda+Hankyu+Osaka" },
           { label: "Maruju Tenma（炉端 まるじゅう 天満店）", url: "https://www.google.com/maps/search/?api=1&query=%E7%82%89%E7%AB%AF+%E3%81%BE%E3%82%8B%E3%81%98%E3%82%85%E3%81%86+%E5%A4%A9%E6%BA%80%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E5%A4%A9%E7%A5%9E%E6%A9%8B3-9-18" }
         ],
         extraNote:
@@ -910,16 +917,18 @@ window.DAYS_DATA = [
           "✨ 500 架無人機表演（每場約 15 分鐘）：12/25 共有兩場 —— 18:00 及 19:45！從神戶港塔光輝開場，到聖誕老人與神戶地標圖案，最後以巨型發光聖誕樹作結。",
           "🎆 20:00｜聖誕限定音樂煙花（約 5 分鐘）：緊接 19:45 第二場無人機後，配合經典聖誕歌在海面夜空壓軸綻放！",
           "📍 實測最佳觀賞點＆進場動線：推薦「BE KOBE 地標」附近（視野最開闊、遮蔽物最少，同時拍到無人機與海上煙花）；由「星巴克（美利堅公園店）南側步道」橫向切入廣場最順暢！（提醒：場內禁止提前佔位；遇強風或天氣調整以官方 IG／X 即時公告為準。）",
+          "🗼 神戶港塔（Kobe Port Tower｜就在美利堅公園旁）：神戶最具代表性的紅色地標塔，2024 年重新整修開幕後夜景更迷人！除了在塔下散步、當作聖誕紀念照背景，頂樓露天展望台與旋轉咖啡廳亦營業至 23:00（最後入場 22:30），想登高俯瞰神戶港燈海隨時可以上去。",
+          "🎡 神戶臨海樂園（Harborland｜沿港邊步行約 10–15 分鐘）：就在美利堅公園對岸的海灣散步區，有發光摩天輪、紅磚倉庫與海景商場，能隔海遠眺神戶港塔與美利堅公園全景！看完 20:00 煙花如果還有體力不怕冷，可以順路去吹海風看夜景（商場多於 20:00–21:00 關門，餐廳約 21:00–22:00；累了直接回大阪吃晚餐也完全可以）。",
           "🧣 海邊防寒提醒：港邊空曠風大且入夜寒冷，務必穿好防風外套、圍巾手套並捏熱暖包。"
         ],
         extraNote:
-          "彈性延伸：如果看完 20:00 煙花還有體力、又不怕冷，神戶臨海樂園（Harborland）就在旁邊步行約 15–20 分鐘處，可以順路看夜景；但商場多於 21:00 關門，累了直接回大阪吃頓暖呼呼的晚餐也完全可以。",
+          "回程小提醒：從美利堅公園或 Harborland 步行約 10–15 分鐘即可抵達 JR 元町站／神戶站或阪急・阪神線，看完夜景隨時輕鬆搭車回大阪吃頓暖呼呼的晚餐。",
         maps: [
           { label: "BE KOBE 地標（最佳觀賞點）", url: "https://www.google.com/maps/search/?api=1&query=BE+KOBE+Monument+Meriken+Park" },
           { label: "星巴克 美利堅公園店（南側步道入口）", url: "https://www.google.com/maps/search/?api=1&query=Starbucks+Kobe+Meriken+Park" },
-          { label: "美利堅公園", url: "https://www.google.com/maps/search/?api=1&query=Meriken+Park+Kobe&query_place_id=ChIJZVMziP-OAGAR11WzVqBbDIQ" },
-          { label: "神戶港塔", url: "https://www.google.com/maps/search/?api=1&query=Kobe+Port+Tower&query_place_id=ChIJweTiKACPAGARgqyoB9hC7rc" },
-          { label: "神戶臨海樂園 Harborland", url: "https://www.google.com/maps/search/?api=1&query=Kobe+Harborland&query_place_id=ChIJD5fHbgePAGARpXshMiA87rA" }
+          { label: "美利堅公園（聖誕祭主會場）", url: "https://www.google.com/maps/search/?api=1&query=Meriken+Park+Kobe&query_place_id=ChIJZVMziP-OAGAR11WzVqBbDIQ" },
+          { label: "神戶港塔（夜景地標・展望台）", url: "https://www.google.com/maps/search/?api=1&query=Kobe+Port+Tower&query_place_id=ChIJweTiKACPAGARgqyoB9hC7rc" },
+          { label: "神戶臨海樂園 Harborland（海灣夜景）", url: "https://www.google.com/maps/search/?api=1&query=Kobe+Harborland&query_place_id=ChIJD5fHbgePAGARpXshMiA87rA" }
         ],
         missionTitle: "沉浸式小任務 — 「留給海風與夜空的聖誕儀式」",
         missionSteps: [
@@ -1045,33 +1054,37 @@ window.DAYS_DATA = [
             zh: "請問這附近有沒有你推薦的晚餐好店？（我不太吃炸物和甜食）"
           }
         ],
-        nextHint: "下午在岩館的時間告一段落後，如果晚上剛好有空、想感受一下心齋橋夜晚的氣氛，可以翻開下一張（Optional）；如果約到人吃飯或覺得不順路，也可以直接跳去今晚的睡前卡。"
+        nextHint: "下午在岩館的時間告一段落後，如果還有餘裕想在森ノ宮／大阪城周邊散步、或找間店吃大阪畢業晚餐，可以翻開下一張（Optional）；如果已經約到岩友去吃飯或想早點回酒店休息，也可以直接跳去今晚的睡前卡。"
       },
       {
         id: "d5-c3",
         num: "03",
-        timing: "Late Afternoon to Evening · 心齋橋夜逛（Optional・自由選擇）",
-        title: "Last Stroll in Osaka, Capsule Luck & Final Dinner",
+        timing: "Late Afternoon to Evening · 森ノ宮周邊散步＆大阪最後一夜（Optional・自由選擇）",
+        title: "Last Stroll in Osaka, Neighbourhood Gems & Final Dinner",
         isOptional: true,
-        confirmPrompt: "這一站完全是 Optional！如果剛才約到人吃飯或覺得不順路可以直接跳過；如果想感受一下心齋橋的夜晚氣氛，隨時點開看看！",
+        confirmPrompt: "這一站完全是 Optional！如果剛才約到岩友吃飯或想直接回酒店休息可以直接跳過；想看看 Climbing Bum 附近有甚麼好逛好散步的地方，隨時點開！",
         washiNote:
-          "明天就要退房前往下一座城市，這張卡片是留給你的彈性壓軸提案——如果剛好在岩館約到新朋友吃晚餐、或者覺得專程去心齋橋不太順路，完全不用勉強過去；但如果你剛好想感受一下心齋橋夜晚閃亮又熱鬧的氣氛，從森之宮搭長堀鶴見綠地線幾站就能直達。",
+          "明天就要退房前往下一座城市，這張卡片是留給你的彈性壓軸提案——既然 12/23 應該已經逛過心齋橋，爬完石後不妨就在 Climbing Bum 所處的森ノ宮、大阪城與空堀老街一帶輕鬆散步，順便找間心水小店吃頓大阪畢業晚餐！",
         paragraphs: [
-          "今天剩下的時間都非常 Chill！若順路或剛好想感受夜晚的心齋橋，可以在商店街一帶隨意逛逛："
+          "爬完石之後的時間完全屬於你！以下幾個都是從 Climbing Bum 出發超順路的晚間提案，隨心挑一個就好："
         ],
         bullets: [
-          "大阪最後一日小提醒：明天就要離開大阪囉！如果這幾天有甚麼想帶回香港的大阪手信、伴手禮，趁今晚順路收齊（一般商店街店舖多營業至約 20:00）。",
-          "最後一顆大阪扭蛋：如果有走進心齋橋，可以順路逛逛「#C-pla 大阪心齋橋筋北店」（營業至 23:00，完全不用趕門禁），替這五天的大阪旅程轉一顆紀念扭蛋。"
+          "🏃‍♀️ 同棟屋頂彩蛋 · 森ノ宮 Q's Mall BASE 空中跑道（Air Track｜週六開放至 23:30・免費）：就在 Climbing Bum 樓頂！日本首座商場屋頂 300 公尺空中跑道，爬完石順手上樓吹吹晚風、遠眺點燈的大阪城夜景，慢走一圈剛好幫肌肉 cool down（商場內的 Central Square 超市也開到 24:00，買水果或飲料超方便）。",
+          "🏯 過馬路即達 · 大阪城公園夜色 ＆ 大阪城イルミナージュ 2026：就在岩館正對面！入夜後護城河與打燈的天守閣非常安靜壯觀；如果還想再看一場冬季燈海，西之丸庭園正舉辦「大阪城イルミナージュ 2026（天下一統 光之章）」（17:00–22:00，點燈至 21:30，現場購票 ¥2,000）。",
+          "🏮 昭和文青老街 · 空堀商店街 ＆ 古民家「惣 SOU／練 LEN」（地鐵長堀鶴見綠地線僅 2 站到「谷町六丁目」）：躲過戰火、保留濃厚下町風情的懷舊坡道商店街！巷弄裡藏著大正時期長屋改造的古民家複合空間「惣（SOU）」與「練（LEN）」（雜貨與選物店多營業至約 19:00），比鬧區安靜舒服得多。",
+          "🛍️ 超彈性備案 · 心齋橋補買手信＆扭蛋（Optional）：12/23 應該已經逛過心齋橋，今晚完全不用特地再去！只有剛好想補買最後大阪伴手禮，或想去「#C-pla 大阪心齋橋筋北店」（開至 23:00）轉最後一顆大阪紀念扭蛋時，再從森ノ宮搭長堀鶴見綠地線直達即可。"
         ],
         maps: [
-          { label: "心齋橋筋商店街", url: "https://www.google.com/maps/search/?api=1&query=Shinsaibashi-Suji+Shopping+Street&query_place_id=ChIJc7M3_BPnAGARI8OZlTnEXGI" },
-          { label: "#C-pla 大阪心齋橋筋北店", url: "https://www.google.com/maps/search/?api=1&query=C-pla+Shinsaibashisuji+Kita&query_place_id=ChIJTRYSLwDnAGARxZ6EK_5kCU0" }
+          { label: "森ノ宮 Q's Mall BASE（屋頂空中跑道）", url: "https://www.google.com/maps/search/?api=1&query=Morinomiya+Q's+Mall+BASE+Osaka" },
+          { label: "大阪城公園・西之丸庭園（夜間點燈）", url: "https://www.google.com/maps/search/?api=1&query=Osaka+Castle+Nishinomaru+Garden" },
+          { label: "空堀商店街・古民家「惣 SOU」", url: "https://www.google.com/maps/search/?api=1&query=Karahori+Shopping+Street+Osaka" },
+          { label: "#C-pla 大阪心齋橋筋北店（Optional）", url: "https://www.google.com/maps/search/?api=1&query=C-pla+Shinsaibashisuji+Kita&query_place_id=ChIJTRYSLwDnAGARxZ6EK_5kCU0" }
         ],
         missionTitle: "沉浸式小任務 — 「大阪畢業晚餐」",
         missionSteps: [
-          "今晚的晚餐完全隨心——無論是在岩館附近和新朋友邊吃邊聊、走進對方推薦的店、去心齋橋感受夜色，或是打開「命運美食卡」／「獨遊餐廳清單」挑一間心水小店，好好細味在大阪的最後一頓晚餐吧。"
+          "今晚的晚餐完全隨心——無論是在岩館附近和新朋友邊吃邊聊、走進對方推薦的店、在森ノ宮／空堀老街找間溫馨小店，或是打開「命運美食卡」／「獨遊餐廳清單」挑一間心水餐廳，好好細味在大阪的最後一頓晚餐吧。"
         ],
-        nextHint: "無論今晚有沒有去心齋橋，回到北濱住處、洗好熱水澡放鬆運動後的肌肉，準備收拾行李前，再翻開今晚最後一張卡。"
+        nextHint: "回到北濱住處、洗好熱水澡放鬆運動後的肌肉，準備收拾行李前，再翻開今晚最後一張卡。"
       },
       {
         id: "d5-c4",
@@ -1549,14 +1562,14 @@ window.DAYS_DATA = [
         diaryNote:
           "小備忘：這裡只是一個輕鬆的小靈感。如果今晚有很多畫面想記下來，隨時可以打開 iPhone 備忘錄自由寫一整篇屬於你的今日日記，完全不必受限於這個小題目。",
         bedtimeChecklist: [
-          { id: "d8-p1", label: "今晚先把大件行李箱大致收妥，並按明早出門時間自行決定退房節奏：如果 07:00 左右出門逛清水寺與二年坂，逛完多數還來得及回酒店稍作整理再退房；如果想睡晚一點或不想趕退房時間，也可以出門前先辦退房並寄放行李，完全由你自己安排！", icon: "bag" },
+          { id: "d8-p1", label: "今晚先把大件行李箱全部收妥！京都酒店退房時間是 10:00 前，建議明早出門去清水寺前「先辦理退房並將行李免費寄放在櫃檯」，這樣整個上午就能安心慢慢逛、不用趕著 10:00 前趕回酒店", icon: "bag" },
           { id: "d8-p2", label: "核對液體／手信位與隨身規定：護照、行動電源（Power Bank）必須放手提行李，大於 100ml 液體放寄艙行李", icon: "passport" },
           { id: "d8-p3", label: "準備明天好走又保暖的鞋子與衣服（清晨京都氣溫偏低，加上石板坡道散步）", icon: "clothes" },
           { id: "d8-p4", label: "確認 UO689 登機資訊、Apple Wallet 餘額與行動電源充飽電，並自己決定明早鬧鐘時間（想看無人古都可挑戰 06:30–07:00）", icon: "moon" }
         ],
         closingMessage:
           "從鴨川岸邊的微風、宇治的古老風景，到一碗抹茶與幾頁書——日本最後一個完整白天，就這樣在舒服的節奏裡慢慢展開，也慢慢收藏起來。One final morning in Kyoto awaits. Goodnight, little traveller. 🍊",
-        nextHint: "今日卡組已全部完成。明天起床後（無論先退房寄放行李，還是早起逛完再回來退房），隨時回來開啟旅程最終章 Day 9。"
+        nextHint: "今日卡組已全部完成。明天起床先辦好退房並寄放行李後，隨時回來開啟旅程最終章 Day 9。"
       }
     ]
   },
@@ -1572,7 +1585,7 @@ window.DAYS_DATA = [
     lockedTitle: "第九頁 · 古都晨光與歸程",
     quote: "One final morning in ancient streets, one last look from the clouds.",
     story:
-      "九天旅程來到最後一頁。按你自己的起床時間安排退房節奏，趁古都尚未熱鬧起來，沿著石板路走過清水寺與二年坂，替京都留下一段安靜的晨光。午後帶著行李往機場方向移動，途中在臨空城 Outlet 留一點時間逛逛；最後登上 UO689 回程航班，重讀九天前那個自己寫下的信，把這趟旅程好好收進心裡。",
+      "九天旅程來到最後一頁。出門前先辦妥退房並寄放行李，趁古都尚未熱鬧起來，無壓力地沿著石板路走過清水寺與二年坂，替京都留下一段安靜的晨光。午後回酒店領回行李往機場方向移動，途中在臨空城 Outlet 留一點時間逛逛；最後登上 UO689 回程航班，重讀九天前那個自己寫下的信，把這趟旅程好好收進心裡。",
     photo: "./assets/days/day9.jpg",
     photoCaption: "二年坂 · 清晨無人石板路與古都木造屋簷",
     areaTag: "京都・東山／臨空城／關西機場",
@@ -1587,12 +1600,12 @@ window.DAYS_DATA = [
         timing: "Morning · 清水寺與二年坂清晨散步",
         title: "Quiet Stone Steps & Antique Eaves",
         unlockAt: "2026-12-30T00:00:00+09:00",
-        confirmPrompt: "早安！準備好出發走進京都最後一個早晨了嗎？",
+        confirmPrompt: "早安！辦好退房並把大件行李寄放妥當、準備好走進京都最後一個早晨了嗎？",
         washiNote:
           "建於西元 778 年的清水寺每天清晨 06:00 開門；山腳下的二年坂（二寧坂）保留著江戶至大正時期的木造町家與石板坡道。在早上 08:00 大批旅遊巴抵達前走過，就能遇上最安靜的街道與晨光落在瓦片上的細節。",
         paragraphs: [
           "無論你昨晚最後替自己設了幾點的鬧鐘，現在就按你最舒服的步調，出發前往清水寺與二年坂吧！",
-          "散步與退房時間小提醒：策劃人以前在清水寺與二年坂這一帶慢慢走看，不知不覺就逛了大約 3 小時。如果你大概 07:00 左右早起出門，逛完多數還有時間回酒店稍作整理再辦理退房；如果想睡晚一點或不想趕退房時間，也可以出門前先辦好退房並把大件行李寄放在櫃檯，完全按你自己的時間與節奏決定就好！清晨的石板坡道與台階氣溫較低，慢慢走、留意腳下；若想吃頓溫暖的清晨早餐，也可以打開「旅途小幫手 → 獨遊餐廳清單」篩選「清水寺・二年坂清晨」。"
+          "散步與退房時間小提醒：京都酒店的退房時間是 10:00 前，而策劃人以前在清水寺與二年坂慢慢走看，不知不覺就逛了大約 3 小時——建議出門前先辦理退房並把大件行李免費寄放在櫃檯，這樣整個上午就能完全放空、不用看手錶趕著 10:00 前回酒店！（當然，如果你 06:30 左右特別早出門、想中途回房稍作整理再退房，也可以視自己的節奏彈性安排。）清晨的石板坡道與台階氣溫較低，慢慢走、留意腳下；若想吃頓溫暖的清晨早餐，也可以打開「旅途小幫手 → 獨遊餐廳清單」篩選「清水寺・二年坂清晨」。"
         ],
         maps: [
           { label: "清水寺", url: "https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E6%B0%B4%E5%AF%BA+%E4%BA%AC%E9%83%BD" },
@@ -1603,7 +1616,7 @@ window.DAYS_DATA = [
           "站在清水寺的木造舞台或山坡上俯瞰清晨甦醒的京都市景，停下來深呼吸 15 秒，把這口清冽的京都早晨空氣記在心裡。",
           "沿著古色古香的二年坂慢慢往下走，拍下一段沒有擁擠人潮、只有木頭屋簷與石板路延伸的安靜畫面。"
         ],
-        nextHint: "告別清水寺與二年坂、辦好退房並帶著行李箱正式踏上前往機場方向的電車／巴士時，再翻開下一張。"
+        nextHint: "告別清水寺與二年坂、回酒店領回行李箱並正式踏上前往機場方向的電車／巴士時，再翻開下一張。"
       },
       {
         id: "d9-c2",
