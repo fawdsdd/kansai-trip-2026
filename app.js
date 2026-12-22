@@ -1946,7 +1946,7 @@
             : card.timing;
           const displayTitle = !cardSeqOk
             ? card.isPunishment
-              ? "⚠️ 神秘懲罰卡 · 完成上一關後解鎖"
+              ? "😿 本喵自罰道歉卡 · 完成上一關後解鎖"
               : "先翻開上一張卡片 · 待解鎖"
             : !cardTimeOk
             ? "尚未到解鎖時間 · 待揭曉"
@@ -1958,7 +1958,7 @@
             ? `<span class="lock-icon-target" data-lock-target="${card.id}">🔒</span>`
             : isOpened
             ? `<span style="color:${card.isPunishment ? "#B83B28" : "var(--orange)"};font-size:13px;font-weight:700;">已展開 ▾</span>`
-            : `<span style="color:${card.isPunishment ? "#B83B28" : "var(--orange-deep)"};font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>${card.isPunishment ? "接受懲罰 ▸" : !hasEverUnsealed && card.sealedTitle ? "拆開看看 ▸" : "拆開卡片 ▸"}</span>`;
+            : `<span style="color:${card.isPunishment ? "#B83B28" : "var(--orange-deep)"};font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>${card.isPunishment ? "睇本喵受罰 ▸" : !hasEverUnsealed && card.sealedTitle ? "拆開看看 ▸" : "拆開卡片 ▸"}</span>`;
 
           let drawerHtml = "";
           if (isPendingConfirm && cardUnlocked && !isOpened) {
@@ -1971,9 +1971,9 @@
                   <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好翻開這張卡片了嗎？")}</p>
                   <div class="confirm-actions">
                     <button type="button" class="${card.isPunishment ? "btn-punish-confirm" : "btn-primary"}" style="flex:1;padding:10px 14px;font-size:14px;" data-confirm-open="${card.id}" data-day-num="${dayObj.day}">
-                      ${card.isPunishment ? "乖乖接受懲罰 😼" : "翻開這張卡 🍊"}
+                      ${card.isPunishment ? "睇本喵社死道歉 🤣" : "翻開這張卡 🍊"}
                     </button>
-                    <button type="button" class="btn-secondary" data-cancel-confirm="1">${card.isPunishment ? "俾我心理準備下" : "等一下再開"}</button>
+                    <button type="button" class="btn-secondary" data-cancel-confirm="1">${card.isPunishment ? "一陣先笑佢" : "等一下再開"}</button>
                   </div>
                 </div>
               `;
@@ -2325,7 +2325,7 @@
                     <span>${escapeHtml(displayTiming)}</span>
                     ${
                       card.isPunishment
-                        ? `<span class="punishment-badge">⚠️ 本喵特別懲罰令</span>`
+                        ? `<span class="punishment-badge">😿 本喵自罰道歉令</span>`
                         : card.isOptional
                         ? `<span class="optional-badge">Optional · 可跳過</span>`
                         : ""
