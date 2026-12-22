@@ -543,12 +543,12 @@ window.DAYS_DATA = [
         confirmPrompt: "早安，剛離開溫暖的被窩，準備好揭曉今天為甚麼要早出門了嗎？",
         paragraphs: [
           "早安，辛苦早起的旅人。現在揭曉送給你的第一份禮物：天橋立＆伊根舟屋一日遊（天橋立纜車・伊根灣遊船）！",
-          "早上 08:20 在大阪日本橋「蟹道樂道頓堀東店」前集合（詳細集合點與乘車憑證會在 07:30 經 WhatsApp 準時傳給你；由北濱一帶搭堺筋線到日本橋只需兩個站，07:45 踏出酒店門口剛剛好）。出門前記得帶走昨晚買好的輕便早餐。"
+          "早上 08:20 在大阪日本橋「蟹道樂道頓堀東店」前集合（08:30 準時出發；地址：大阪府大阪市中央區道頓堀 1-1-3，詳細乘車憑證會在 07:30 經 WhatsApp 準時傳給你）。由北濱站搭堺筋線只需兩個站到日本橋站，從「日本橋站 2 號出口」出來左轉步行約 150 米即達（記得是靠日本橋這邊的「道頓堀東店」，不是本店或中店喔！）。07:45 踏出酒店門口剛剛好，出門前記得帶走昨晚買好的輕便早餐。"
         ],
         maps: [
-          { label: "北濱站", url: "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%BF%B1%E9%A7%85&query_place_id=ChIJb1Yn-t3mAGARBsXSgWmm3iU" },
-          { label: "日本橋站", url: "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E6%A9%8B%E9%A7%85+%E5%A4%A7%E9%98%AA&query_place_id=ChIJa6lKL0DnAGARIymf-LMc-Pk" },
-          { label: "蟹道樂道頓堀東店（08:20 集合）", url: "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%AB%E9%81%93%E6%A5%BD+%E9%81%93%E9%A0%93%E5%A0%80%E6%9D%B1%E5%BA%97&query_place_id=ChIJUyeDURXnAGARRMqVgORNmA0" }
+          { label: "北濱站（搭堺筋線南下 2 站）", url: "https://www.google.com/maps/search/?api=1&query=%E5%8C%97%E6%BF%B1%E9%A7%85+%E5%A4%A7%E9%98%AA%E5%B8%82" },
+          { label: "日本橋站 2 號出口（出來左轉 150m）", url: "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9C%AC%E6%A9%8B%E9%A7%85+2%E7%95%AA%E5%87%BA%E5%8F%A3+%E5%A4%A7%E9%98%AA%E5%B8%82" },
+          { label: "蟹道樂道頓堀東店（08:20 集合｜道頓堀 1-1-3）", url: "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%AB%E9%81%93%E6%A5%BD+%E9%81%93%E9%A0%93%E5%A0%80%E6%9D%B1%E5%BA%97+%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E9%81%93%E9%A0%93%E5%A0%801-1-3" }
         ],
         missionTitle: "沉浸式小任務",
         missionSteps: [
@@ -619,11 +619,47 @@ window.DAYS_DATA = [
         ],
         extraNote:
           "小提醒：解散後可以直接由日本橋／道頓堀一帶開始晚上的安排，不必特意先回酒店。記得留意自己的體力與腳踝狀態，想早點休息也完全沒問題。\n明天早上的小提醒：明天 11:00 已經預約好北堀江的午餐。由酒店出發建議約 10:15 左右離開酒店，從容前往。",
-        nextHint: "回到酒店、洗漱完並準備休息時，再翻開今晚最後一張卡。"
+        nextHint: "19:20 在近鐵日本橋解散後，散步去道頓堀方向時——先別急著回酒店，記得翻開下一張本喵特別追加的「神秘懲罰卡」😼！"
+      },
+      {
+        id: "d2-punish",
+        num: "05",
+        isPunishment: true,
+        isOptional: true,
+        sealedTiming: "😼 本喵特別追加 · 神秘懲罰令",
+        sealedTitle: "⚠️ 嚴正譴責懲罰卡 · 點擊拆封",
+        timing: "Evening Punishment · 道頓堀戎橋・本喵的神秘懲罰 😼",
+        title: "The Cat's Verdict: Strike the Glico Pose!",
+        confirmPrompt: "準備好為昨日「未落機就偷睇哂所有卡」嘅行為，接受本喵嘅神聖懲罰了嗎？😤",
+        punishmentVerdict: {
+          stamp: "嚴正譴責",
+          sub: "本喵特別懲罰令 · 即刻執行 😼"
+        },
+        illustration: {
+          src: "./assets/cat-glico-punishment.jpg",
+          alt: "橘貓在道頓堀戎橋模仿固力果跑跑人姿勢，背景是 2026 年 12 月期間限定留白版跑跑人水彩幕牆",
+          caption: "示範動作：雙手高舉、單腳抬起、面帶燦爛笑容——本喵都做得到，你無理由做唔到啦 😼"
+        },
+        washiNote:
+          "矗立在道頓堀戎橋旁超過 90 年（自 1935 年初代登場）的固力果「跑跑人」招牌，是大阪最具代表性的地標；大家最熟悉的第 6 代 LED 招牌自 2014 年亮燈至今已滿 12 年。因為 LED 設備老化與零件難尋，第 6 代已於 2026 年 11 月 30 日正式熄燈退役，並由 12 月展開翻新工程（全新第 7 代預計 2027 年春季登場）。而在 2026 年 12 月 9 日至 2027 年 2 月這段超短暫的空窗期，招牌換上了固力果與日本共融藝術品牌 HERALBONY 合作的期間限定特別幕牆——背景是藝術家 SATO 的繽紛水彩畫作《BIG STEP》，中間的跑跑人則以純白剪影留白呈現，寓意「跑跑人暫時出差去全日本傳遞健康與元氣（すこやかさを日本中に）」！",
+        paragraphs: [
+          "咳咳——既然有人未踏足日本就急不及待偷睇哂 Day 1 所有卡片，本喵唯有臨時追加一個「期間限定懲罰」俾你補償返少少儀式感！🤣",
+          "好彩你今日 19:20 喺近鐵日本橋解散，行去道頓堀戎橋只係大約 5 分鐘路程。而且而家嘅「留白版水彩跑跑人」一生只有呢三個月先影得到——換句話講，本喵呢個懲罰其實係送你一張 2026 年末超稀有大阪限定紀念照！"
+        ],
+        maps: [
+          { label: "道頓堀 固力果跑跑人招牌（戎橋）", url: "https://www.google.com/maps/search/?api=1&query=%E9%81%93%E9%A0%93%E5%A0%80+%E3%82%B0%E3%83%AA%E3%82%B3%E3%82%B5%E3%82%A4%E3%83%B3+%E6%88%8E%E6%A9%8B" }
+        ],
+        missionTitle: "本喵懲罰任務 — 「填補空白的跑跑人」",
+        missionSteps: [
+          "走到道頓堀戎橋，找到這幅期間限定「留白跑跑人」水彩幕牆。",
+          "請旁邊友善的路人（或搵個好角度）幫你拍一張全身照：必須完整模仿跑跑人的招牌衝線姿勢——雙手高舉成 V 字、單腳抬起，幫暫時出差去嘅跑跑人「代班」一次！",
+          "拍完之後，記得把這張「2026 限定留白跑跑人懲罰認證照」傳給策劃人驗收，本喵才會正式撤銷對你的嚴正譴責 😼📸。"
+        ],
+        nextHint: "完成懲罰打卡、回到酒店洗漱完準備休息時，再翻開今晚最後一張睡前卡。"
       },
       {
         id: "d2-c5",
-        num: "05",
+        num: "06",
         timing: "Before Sleep",
         title: "A Quiet Night & A Little Preparation",
         isBedtime: true,

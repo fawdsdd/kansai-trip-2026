@@ -1833,10 +1833,14 @@
           if (!cardUnlocked) cardClasses.push("is-locked");
           if (card.isLetter) cardClasses.push("is-letter");
           if (isFireChallengeCard && !hasEverUnsealed) cardClasses.push("is-mystery-challenge");
+          if (card.isPunishment) cardClasses.push("is-punishment");
           if (isJustUnlocked) {
             cardClasses.push("just-unlocked");
             if (sealInfo) {
               cardClasses.push("is-magic-revealed");
+            }
+            if (card.isPunishment) {
+              cardClasses.push("is-punish-revealed");
             }
           }
 
@@ -1848,7 +1852,9 @@
             ? `第 ${card.num} 張卡片 · 待翻開`
             : card.timing;
           const displayTitle = !cardSeqOk
-            ? "先翻開上一張卡片 · 待解鎖"
+            ? card.isPunishment
+              ? "⚠️ 神秘懲罰卡 · 完成上一關後解鎖"
+              : "先翻開上一張卡片 · 待解鎖"
             : !cardTimeOk
             ? "尚未到解鎖時間 · 待揭曉"
             : !hasEverUnsealed
@@ -1858,8 +1864,8 @@
           const statusIcon = !cardUnlocked
             ? `<span class="lock-icon-target" data-lock-target="${card.id}">🔒</span>`
             : isOpened
-            ? `<span style="color:var(--orange);font-size:13px;font-weight:700;">已展開 ▾</span>`
-            : `<span style="color:var(--orange-deep);font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>${!hasEverUnsealed && card.sealedTitle ? "拆開看看 ▸" : "拆開卡片 ▸"}</span>`;
+            ? `<span style="color:${card.isPunishment ? "#B83B28" : "var(--orange)"};font-size:13px;font-weight:700;">已展開 ▾</span>`
+            : `<span style="color:${card.isPunishment ? "#B83B28" : "var(--orange-deep)"};font-size:13px;font-weight:700;"><span class="unread-dot" aria-hidden="true"></span>${card.isPunishment ? "接受懲罰 ▸" : !hasEverUnsealed && card.sealedTitle ? "拆開看看 ▸" : "拆開卡片 ▸"}</span>`;
 
           let drawerHtml = "";
           if (isPendingConfirm && cardUnlocked && !isOpened) {
@@ -1868,13 +1874,13 @@
               drawerHtml = buildBurningEnvelopeDrawerHtml(card, dayObj, sealInfo, isPeeling);
             } else {
               drawerHtml = `
-                <div class="confirm-drawer">
+                <div class="confirm-drawer ${card.isPunishment ? "is-punishment-drawer" : ""}">
                   <p class="confirm-drawer-q">${escapeHtml(card.confirmPrompt || "準備好翻開這張卡片了嗎？")}</p>
                   <div class="confirm-actions">
-                    <button type="button" class="btn-primary" style="flex:1;padding:10px 14px;font-size:14px;" data-confirm-open="${card.id}" data-day-num="${dayObj.day}">
-                      翻開這張卡 🍊
+                    <button type="button" class="${card.isPunishment ? "btn-punish-confirm" : "btn-primary"}" style="flex:1;padding:10px 14px;font-size:14px;" data-confirm-open="${card.id}" data-day-num="${dayObj.day}">
+                      ${card.isPunishment ? "乖乖接受懲罰 😼" : "翻開這張卡 🍊"}
                     </button>
-                    <button type="button" class="btn-secondary" data-cancel-confirm="1">等一下再開</button>
+                    <button type="button" class="btn-secondary" data-cancel-confirm="1">${card.isPunishment ? "俾我心理準備下" : "等一下再開"}</button>
                   </div>
                 </div>
               `;
@@ -2076,6 +2082,34 @@
             bodyHtml = `
               <div class="quest-card-body">
                 ${
+                  card.isPunishment && card.punishmentVerdict
+                    ? `<div class="punishment-verdict-banner" role="note">
+                        <div class="punishment-verdict-text">
+                          <span class="punishment-verdict-kicker">ORANGE CAT COURT · SPECIAL VERDICT</span>
+                          <span class="punishment-verdict-sub">${escapeHtml(card.punishmentVerdict.sub)}</span>
+                        </div>
+                        <span class="punishment-hanko-stamp" aria-hidden="true">${escapeHtml(card.punishmentVerdict.stamp)}</span>
+                      </div>`
+                    : ""
+                }
+                ${
+                  card.illustration && card.illustration.src
+                    ? `<figure class="card-illustration-card">
+                        <img
+                          src="${escapeHtml(card.illustration.src)}"
+                          alt="${escapeHtml(card.illustration.alt || card.title)}"
+                          class="card-illustration-img"
+                          loading="lazy"
+                        />
+                        ${
+                          card.illustration.caption
+                            ? `<figcaption class="card-illustration-caption">${escapeHtml(card.illustration.caption)}</figcaption>`
+                            : ""
+                        }
+                      </figure>`
+                    : ""
+                }
+                ${
                   card.acceptedBanner
                     ? `<div class="challenge-accepted-banner"><span>${escapeHtml(card.acceptedBanner)}</span><span>No turning back 😉</span></div>`
                     : ""
@@ -2190,13 +2224,19 @@
 
           return `
             <article class="${cardClasses.join(" ")}" style="--stagger-i:${idx};" data-card-article="${card.id}">
-              <div class="quest-card-tape ${isFireChallengeCard ? "is-fire-tape" : ""}" aria-hidden="true"></div>
+              <div class="quest-card-tape ${card.isPunishment ? "is-punishment-tape" : isFireChallengeCard ? "is-fire-tape" : ""}" aria-hidden="true"></div>
               <button type="button" class="quest-card-header" data-toggle-card="${card.id}" data-day-num="${dayObj.day}">
                 <span class="quest-card-num">${escapeHtml(card.num)}</span>
                 <span class="quest-card-head-text">
                   <span class="quest-card-timing">
                     <span>${escapeHtml(displayTiming)}</span>
-                    ${card.isOptional ? `<span class="optional-badge">Optional · 可跳過</span>` : ""}
+                    ${
+                      card.isPunishment
+                        ? `<span class="punishment-badge">⚠️ 本喵特別懲罰令</span>`
+                        : card.isOptional
+                        ? `<span class="optional-badge">Optional · 可跳過</span>`
+                        : ""
+                    }
                   </span>
                   <span class="quest-card-title">${escapeHtml(displayTitle)}</span>
                 </span>
