@@ -1554,23 +1554,18 @@
           .join("")
       : `<span class="weather-chip is-locked">🔒 當日天氣預報將於 ${escapeHtml(dayObj.lockedHint)} 後顯示地區</span>`;
 
-    // 倒數顯示改用香港時間（HKT +08:00）；實際解鎖判斷與卡片時間鎖維持日本時間（JST +09:00）
-    function toHktCountdownIso(isoStr) {
-      return String(isoStr || "").replace(/\+09:00$/, "+08:00");
-    }
-
-    function formatHktCountdownLabel(isoStr, fallbackHint) {
+    // 倒數顯示與解鎖判斷統一採用日本時間（JST +09:00）
+    function formatJstCountdownLabel(isoStr, fallbackHint) {
       const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
       if (!m) return fallbackHint || "";
       const month = Number(m[2]);
       const day = Number(m[3]);
-      return `${month}/${day} ${m[4]}:${m[5]} HKT（香港時間）`;
+      return `${month}/${day} ${m[4]}:${m[5]} JST（日本時間）`;
     }
 
-    // 計算距離倒數目標剩餘時間（香港時區 HKT）
+    // 計算距離倒數目標剩餘時間（日本時區 JST）
     function getCountdownParts(isoStr) {
-      const hktIso = toHktCountdownIso(isoStr);
-      const diff = Math.max(0, new Date(hktIso).getTime() - getNowMs());
+      const diff = Math.max(0, new Date(isoStr).getTime() - getNowMs());
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
       const mins = Math.floor((diff % 3600000) / 60000);
@@ -1838,9 +1833,9 @@
               </span>
             </div>
 
-            <span class="section-kicker">Countdown to Day ${dayObj.day} · HKT</span>
+            <span class="section-kicker">Countdown to Day ${dayObj.day} · JST</span>
             <h3 class="countdown-big-days" id="cd-big-days">${escapeHtml(dayHeadline)}</h3>
-            <p class="countdown-unlock-meta">✦ 倒數目標：${escapeHtml(formatHktCountdownLabel(dayObj.unlockAt, dayObj.lockedHint))} ✦</p>
+            <p class="countdown-unlock-meta">✦ 倒數目標：${escapeHtml(formatJstCountdownLabel(dayObj.unlockAt, dayObj.lockedHint))} ✦</p>
 
             <div class="countdown-grid" aria-label="倒數計時">
               <div class="cd-unit" id="cd-unit-days">
@@ -1872,8 +1867,8 @@
                 </div>
               </div>
               <div class="cd-progress-caption">
-                <span>✨ 香港時間倒數中</span>
-                <span>距離啟程愈來愈近</span>
+                <span>✨ 日本時間倒數中</span>
+                <span>距離下一頁愈來愈近</span>
               </div>
             </div>
 
@@ -1882,7 +1877,7 @@
             </div>
           </article>
         `;
-        startCountdownTicker(toHktCountdownIso(dayObj.unlockAt), dayObj.unlockAt);
+        startCountdownTicker(dayObj.unlockAt, dayObj.unlockAt);
       }
     } else {
       stopCountdownTicker();
