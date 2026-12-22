@@ -463,6 +463,71 @@
     return tag === "INPUT" || tag === "TEXTAREA";
   }
 
+  function hasMeaningfulProgress(p) {
+    if (!p || typeof p !== "object") return false;
+    const countKeys = (obj) => (obj && typeof obj === "object" ? Object.keys(obj).length : 0);
+    if (
+      countKeys(p.checkedItems) > 0 ||
+      countKeys(p.openedCards) > 0 ||
+      countKeys(p.stampedDays) > 0 ||
+      countKeys(p.dropoffResults) > 0 ||
+      countKeys(p.restWishlist) > 0 ||
+      countKeys(p.restVisited) > 0
+    ) {
+      return true;
+    }
+    const kobe = p.kobeChallenge || {};
+    if (String(kobe.item || "").trim() || String(kobe.review || "").trim() || Number(kobe.rating) > 0) {
+      return true;
+    }
+    const grat = p.gratitudeNotes || {};
+    for (const k of Object.keys(grat)) {
+      const arr = Array.isArray(grat[k]) ? grat[k] : [];
+      if (arr.some((s) => String(s || "").trim())) return true;
+    }
+    return false;
+  }
+
+  function mergePersistedStates(newer, older) {
+    const a = normalizePersistedShape(newer);
+    const b = normalizePersistedShape(older);
+    const mergeChecklist = (aMap, bMap) => {
+      // 若較新的一方是空白而另一方有紀錄，保留有紀錄的那方，防止空白裝置誤洗清單
+      if (Object.keys(aMap).length === 0 && Object.keys(bMap).length > 0) {
+        return { ...bMap };
+      }
+      return { ...aMap };
+    };
+    const gratKeys = new Set([...Object.keys(b.gratitudeNotes), ...Object.keys(a.gratitudeNotes)]);
+    const mergedGrat = {};
+    gratKeys.forEach((k) => {
+      const aArr = a.gratitudeNotes[k] || ["", "", ""];
+      const bArr = b.gratitudeNotes[k] || ["", "", ""];
+      mergedGrat[k] = [0, 1, 2].map((i) => {
+        const av = String(aArr[i] || "");
+        const bv = String(bArr[i] || "");
+        return av.trim() ? av : bv;
+      });
+    });
+    return {
+      checkedItems: mergeChecklist(a.checkedItems, b.checkedItems),
+      openedCards: { ...b.openedCards, ...a.openedCards },
+      stampedDays: { ...b.stampedDays, ...a.stampedDays },
+      dropoffResults: { ...b.dropoffResults, ...a.dropoffResults },
+      dropoffSpoilerOpen: { ...b.dropoffSpoilerOpen, ...a.dropoffSpoilerOpen },
+      restWishlist: mergeChecklist(a.restWishlist, b.restWishlist),
+      restVisited: mergeChecklist(a.restVisited, b.restVisited),
+      kobeChallenge: {
+        item: a.kobeChallenge.item.trim() ? a.kobeChallenge.item : b.kobeChallenge.item,
+        rating: a.kobeChallenge.rating || b.kobeChallenge.rating,
+        review: a.kobeChallenge.review.trim() ? a.kobeChallenge.review : b.kobeChallenge.review
+      },
+      gratitudeNotes: mergedGrat,
+      selectedDay: a.selectedDay || b.selectedDay,
+      updatedAt: a.updatedAt || b.updatedAt
+    };
+  }
+
   async function fetchProgressFromFirestore() {
     if (isWriteProtectedMode()) return;
     if (typeof fetch === "undefined") return;
@@ -470,7 +535,9 @@
     try {
       const res = await fetch(url, { method: "GET", cache: "no-store" });
       if (!res || !res.ok) {
-        if (hasPendingSync()) pushProgressToFirestore();
+        if (hasPendingSync() || (res && res.status === 404 && hasMeaningfulProgress(state.realPersisted))) {
+          pushProgressToFirestore();
+        }
         return;
       }
       const doc = await res.json();
@@ -482,20 +549,39 @@
       const cloudMs = cloudUpdatedAt ? new Date(cloudUpdatedAt).getTime() : 0;
       const localMs = localUpdatedAt ? new Date(localUpdatedAt).getTime() : 0;
 
-      if (cloudJson && cloudMs > localMs) {
+      if (cloudJson) {
         try {
           const parsed = JSON.parse(cloudJson);
           parsed.updatedAt = cloudUpdatedAt;
-          const merged = sanitizeRealState(parsed);
-          state.realPersisted = merged;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-          setPendingSync(false);
-          if (!isTypingInFormField()) {
-            renderActiveTab();
-            if (state.wrappedOpen) renderWrappedModal();
+          const cleanCloud = sanitizeRealState(parsed);
+          const cleanLocal = sanitizeRealState(state.realPersisted);
+          const cloudIsNewer = cloudMs > localMs;
+          const merged = sanitizeRealState(
+            cloudIsNewer
+              ? mergePersistedStates(cleanCloud, cleanLocal)
+              : mergePersistedStates(cleanLocal, cleanCloud)
+          );
+          const localChanged = JSON.stringify(merged) !== JSON.stringify(cleanLocal);
+          const cloudNeedsRestore = JSON.stringify(merged) !== JSON.stringify(cleanCloud);
+          if (localChanged) {
+            state.realPersisted = merged;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+            if (!isTypingInFormField()) {
+              renderActiveTab();
+              if (state.wrappedOpen) renderWrappedModal();
+            }
+          }
+          if (cloudNeedsRestore && hasMeaningfulProgress(merged)) {
+            state.realPersisted.updatedAt = new Date().toISOString();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.realPersisted));
+            pushProgressToFirestore();
+          } else if (hasPendingSync() && localMs >= cloudMs) {
+            pushProgressToFirestore();
+          } else {
+            setPendingSync(false);
           }
         } catch (_) {}
-      } else if (hasPendingSync() && localMs >= cloudMs) {
+      } else if (hasPendingSync() || hasMeaningfulProgress(state.realPersisted)) {
         pushProgressToFirestore();
       }
     } catch (_) {
@@ -548,6 +634,13 @@
     } catch (_) {
       // 離線時沿用 localStorage 快取的 plannerData
     }
+  }
+
+  function saveLocalOnly() {
+    if (isWriteProtectedMode()) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.realPersisted));
+    } catch (_) {}
   }
 
   function saveState() {
@@ -3637,7 +3730,7 @@
       state.pendingConfirmCardId = null;
       state.peelingCardId = null;
       state.polaroidFlipped = false;
-      saveState();
+      saveLocalOnly();
       switchTab("quests");
       return;
     }
@@ -3689,7 +3782,7 @@
         state.polaroidFlipped = false;
         state.justUnlockedCardId = null;
         state.banterIndex = pickRandomBanter(state.banterIndex);
-        saveState();
+        saveLocalOnly();
         syncSeasonalAmbience();
         renderQuestsTab();
         if (target.dataset.scrollTop) {
