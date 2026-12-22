@@ -1588,6 +1588,11 @@ window.DAYS_DATA = [
         isBedtime: true,
         gratitudeDay: 8,
         confirmPrompt: "洗好熱水澡、整個人暖呼呼的，準備好替日本最後一晚收起心底的珍藏，並整理行李箱了嗎？",
+        illustration: {
+          src: "./assets/cat-kyoto-morning.jpg",
+          alt: "清晨 6 點無人的京都東山石板坡道與八坂之塔晨光，橘貓圍著紅白頸巾回頭微笑邀請早起散步",
+          caption: "清晨 6 點無人的京都就是這個模樣——橘貓先在石板路上等你啦（當然想多睡一會也完全由你決定 🍊🌅）"
+        },
         quoteBox: "Some moments don't fit inside a suitcase, yet they are the heaviest and warmest things we carry home.",
         paragraphs: [
           "Pack Up & Prepare for Tomorrow（明天是最後一天囉！）",

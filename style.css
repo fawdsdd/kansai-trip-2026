@@ -7813,15 +7813,21 @@ body.is-christmas-day .xmas-snow-overlay {
   padding: 10px 10px 12px;
   border-radius: 16px;
   background: #FFFDF9;
-  border: 1.5px solid rgba(198, 58, 42, 0.24);
-  box-shadow: 0 10px 22px rgba(126, 48, 34, 0.12);
+  border: 1.5px solid rgba(217, 117, 91, 0.26);
+  box-shadow: 0 10px 22px rgba(138, 86, 58, 0.11);
+  transform: rotate(-0.5deg);
+  animation: punishIllustPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.quest-card.is-punishment .card-illustration-card {
+  border-color: rgba(198, 58, 42, 0.28);
+  box-shadow: 0 10px 22px rgba(126, 48, 34, 0.14);
   transform: rotate(-0.7deg);
-  animation: punishIllustPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
 @keyframes punishIllustPop {
   0% { opacity: 0; transform: translateY(10px) scale(0.96) rotate(-2deg); }
-  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-0.7deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-0.5deg); }
 }
 
 .card-illustration-img {
@@ -7837,8 +7843,12 @@ body.is-christmas-day .xmas-snow-overlay {
   font-family: var(--font-serif);
   font-size: 13px;
   line-height: 1.6;
-  color: #7A2E22;
+  color: var(--ink-soft);
   text-align: center;
+}
+
+.quest-card.is-punishment .card-illustration-caption {
+  color: #7A2E22;
 }
 
 .quest-card.is-punishment .mission-box {
