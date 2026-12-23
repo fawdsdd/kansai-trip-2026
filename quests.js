@@ -730,23 +730,23 @@ window.DAYS_DATA = [
       {
         id: "d3-afternoon",
         num: "02",
-        timing: "12:00–17:45 午後自由探索 · 抱石＆大阪城",
+        timing: "12:00–17:45 午後自由探索 · 抱石＆大阪城（Optional）",
         title: "Chalk, Castle Walls & Your Own Pace",
-        confirmPrompt: "吃飽飽準備出發去難波抱石同大阪城，按自己最舒服的節奏逛下午了嗎？",
+        confirmPrompt: "吃飽飽準備出發去難波抱石，按自己最舒服的節奏逛下午了嗎？",
         washiNote:
-          "從北堀江去難波非常順路，下午先到 D.Bouldering Namba 活動筋骨，再去大阪城感受冬日午後陽光與護城河風景——中間完全不綁死時間表，想回酒店放下攀石裝備、沖個涼換衫再去大阪城或梅田都超方便！",
+          "從北堀江去難波非常順路，下午先到 D.Bouldering Namba 活動筋骨；之後如果時間與體力充足，可以順路去大阪城散步（完全 Optional，唔夠時間或想休息留返 Day 5 再去都完全無問題！）。中間隨時可以回北濱酒店放裝備、沖涼換衫再出發！",
         paragraphs: [
           "12:00 至 17:45 之間完全由你自由調配順序與停留時間，以下兩站攻略與小提醒供你參考："
         ],
         bullets: [
           "🧗‍♀️ 第一站 · D.Bouldering Namba（ディーボルダリングプラスリード なんば｜週四營業 10:00–23:00）：位於難波千日前 Swing Yoshimoto 大樓 3・4 樓（難波站步行約 2 分鐘），兩層寬敞抱石空間配多角度線路、MoonBoard、更衣室、儲物櫃及裝備區。記得先熱身戴好護踝、完攀慢慢爬落低點再落地！",
           "🏨 中場自由選擇 · 隨時回酒店整理：爬完石如果出汗、或者不想背著攀石鞋去逛街，可以隨時先搭車回北濱酒店放下裝備、沖個涼換件舒服的衫，再去大阪城或直接去梅田，完全按你當時的體力決定！",
-          "🏯 第二站 · 大阪城公園＆天守閣（天守閣開放 09:00–18:00，最終入館 17:30，門票 ¥1,200 支援現金及信用卡／IC 卡）：想登天守閣俯瞰大阪市景記得留意 17:30 前入館；如果只想在大阪城公園與護城河散步拍夕陽，園區則是全天免費開放的！",
+          "🏯 第二站（Optional）· 大阪城公園＆天守閣（天守閣開放 09:00–18:00，最終入館 17:30，門票 ¥1,200 支援現金及信用卡／IC 卡）：想登天守閣俯瞰大阪市景記得留意 17:30 前入館，公園則全天免費開放。如果今日唔夠時間、腳攰或者想輕鬆啲，完全唔洗趕——Day 5 嘅行程正正喺大阪城對面，留返 Day 5 再去一樣超順路！",
           "⏰ 17:45 準時集合提醒：記得預留由大阪城（或酒店）搭車前往梅田的交通時間，務必於 17:45 抵達「希爾頓廣場（大阪市北區梅田 1-8-16）」再解鎖下一張驚喜卡！"
         ],
         maps: [
           { label: "D.Bouldering Namba（難波千日前 3・4F）", url: "https://www.google.com/maps/search/?api=1&query=D.Bouldering+Namba+%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E9%9B%A3%E6%B3%A2%E5%8D%83%E6%97%A5%E5%89%8D12-35" },
-          { label: "大阪城天守閣・大阪城公園", url: "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%A4%A9%E5%AE%88%E9%96%A3+%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E9%98%AA%E5%9F%8E1-1" },
+          { label: "大阪城天守閣・大阪城公園（Optional）", url: "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%A4%A9%E5%AE%88%E9%96%A3+%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E9%98%AA%E5%9F%8E1-1" },
           { label: "希爾頓廣場（17:45 抵達）", url: "https://www.google.com/maps/search/?api=1&query=%E3%83%92%E3%83%AB%E3%83%88%E3%83%B3%E3%83%97%E3%83%A9%E3%82%B6+%E6%A2%85%E7%94%B0&query_place_id=ChIJef0bUI3mAGARnylZGmy9mPA" }
         ],
         nextHint: "請於 17:45 抵達梅田「希爾頓廣場」後，再打開下一張卡（12/24 17:45 JST 解鎖）。"
@@ -991,8 +991,9 @@ window.DAYS_DATA = [
         bedtimeChecklist: [
           { id: "d4-p1", label: "準備明天方便伸展與迎風活動的衣服：好活動的長褲、保暖防風外套、圍巾、手套", icon: "clothes" },
           { id: "d4-p2", label: "整理明天背包：攀石鞋（Climbing Shoes）、護踝、水樽、輕便隨身袋，以及適量現金或信用卡", icon: "climbing" },
-          { id: "d4-p3", label: "檢查手機電量，並確認 Bike Share Service App 保持登入狀態", icon: "bike" },
-          { id: "d4-p4", label: "咬咬牙設好明天 07:30 的鬧鐘（這真的是大阪最後一次早起鬧鐘了！）", icon: "moon" }
+          { id: "d4-p3", label: "帶備自己的小毛巾及束髮圈", icon: "towel" },
+          { id: "d4-p4", label: "檢查手機電量，並確認 Bike Share Service App 保持登入狀態", icon: "bike" },
+          { id: "d4-p5", label: "咬咬牙設好明天 07:30 的鬧鐘（這真的是大阪最後一次早起鬧鐘了！）", icon: "moon" }
         ],
         closingMessage:
           "白天由你自己拼出神戶的模樣，傍晚再把目光交給港邊的無人機與聖誕煙花。原來一個人的聖誕，也可以如此自由、明亮，而且完整。Goodnight, little traveller. 🍊",
@@ -1008,16 +1009,17 @@ window.DAYS_DATA = [
     shortDate: "12/26",
     unlockAt: "2026-12-26T00:00:00+09:00",
     lockedHint: "12/26 00:00 JST 解鎖",
-    title: "Market, Chalk & Last Stroll: 超 Chill 的大阪壓軸日",
+    title: "Market, Chalk & Warm Finale: 超 Chill 的大阪壓軸日",
     lockedTitle: "第五頁 · 大阪壓軸日",
-    quote: "An early taste of local life, then a slow, unhurried goodbye to Osaka.",
+    quote: "An early taste of local life, then a slow, warm goodbye to Osaka.",
     story:
-      "今天是大阪篇的最後一整天。早上走進熱鬧的批發市場，感受城市醒來的聲音；吃過早餐後，如果想迎風探索城市，也可以選擇踩單車回北濱（Optional）。下午再到岩館與岩壁相處一會。傍晚如果想感受心齋橋的夜晚氣氛，也可以隨心去補買手信或轉一顆扭蛋（Optional），讓大阪的最後一頁在不疾不徐之間寫完。",
+      "今天是大阪篇的最後一整天。早上走進熱鬧的批發市場，感受城市醒來的聲音；吃過早餐後，如果想迎風探索城市，也可以選擇踩單車回北濱（Optional）。下午到森之宮岩館與岩壁相處（如果 Day 3 沒去大阪城，今天過個馬路就到！），傍晚還藏了一份讓雙腳與全身徹底充電的大阪壓軸驚喜，讓大阪的最後一頁在不疾不徐之間寫完。",
     photo: "./assets/days/day5.jpg",
     photoCaption: "大阪 · 早市鮮味、單車晨光與岩館午後",
-    areaTag: "大阪・木津／森之宮／心齋橋",
+    areaTag: "大阪・木津／森之宮／梅田",
     weather: [
-      { label: "大阪市中央區", url: "https://tenki.jp/forecast/6/30/6200/27128/" }
+      { label: "大阪市中央區", url: "https://tenki.jp/forecast/6/30/6200/27128/" },
+      { label: "大阪市北區", url: "https://tenki.jp/forecast/6/30/6200/27127/" }
     ],
     cards: [
       {
@@ -1053,24 +1055,25 @@ window.DAYS_DATA = [
       {
         id: "d5-c2",
         num: "02",
-        timing: "Afternoon · 大阪抱石場",
+        timing: "Afternoon · 大阪抱石場＆大阪城（Optional）",
         title: "Chalk, Climbing Shop & A Dinner Invitation",
-        confirmPrompt: "背好攀石鞋與護踝、手腳已經蠢蠢欲動，準備好解鎖大阪的抱石岩館了嗎？",
+        confirmPrompt: "背好攀石鞋與護踝、手腳已經蠢蠢欲動，準備好解鎖森之宮抱石岩館了嗎？",
         washiNote:
-          "位於森之宮 Q's Mall BASE 內的 Climbing Bum Osaka（クライミングバム 大阪店），距離地鐵與 JR 森ノ宮駅步行僅 3 分鐘！二樓藏著寬達 25 公尺的大阪代表級抱石空間（每月邀請客座定線師換線），另外還設有 13 公尺自動確保上攀牆與館內裝備店；記住護踝優先，完攀後慢慢爬返落最低石點再落墊！",
+          "位於森之宮 Q's Mall BASE 內的 Climbing Bum Osaka（クライミングバム 大阪店），距離地鐵與 JR 森ノ宮駅步行僅 3 分鐘，正對面就是大阪城公園！二樓藏著寬達 25 公尺的大阪代表級抱石空間（每月邀請客座定線師換線），另外還設有 13 公尺自動確保上攀牆與館內裝備店；記住護踝優先，完攀後慢慢爬返落最低石點再落墊！",
         paragraphs: [
           "下午輕鬆前往「Climbing Bum Osaka（クライミングバム 大阪店）」（森ノ宮駅 2 號出口步行約 3 分鐘；週六營業 10:00–21:00）。",
-          "先充分熱身並戴好護踝，完全按自己身體最舒服的節奏慢慢爬就好——不求硬衝難度，也不要從高處跳落軟墊喔。"
+          "如果 Day 3 沒有去大阪城，今天完全不用繞路——大阪城公園與天守閣就在岩館正對面（天守閣開放 09:00–18:00，最終入館 17:30），可以先去逛大阪城再去抱石，或爬完再去公園散步！先充分熱身並戴好護踝，按自己身體最舒服的節奏慢慢爬就好。"
         ],
         maps: [
-          { label: "Climbing Bum Osaka（森ノ宮 Q's Mall）", url: "https://www.google.com/maps/search/?api=1&query=Climbing+Bum+Osaka+%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%A3%AE%E3%83%8E%E5%AE%AE%E4%B8%AD%E5%A4%AE2-1-70" }
+          { label: "Climbing Bum Osaka（森ノ宮 Q's Mall）", url: "https://www.google.com/maps/search/?api=1&query=Climbing+Bum+Osaka+%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%A3%AE%E3%83%8E%E5%AE%AE%E4%B8%AD%E5%A4%AE2-1-70" },
+          { label: "大阪城天守閣・大阪城公園（順路 Optional）", url: "https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%98%AA%E5%9F%8E%E5%A4%A9%E5%AE%88%E9%96%A3+%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%A4%A7%E9%98%AA%E5%9F%8E1-1" }
         ],
         missionTitle: "沉浸式小任務 — 「岩壁、尋寶與今晚的飯局挑戰（可選）」",
         missionSteps: [
           "Chill 爬大阪的牆：挑幾條有把握、風格跟香港不太一樣的線路慢慢解題，每條完攀記得安全 down-climb 回最低點再落地。",
           "岩館尋寶小時間：休息或爬完後，逛逛館內商店區——看看有沒有有趣的攀石裝備或岩館限定小物。",
           "今晚的小勇氣挑戰 — 「Invite Someone to Dinner」：在墊邊休息聊天、或準備離開前，試著主動認識一位感覺友善的岩友，邀請對方今晚一起吃頓晚餐。若第一位已有安排而你仍想試試，可以再問另一位。",
-          "Plan B（一樣滿分）：若今晚未能約成或不想約人，可以自然地請對方推薦一間附近他喜歡的餐廳，帶著在地線索去吃大阪畢業晚餐。即使沒約成，這場小冒險也不算失敗，絕不影響後續卡片。"
+          "Plan B（一樣滿分）：若今晚未能約成或不想約人，完全不用擔心——翻開下一張卡，本喵還藏了一份超治癒的大阪壓軸驚喜等你去放鬆！"
         ],
         jpCards: [
           {
@@ -1088,19 +1091,43 @@ window.DAYS_DATA = [
             zh: "請問這附近有沒有你推薦的晚餐好店？（我不太吃炸物和甜食）"
           }
         ],
-        nextHint: "下午在岩館的時間告一段落後，如果還有餘裕想在森ノ宮／大阪城周邊散步、或找間店吃大阪畢業晚餐，可以翻開下一張（Optional）；如果已經約到岩友去吃飯或想早點回酒店休息，也可以直接跳去今晚的睡前卡。"
+        nextHint: "下午在岩館運動告一段落後，隨時翻開下一張，揭曉送給你的大阪壓軸放鬆驚喜！"
+      },
+      {
+        id: "d5-onsen",
+        num: "03",
+        timing: "Evening · 🎁 大阪壓軸驚喜",
+        sealedTiming: "爬完石後解鎖 · 🎁 大阪壓軸驚喜",
+        sealedTitle: "🎁 大阪壓軸驚喜 · 點擊翻開揭曉",
+        title: "Time to Slow Down & Warm Up",
+        confirmPrompt: "剛爬完石、走完大阪最後一個白天，準備好揭曉讓全身徹底放鬆的壓軸驚喜了嗎？",
+        paragraphs: [
+          "壓軸驚喜揭曉——接下來要去的是「Umekita Onsen REN Wellbeing Park（うめきた温泉 蓮）」（Grand Green Osaka 南館 3・4 樓，24 小時營業）！",
+          "已經替你安排好溫泉及設施體驗，而且套票包含餐飲（電子憑證會經 WhatsApp 傳給你），剛抱完石去浸溫泉放鬆肌肉與腳踝簡直是絕配，也不用急著另外找晚餐！",
+          "如果你剛好有跟岩友約吃飯也完全不衝突——因為這裡 24 小時營業，吃完飯再過來慢慢浸浴放鬆一樣可以！把所有疲憊都留在暖暖的泉水裡，迎接明天的京都新篇章吧。"
+        ],
+        maps: [
+          { label: "うめきた温泉 蓮 Wellbeing Park", url: "https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%82%81%E3%81%8D%E3%81%9F%E6%B8%A9%E6%B3%89+%E8%93%AE+Wellbeing+Park+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E5%A4%A7%E6%B7%B1%E7%94%BA5-54" }
+        ],
+        extraNote:
+          "小提醒：按照現場設施規定使用各項設施，並預留時間更衣及整理。昨晚準備的自備小毛巾及束髮圈現在正好派上用場！若身體感到不適，就休息或提早離開，不需要勉強。",
+        missionTitle: "沉浸式小任務 — 「把時間交給自己」",
+        missionSteps: [
+          "暫時放下手機，找一個舒服的角落好好浸浴休息。這五天在大阪走了很多路、爬了兩場抱石，今晚就讓溫泉替你把體力值補回 100%。"
+        ],
+        nextHint: "如果今晚還有餘裕想在森ノ宮或市區散步逛逛，可以看看下一張（Optional）；如果泡完溫泉只想直接回北濱酒店舒服睡覺，也可以直接跳去最後一張睡前卡。"
       },
       {
         id: "d5-c3",
-        num: "03",
-        timing: "Late Afternoon to Evening · 森ノ宮周邊散步＆大阪最後一夜（Optional・自由選擇）",
-        title: "Last Stroll in Osaka, Neighbourhood Gems & Final Dinner",
+        num: "04",
+        timing: "Late Afternoon to Evening · 森ノ宮周邊散步＆補買手信（Optional・自由選擇）",
+        title: "Last Stroll in Osaka & Neighbourhood Gems",
         isOptional: true,
-        confirmPrompt: "這一站完全是 Optional！如果剛才約到岩友吃飯或想直接回酒店休息可以直接跳過；想看看 Climbing Bum 附近有甚麼好逛好散步的地方，隨時點開！",
+        confirmPrompt: "這一站完全是 Optional！如果想直接去浸溫泉或回酒店休息可以直接跳過；想看看森ノ宮附近有甚麼好逛好散步的地方，隨時點開！",
         washiNote:
-          "明天就要退房前往下一座城市，這張卡片是留給你的彈性壓軸提案——既然 12/23 應該已經逛過心齋橋，爬完石後不妨就在 Climbing Bum 所處的森ノ宮、大阪城與空堀老街一帶輕鬆散步，順便找間心水小店吃頓大阪畢業晚餐！",
+          "明天就要退房前往下一座城市，這張卡片是留給你的彈性備案提案——如果在 Climbing Bum 爬完石後還有時間，不妨就在森ノ宮、大阪城與空堀老街一帶輕鬆散步！",
         paragraphs: [
-          "爬完石之後的時間完全屬於你！以下幾個都是從 Climbing Bum 出發超順路的晚間提案，隨心挑一個就好："
+          "爬完石之後如果還有時間與精神，以下幾個都是從 Climbing Bum 出發超順路的散步提案，隨心挑一個就好："
         ],
         bullets: [
           "🏃‍♀️ 同棟屋頂彩蛋 · 森ノ宮 Q's Mall BASE 空中跑道（Air Track｜週六開放至 23:30・免費）：就在 Climbing Bum 樓頂！日本首座商場屋頂 300 公尺空中跑道，爬完石順手上樓吹吹晚風、遠眺點燈的大阪城夜景，慢走一圈剛好幫肌肉 cool down（商場內的 Central Square 超市也開到 24:00，買水果或飲料超方便）。",
@@ -1114,20 +1141,16 @@ window.DAYS_DATA = [
           { label: "空堀商店街・古民家「惣 SOU」", url: "https://www.google.com/maps/search/?api=1&query=Karahori+Shopping+Street+Osaka" },
           { label: "#C-pla 大阪心齋橋筋北店（Optional）", url: "https://www.google.com/maps/search/?api=1&query=C-pla+Shinsaibashisuji+Kita&query_place_id=ChIJTRYSLwDnAGARxZ6EK_5kCU0" }
         ],
-        missionTitle: "沉浸式小任務 — 「大阪畢業晚餐」",
-        missionSteps: [
-          "今晚的晚餐完全隨心——無論是在岩館附近和新朋友邊吃邊聊、走進對方推薦的店、在森ノ宮／空堀老街找間溫馨小店，或是打開「命運美食卡」／「獨遊餐廳清單」挑一間心水餐廳，好好細味在大阪的最後一頓晚餐吧。"
-        ],
-        nextHint: "回到北濱住處、洗好熱水澡放鬆運動後的肌肉，準備收拾行李前，再翻開今晚最後一張卡。"
+        nextHint: "回到北濱住處、準備收拾行李迎接明天新城市前，再翻開今晚最後一張睡前卡。"
       },
       {
         id: "d5-c4",
-        num: "04",
+        num: "05",
         timing: "After Your Bath",
         title: "Energy Log & Packing for the Next Chapter",
         isBedtime: true,
         gratitudeDay: 5,
-        confirmPrompt: "洗好熱水澡、運動後的身體慢慢鬆弛下來，準備好替大阪的最後一夜收好心底碎片，並收拾行裝了嗎？",
+        confirmPrompt: "回到酒店、運動與泡湯後的身體慢慢鬆弛下來，準備好替大阪的最後一夜收好心底碎片，並收拾行裝了嗎？",
         quoteBox: "Some days tire your muscles, yet somehow leave your heart completely full.",
         paragraphs: [
           "Pack Up & Prepare for Tomorrow（明天要換城囉！）",
@@ -1142,7 +1165,7 @@ window.DAYS_DATA = [
           { id: "d5-p4", label: "明天中午 11:30 在京都有個神秘小約定！建議明早約 08:15–08:30 起床、09:30 左右從北濱出發搭京阪電車去京都，先寄放行李剛剛好", icon: "moon" }
         ],
         closingMessage:
-          "五天前剛踏上這片土地時，一切還很陌生；轉眼間，你已經逛過市場、在岩館留下身影，也看過海風、山谷、金字塔與煙花。謝謝大阪這五晚的溫柔款待。Thank you, Osaka. A quieter, older city awaits tomorrow. 🍊",
+          "五天前剛踏上這片土地時，一切還很陌生；轉眼間，你已經逛過市場、在岩館留下身影、泡過暖暖的溫泉，也看過海風、山谷、金字塔與煙花。謝謝大阪這五晚的溫柔款待。Thank you, Osaka. A quieter, older city awaits tomorrow. 🍊",
         nextHint: "今日卡組已全部完成。明天起床辦理退房前，隨時回來開啟 Day 6。"
       }
     ]
