@@ -482,8 +482,6 @@ window.DAYS_DATA = [
         title: "End Today with Gratitude & A Tiny Confession",
         isBedtime: true,
         gratitudeDay: 1,
-        gratitudeForeshadow:
-          "每晚隨手記下三個讓你感恩的小瞬間，這些碎片會在最後一天候機時，悄悄拼成一份只屬於你的關西回顧彩蛋。",
         confirmPrompt: "洗好澡、換上舒服的衣服，準備進入今晚的睡前儀式了嗎？",
         quoteBox: "A good day doesn't have to be a perfect day.",
         paragraphs: [
@@ -1708,7 +1706,6 @@ window.DAYS_DATA = [
         num: "03",
         timing: "At the Boarding Gate · 關西機場登機前（UO689 20:15→23:55）",
         title: "Full Suitcase, Lighter Heart",
-        showWrappedTrigger: true,
         confirmPrompt: "行李已經順利託運、過完安檢坐在登機閘口前，準備好跟日本說再見了嗎？",
         washiNote:
           "建在大阪灣人工島上的關西國際機場，是許多關西旅程的起點，也是這次故事的終點。站在大片玻璃幕牆前，看著停機坪與遠處海面，九天走過的城市、遇見的人與沿途風景，也許會在這一刻慢慢浮現。",
