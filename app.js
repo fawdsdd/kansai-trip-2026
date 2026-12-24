@@ -2038,6 +2038,7 @@
             const gratitudeHtml = card.gratitudeDay
               ? (() => {
                   const gKey = `day${card.gratitudeDay}`;
+                  const useLargeBox = Number(card.gratitudeDay) >= 3;
                   const arr =
                     (state.persisted.gratitudeNotes && state.persisted.gratitudeNotes[gKey]) || ["", "", ""];
                   const placeholders = [
@@ -2046,7 +2047,7 @@
                     "3. 給今天的自己一個小肯定…"
                   ];
                   return `
-                    <div class="journal-input-box gratitude-box">
+                    <div class="journal-input-box gratitude-box ${useLargeBox ? "is-large-gratitude" : ""}">
                       <div class="journal-input-head">
                         <span class="journal-input-kicker">✨ 今晚的三個感恩瞬間｜Three Gratitude Moments</span>
                         <span class="journal-save-hint" id="gratitude-save-hint-${gKey}">選填・自動儲存</span>
@@ -2058,8 +2059,21 @@
                       }
                       <div class="gratitude-inputs-stack">
                         ${[0, 1, 2]
-                          .map(
-                            (i) => `
+                          .map((i) =>
+                            useLargeBox
+                              ? `
+                          <div class="gratitude-input-row is-multiline">
+                            <span class="gratitude-num-pill">${i + 1}</span>
+                            <textarea
+                              rows="3"
+                              class="journal-textarea gratitude-line-textarea"
+                              data-gratitude-day="${gKey}"
+                              data-gratitude-idx="${i}"
+                              placeholder="${placeholders[i]}"
+                            >${escapeHtml(arr[i] || "")}</textarea>
+                          </div>
+                        `
+                              : `
                           <div class="gratitude-input-row">
                             <span class="gratitude-num-pill">${i + 1}</span>
                             <input
@@ -4638,6 +4652,10 @@
         state.persisted.gratitudeNotes[dayKey] = ["", "", ""];
       }
       state.persisted.gratitudeNotes[dayKey][idx] = String(el.value || "");
+      if (el.tagName === "TEXTAREA") {
+        el.style.height = "auto";
+        el.style.height = `${Math.max(82, el.scrollHeight)}px`;
+      }
       saveState();
       const hint = document.getElementById(`gratitude-save-hint-${dayKey}`);
       if (hint) hint.textContent = isWriteProtectedMode() ? "預覽暫存 ✦" : "已自動儲存 ✦";

@@ -6162,6 +6162,22 @@ body.is-strike-lockdown .main-stage {
   min-width: 0;
 }
 
+.gratitude-input-row.is-multiline {
+  align-items: flex-start;
+}
+
+.gratitude-input-row.is-multiline .gratitude-num-pill {
+  margin-top: 8px;
+}
+
+.gratitude-line-textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 82px;
+  line-height: 1.65;
+  resize: vertical;
+}
+
 .gratitude-notes-hint {
   margin: 10px 0 0;
   font-size: 12px;
