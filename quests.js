@@ -1185,7 +1185,7 @@ window.DAYS_DATA = [
           { id: "d5-p1", label: "整理行李箱：把這五天的衣物、大阪手信、岩館戰利品、扭蛋和充電線收妥，檢查浴室與床頭不遺漏小物", icon: "bag" },
           { id: "d5-p2", label: "準備明天好走的鞋子與保暖輕便穿搭（明天會在古都街道與台階間散步，雙腳舒服最重要）", icon: "clothes" },
           { id: "d5-p3", label: "把護照、手機與行動電源充飽電，並將明天會背出門的輕便隨身袋單獨放好", icon: "passport" },
-          { id: "d5-p4", label: "明天中午 11:30 在京都有個神秘小約定！建議明早約 08:15–08:30 起床、09:30 左右從北濱出發搭京阪電車去京都，先寄放行李剛剛好", icon: "moon" }
+          { id: "d5-p4", label: "明天中午 11:30 在京都有個神秘小約定！建議明早約 08:00–08:15 起床、09:15 從北濱出發（堺筋線直通阪急 → 淡路轉阪急京都線到烏丸站），先到京都住處寄放行李時間最充裕", icon: "moon" }
         ],
         closingMessage:
           "五天前剛踏上這片土地時，一切還很陌生；轉眼間，你已經逛過市場、在岩館留下身影、泡過暖暖的溫泉，也看過海風、山谷、金字塔與煙花。謝謝大阪這五晚的溫柔款待。Thank you, Osaka. A quieter, older city awaits tomorrow. 🍊",
@@ -1217,21 +1217,21 @@ window.DAYS_DATA = [
       {
         id: "d6-c1",
         num: "01",
-        timing: "Morning · 09:30 退房換城 → 京都寄行李",
+        timing: "Morning · 09:15 退房換城 → 京都寄行李",
         title: "Leaving the Neon Behind",
         unlockAt: "2026-12-27T00:00:00+09:00",
         confirmPrompt: "拉好行李箱、告別大阪五晚的小窩，準備好往京都出發了嗎？",
         washiNote:
           "由大阪移動到京都只需約一小時，兩座城市的氣息卻很不一樣。高樓與霓虹漸漸退到身後，取而代之的是低矮的木造町家、靜靜流淌的河水，以及讓人不自覺放慢腳步的古都日常。",
         paragraphs: [
-          "今天是充滿期待的換城日！建議大約 09:30 左右辦理退房並從北濱站出發，搭京阪本線往京都（直達祗園四條站約 50–55 分鐘，非常方便；或按你的路線前往烏丸站一帶）。",
-          "抵達京都四條／烏丸一帶後，先到新住處寄放行李——中午 11:30 已經在祗園四條旁的先斗町／木屋町一帶替你預約了一份「京都見面禮」（一切都幫你包辦好了！），大約 11:15 輕裝散步過去剛剛好。"
+          "今天是充滿期待的換城日！建議大約 09:15 辦好退房並從北濱站出發，搭乘大阪地鐵堺筋線（往北千里／高槻市方向，直通阪急千里線）於「淡路站」轉乘阪急京都線特急或準特急，直達「烏丸站」（車程連轉車約 50–58 分鐘，拉行李走去四條烏丸一帶的新住處只要幾分鐘，最省力又有充裕緩衝！）。",
+          "抵達京都烏丸站、先到新住處寄放行李（約 10:25–10:40）後就可以輕裝出發——中午 11:30 已經在先斗町／木屋町一帶替你預約了一份「京都見面禮」（一切都幫你包辦好了！）。從烏丸站一帶步行過去約 15 分鐘，或搭 1 個站阪急電車到「京都河原町站」（1A 出口步行約 2 分鐘），大約 11:15 抵達剛剛好。"
         ],
         maps: [
-          { label: "北濱站", url: "https://www.google.com/maps/search/?api=1&query=Kitahama+Station+Osaka&query_place_id=ChIJb1Yn-t3mAGARBsXSgWmm3iU" },
-          { label: "祗園四條站", url: "https://www.google.com/maps/search/?api=1&query=Gion-Shijo+Station&query_place_id=ChIJqzSFHsAIAWARFpjs0Acf2XY" },
-          { label: "烏丸站", url: "https://www.google.com/maps/search/?api=1&query=Karasuma+Station&query_place_id=ChIJF7FjtZsIAWARqv03I6L2lzs" },
-          { label: "先斗町（11:15 前散步抵達）", url: "https://www.google.com/maps/search/?api=1&query=Pontocho+Alley+Kyoto&query_place_id=ChIJP2DblBgJAWARAgLlF0vWT6o" }
+          { label: "北濱站（堺筋線起點）", url: "https://www.google.com/maps/search/?api=1&query=Kitahama+Station+Osaka&query_place_id=ChIJb1Yn-t3mAGARBsXSgWmm3iU" },
+          { label: "烏丸站（阪急京都線・近京都住處）", url: "https://www.google.com/maps/search/?api=1&query=Karasuma+Station&query_place_id=ChIJF7FjtZsIAWARqv03I6L2lzs" },
+          { label: "京都河原町站（1A 出口往先斗町）", url: "https://www.google.com/maps/search/?api=1&query=Kyoto-kawaramachi+Station" },
+          { label: "先斗町（11:15 前輕裝抵達）", url: "https://www.google.com/maps/search/?api=1&query=Pontocho+Alley+Kyoto&query_place_id=ChIJP2DblBgJAWARAgLlF0vWT6o" }
         ],
         missionTitle: "沉浸式小任務 — 「兩個城市的交界線」",
         missionSteps: [
@@ -1635,14 +1635,14 @@ window.DAYS_DATA = [
         illustration: {
           src: "./assets/cat-kyoto-morning.jpg",
           alt: "清晨 6 點無人的京都東山石板坡道與八坂之塔晨光，橘貓圍著紅白頸巾回頭微笑邀請早起散步",
-          caption: "清晨 6 點無人的京都就是這個模樣——橘貓先在石板路上等你啦（當然想多睡一會也完全由你決定 🍊🌅）"
+          caption: "清晨 6 點無人的京都就是這個模樣——起得來就來找本喵，起不來就當作本喵已經先替你去打過卡啦 🍊🌅"
         },
         quoteBox: "Some moments don't fit inside a suitcase, yet they are the heaviest and warmest things we carry home.",
         paragraphs: [
           "Pack Up & Prepare for Tomorrow（明天是最後一天囉！）",
           "今晚就不賣關子啦——明天早上的目的地，是「清水寺」和周邊的「二年坂（二寧坂）」。",
           "策劃人私心推薦你早一點出發，因為一到 08:00 左右，就會有一車接一車的旅遊巴抵達，整條街很快就會塞滿人潮，少了一份清水寺原本該有的寧靜。我會建議大概 07:00 或再早一點起床出發（偷偷告訴你，我兩年前去的時候就是 06:00 起身的）。我特別喜歡二年坂那一帶，石板路配著木造老建築非常古色古香，趁人少的時候慢慢走，真的舒服很多。",
-          "不過，這趟旅程始終是屬於你的假期——明天到底幾點起床，完全交由你自己決定，按今晚的身體狀態設鬧鐘就好！"
+          "不過，這趟旅程始終是屬於你的假期——明天到底幾點起床，完全交由你自己決定，按今晚的身體狀態設鬧鐘就好！如果明天更想睡個好覺，就放心交給本喵替你去清晨的二年坂走一圈、代你打卡吧，完全不需要有任何壓力 🐱🍊"
         ],
         diaryNote:
           "小備忘：這裡只是一個輕鬆的小靈感。如果今晚有很多畫面想記下來，隨時可以打開 iPhone 備忘錄自由寫一整篇屬於你的今日日記，完全不必受限於這個小題目。",
