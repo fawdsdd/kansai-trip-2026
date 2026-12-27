@@ -1670,13 +1670,14 @@ window.DAYS_DATA = [
     lockedTitle: "第九頁 · 古都晨光與歸程",
     quote: "One final morning in ancient streets, one last look from the clouds.",
     story:
-      "九天旅程來到最後一頁。出門前先辦妥退房並寄放行李，趁古都尚未熱鬧起來，無壓力地沿著石板路走過清水寺與二年坂，替京都留下一段安靜的晨光。午後回酒店領回行李往機場方向移動，途中在臨空城 Outlet 留一點時間逛逛；最後登上 UO689 回程航班，重讀九天前那個自己寫下的信，把這趟旅程好好收進心裡。",
+      "九天旅程來到最後一頁。出門前先辦妥退房並寄放行李，趁古都尚未熱鬧起來，無壓力地沿著石板路走過清水寺與二年坂，替京都留下一段安靜的晨光。午後回酒店領回行李回到大阪梅田，把壓軸時光留給「うめきた温泉 蓮」好好泡湯放鬆再直奔機場；最後登上 UO689 回程航班，重讀九天前那個自己寫下的信，把這趟旅程好好收進心裡。",
     photo: "./assets/days/day9.jpg",
     photoCaption: "二年坂 · 清晨無人石板路與古都木造屋簷",
-    areaTag: "京都・東山／臨空城／關西機場",
+    areaTag: "京都・東山／大阪梅田／關西機場",
     weather: [
       { label: "京都市東山區", url: "https://tenki.jp/forecast/6/29/6110/26105/" },
-      { label: "大阪府泉佐野市（臨空城・機場）", url: "https://tenki.jp/forecast/6/30/6200/27213/" }
+      { label: "大阪市北區（梅田）", url: "https://tenki.jp/forecast/6/30/6200/27127/" },
+      { label: "大阪府泉佐野市（關西機場）", url: "https://tenki.jp/forecast/6/30/6200/27213/" }
     ],
     cards: [
       {
@@ -1701,30 +1702,32 @@ window.DAYS_DATA = [
           "站在清水寺的木造舞台或山坡上俯瞰清晨甦醒的京都市景，停下來深呼吸 15 秒，把這口清冽的京都早晨空氣記在心裡。",
           "沿著古色古香的二年坂慢慢往下走，拍下一段沒有擁擠人潮、只有木頭屋簷與石板路延伸的安靜畫面。"
         ],
-        nextHint: "告別清水寺與二年坂、回酒店領回行李箱並正式踏上前往機場方向的電車／巴士時，再翻開下一張。"
+        nextHint: "告別清水寺與二年坂、回酒店領回行李箱並搭車回到大阪梅田準備壓軸放鬆時，再翻開下一張。"
       },
       {
         id: "d9-c2",
         num: "02",
-        timing: "Afternoon · 取回行李往機場・臨空城 Outlet",
-        title: "One Last Treasure Hunt by the Bay",
-        confirmPrompt: "已經拉著行李箱離開京都、往大阪灣海邊的方向前進了嗎？",
+        timing: "Afternoon · 取回行李回梅田 → うめきた温泉 蓮 → 直奔機場",
+        title: "One Last Warm Soak Before Takeoff",
+        confirmPrompt: "已經拉著行李箱離開京都，準備在搭飛機前好好泡個壓軸溫泉、吃頓舒服的飯了嗎？",
         washiNote:
-          "位於關西機場對岸的臨空城 Outlet（Rinku Premium Outlets），距離機場只有一站之隔，車程約 5 分鐘。園區面向大阪灣，適合在登機前留一段時間輕鬆逛逛。",
+          "位於 Grand Green Osaka 南館 3・4 樓的「うめきた温泉 蓮 Wellbeing Park」，正對著 JR 大阪站「うめきた地下口」！不只 3 樓前台就能直接寄放大件行李箱，泡完湯、吃飽飯後搭電梯下去就能直接搭 JR 關空特急 HARUKA 直達關西機場，是最優雅又零奔波的壓軸動線。",
         bullets: [
-          "交通與寄放行李：從京都站搭乘 JR 關空特急 HARUKA 或經大阪轉乘前往臨空城站（Rinku-Town Station）。抵達後記得先把大件行李箱鎖進車站或 Outlet 服務中心的投幣式儲物櫃，雙手空出來逛街才最輕鬆！",
-          "⏰ 12/30 年末提早關門提醒：今天是 12 月 30 日，臨空城 Outlet 全館提早於 19:00 關門（營業時間 10:00–19:00）。你的回程航班 UO689 將於 20:15 起飛，建議最遲於起飛前 2 至 2.5 小時（約 17:45–18:15）動身往關西機場辦理託運與安檢，別逛到忘記時間喔！"
+          "🚃 京都 → 梅田動線：從四條烏丸住處領回行李後，由「烏丸站」搭阪急京都線特急直達「大阪梅田站」（約 43 分鐘、免轉車），步行約 7–10 分鐘抵達 Grand Green Osaka 南館 3 樓。",
+          "🧳 大件行李零煩惱：直接把大件行李箱交給 3 樓溫泉前台寄放即可，不用在車站找投幣儲物櫃！",
+          "♨️ 壓軸溫泉與餐飲：慢慢浸浴放鬆九天累積的腳力、享用套票包含的餐飲（溫馨提醒：記得留意擦傷護理——若傷口已止血結痂可避開長時間浸泡或用透明超薄防水貼保護，避免貼普通膠布下池；若有任何不適就只沖涼與享用館內休息區及美食，絕不勉強！）。",
+          "✈️ 往關西機場時間錨點（UO689 20:15 起飛）：建議最遲於 16:45–17:00 離開溫泉，步行數分鐘至 JR 大阪站「うめきた地下口」搭乘 JR 關空特急 HARUKA（直達關西機場約 45–47 分鐘，約 18:00 抵達最從容；亦可改搭 JR 關空快速約 65 分鐘）。"
         ],
         maps: [
-          { label: "京都站", url: "https://www.google.com/maps/search/?api=1&query=%E4%BA%AC%E9%83%BD%E9%A7%85" },
-          { label: "臨空城站 Rinku-Town", url: "https://www.google.com/maps/search/?api=1&query=%E3%82%8A%E3%82%93%E3%81%8F%E3%81%86%E3%82%BF%E3%82%A6%E3%83%B3%E9%A7%85" },
-          { label: "臨空城 Outlet", url: "https://www.google.com/maps/search/?api=1&query=Rinku+Premium+Outlets" }
+          { label: "烏丸站（阪急特急往大阪梅田）", url: "https://www.google.com/maps/search/?api=1&query=Karasuma+Station&query_place_id=ChIJF7FjtZsIAWARqv03I6L2lzs" },
+          { label: "うめきた温泉 蓮 Wellbeing Park（3F 可寄行李）", url: "https://www.google.com/maps/search/?api=1&query=%E3%81%86%E3%82%81%E3%81%8D%E3%81%9F%E6%B8%A9%E6%B3%89+%E8%93%AE+Wellbeing+Park+%E5%A4%A7%E9%98%AA%E5%B8%82%E5%8C%97%E5%8C%BA%E5%A4%A7%E6%B7%B1%E7%94%BA5-54" },
+          { label: "JR 大阪站 うめきた地下口（往關西機場 HARUKA）", url: "https://www.google.com/maps/search/?api=1&query=JR+Osaka+Station+Umekita+Underground+Exit" }
         ],
-        missionTitle: "沉浸式小任務 — 「上機前的最後一件小確幸」",
+        missionTitle: "沉浸式小任務 — 「把九天的疲憊都留在暖湯裡」",
         missionSteps: [
-          "在海風吹拂的園區裡隨意逛逛，替自己挑一件「帶回香港每次用到都會想起這趟旅行」的小物，或者在臨走前再吃一頓清爽合胃口的日本料理（記得留一點行李箱空間把新戰利品塞進去！）。"
+          "在登機前的這段留白裡，把手機放一邊、好好吃頓熱飯、讓雙腳和肩膀徹底鬆下來——帶著剛泡完湯的暖意與好心情，優雅地出發去機場吧！"
         ],
-        nextHint: "領回行李箱、跨過聯絡橋抵達關西國際機場，順利辦完登機託運並坐在登機閘口前時，再翻開下一張。"
+        nextHint: "領回行李箱、搭車抵達關西國際機場，順利辦完登機託運並坐在登機閘口前時，再翻開下一張。"
       },
       {
         id: "d9-c3",
