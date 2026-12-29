@@ -2100,13 +2100,18 @@
               ? (() => {
                   const unlocked = isWrappedReviewUnlocked();
                   const realUnlocked = isWrappedReviewActuallyUnlocked();
+                  const hasTimeLock = !!(reviewBookData && reviewBookData.unlocked === true && reviewBookData.unlockAt);
                   if (!unlocked) {
                     return `<div class="wrapped-trigger-card is-secret-locked">
-                      <span class="wrapped-trigger-kicker">🔒 神秘登機前驚喜・待解封</span>
+                      <span class="wrapped-trigger-kicker">🔒 神秘登機前驚喜・${hasTimeLock ? "12/30 19:15 JST 解封" : "待解封"}</span>
                       <h4 class="wrapped-trigger-title">一份正在秘密封印中的壓軸禮物</h4>
-                      <p class="wrapped-trigger-desc">策劃人還在為你趕工籌備一個只屬於這九天的神秘驚喜。等收到通知或時間到了，回來點一下這裡就會解封 🍊</p>
+                      <p class="wrapped-trigger-desc">${
+                        hasTimeLock
+                          ? "這份只屬於這九天的壓軸禮物將於日本時間 12/30 19:15 準時解封。登機前坐在閘口旁，時間到了再點進來拆封吧 🍊"
+                          : "策劃人還在為你趕工籌備一個只屬於這九天的神秘驚喜。等收到通知或時間到了，回來點一下這裡就會解封 🍊"
+                      }</p>
                       <button type="button" class="btn-secondary full-width wrapped-locked-btn" data-locked-wrapped="1">
-                        🔒 驚喜尚未解封（先保密！）
+                        🔒 ${hasTimeLock ? "12/30 19:15（日本時間）準時解封" : "驚喜尚未解封（先保密！）"}
                       </button>
                     </div>`;
                   }
@@ -2114,7 +2119,7 @@
                     <span class="wrapped-trigger-kicker">🎁 關西機場登機前神秘驚喜・已解封</span>
                     ${
                       state.previewMode && !realUnlocked
-                        ? `<div class="wrapped-preview-lock-note">🔒 正式模式目前保密鎖定中（修改 <code>assets/review/review-data.json</code> 的 <code>unlocked: true</code> 或於 Firestore <code>forceUnlock</code> 填入 <code>d9-review</code> 即對她開放）</div>`
+                        ? `<div class="wrapped-preview-lock-note">🔒 正式模式將於日本時間 12/30 19:15 自動解封（預覽模式可搶先翻閱全冊）</div>`
                         : ""
                     }
                     <h4 class="wrapped-trigger-title">這九天的秘密禮物，已經為你準備好了</h4>
@@ -4755,9 +4760,14 @@
   }
 
   function isWrappedReviewActuallyUnlocked() {
-    const jsonUnlocked = !!(reviewBookData && reviewBookData.unlocked === true);
     const remoteUnlocked = isCardForceUnlocked("d9-review") || isCardForceUnlocked("d9-wrapped");
-    return jsonUnlocked || remoteUnlocked;
+    if (remoteUnlocked) return true;
+    const jsonUnlocked = !!(reviewBookData && reviewBookData.unlocked === true);
+    if (!jsonUnlocked) return false;
+    if (reviewBookData.unlockAt) {
+      return isTimeUnlocked(reviewBookData.unlockAt);
+    }
+    return true;
   }
 
   function isWrappedReviewUnlocked() {

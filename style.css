@@ -6903,6 +6903,38 @@ body.is-strike-lockdown .main-stage {
   border: 1px solid rgba(217, 117, 91, 0.25);
 }
 
+.wrapped-slide.is-layout-letter .storybook-frame {
+  min-height: auto;
+  justify-content: flex-start;
+  background: #FBF6EE;
+}
+
+.wrapped-slide.is-layout-letter .storybook-art-img {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.storybook-text-scrim.is-layout-letter {
+  padding: 16px 18px 22px;
+  text-align: left;
+  background: linear-gradient(to bottom, #FBF6EE 0%, #FFFDF9 100%);
+}
+
+.storybook-text-scrim.is-layout-letter .wrapped-kicker,
+.storybook-text-scrim.is-layout-letter .storybook-title {
+  text-align: center;
+}
+
+.storybook-text-scrim.is-layout-letter .storybook-body {
+  font-size: 14px;
+  line-height: 1.82;
+  color: var(--ink);
+}
+
 .storybook-title {
   margin: 2px 0 8px;
   font-family: var(--font-serif);
